@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\DTOs\UsersFilterDTO;
+use App\Exports\Concerns\SanitizesCells;
 use App\Models\User;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -12,6 +13,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class UsersExport implements FromQuery, WithHeadings, WithMapping, WithStyles
 {
+    use SanitizesCells;
+
     protected $filters;
 
     public function __construct(UsersFilterDTO $filters)
@@ -64,7 +67,7 @@ class UsersExport implements FromQuery, WithHeadings, WithMapping, WithStyles
 
     public function map($user): array
     {
-        return [
+        return $this->safeRow([
             $user->id,
             $user->name,
             $user->membership_code,
@@ -74,7 +77,7 @@ class UsersExport implements FromQuery, WithHeadings, WithMapping, WithStyles
             $user->points,
             $user->groups->pluck('name')->join(', '),
             $user->created_at->format('Y-m-d H:i:s'),
-        ];
+        ]);
     }
 
     public function styles(Worksheet $sheet)

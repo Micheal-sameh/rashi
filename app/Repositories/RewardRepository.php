@@ -72,15 +72,17 @@ class RewardRepository extends BaseRepository
 
     public function addQuantity($quantity, $id)
     {
-        $reward = $this->findById($id);
-        $reward->update([
-            'quantity' => $reward->quantity + $quantity,
-            'status' => RewardStatus::ACTIVE,
-        ]);
+        return DB::transaction(function () use ($quantity, $id) {
+            $reward = $this->model->whereKey($id)->lockForUpdate()->firstOrFail();
+            $reward->update([
+                'quantity' => $reward->quantity + $quantity,
+                'status' => RewardStatus::ACTIVE,
+            ]);
 
-        RewardHistory::addRecord($reward, $quantity);
+            RewardHistory::addRecord($reward, $quantity);
 
-        return $reward;
+            return $reward;
+        });
     }
 
     public function cancel($id)

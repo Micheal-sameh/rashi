@@ -14,17 +14,17 @@ class UserService
 
     public function updateOrcreate($input)
     {
-        DB::beginTransaction();
-        $user = $this->userRepository->updateOrcreate($input);
-        $user->load('roles', 'groups', 'media');
+        return DB::transaction(function () use ($input) {
+            $user = $this->userRepository->updateOrcreate($input);
+            $user->load('roles', 'groups', 'media');
 
-        // Award welcome bonus if user is newly created
-        if ($user->wasRecentlyCreated) {
-            $this->bonusPenaltyService->welcomeBonus($user);
-        }
-        DB::commit();
+            // Award welcome bonus if user is newly created
+            if ($user->wasRecentlyCreated) {
+                $this->bonusPenaltyService->welcomeBonus($user);
+            }
 
-        return $user;
+            return $user;
+        });
     }
 
     public function index($input = null)

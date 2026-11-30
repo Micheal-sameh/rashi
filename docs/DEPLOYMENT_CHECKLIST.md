@@ -257,3 +257,7 @@ _Add any deployment-specific notes or observations here:_
 **Deployment Status:** ⬜ Not Started | ⬜ In Progress | ⬜ Completed | ⬜ Rolled Back
 
 **Last Updated:** 2026-01-25
+
+## Related Documentation
+
+- Project overview and setup: [README.md](../README.md)

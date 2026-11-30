@@ -28,8 +28,8 @@ class RewardHistory extends Model
             Returns::class => $object->reward->id,
             default => null
         };
-        $netQuantity = $quantity ?: $object->quantity;
-        if ($object->status == RewardStatus::CANCELLED) {
+        $netQuantity = $quantity ?? $object->quantity;
+        if ($object instanceof Reward && $object->status == RewardStatus::CANCELLED) {
             $netQuantity = -$netQuantity;
         }
         RewardHistory::create([

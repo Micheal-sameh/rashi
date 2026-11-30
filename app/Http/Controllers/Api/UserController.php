@@ -6,7 +6,9 @@ use App\Http\Requests\CreateProfilePicRequest;
 use App\Http\Requests\LeaderBoardRequest;
 use App\Http\Resources\LeaderBoardResource;
 use App\Http\Resources\UserResource;
+use App\Models\PointTransfer;
 use App\Services\UserService;
+use Illuminate\Support\Arr;
 
 class UserController extends BaseController
 {
@@ -14,6 +16,10 @@ class UserController extends BaseController
 
     public function index()
     {
+        if (! auth()->user()->hasRole('admin')) {
+            return $this->apiErrorResponse(__('messages.unauthorized'), 403);
+        }
+
         $users = $this->userService->index();
 
         return $this->respondResource(UserResource::collection($users));
@@ -22,8 +28,21 @@ class UserController extends BaseController
     public function show($id)
     {
         $user = $this->userService->show($id);
+        $authUser = auth()->user();
 
-        return $this->apiResponse(new UserResource($user));
+        if ($authUser->id === $user->id || $authUser->hasRole('admin')) {
+            return $this->apiResponse(new UserResource($user));
+        }
+
+        $familyCode = PointTransfer::extractFamilyCode((string) $authUser->membership_code);
+
+        if (! $familyCode || PointTransfer::extractFamilyCode((string) $user->membership_code) !== $familyCode) {
+            return $this->apiErrorResponse(__('messages.unauthorized'), 403);
+        }
+
+        $data = Arr::except((new UserResource($user))->resolve(), ['phone', 'email', 'points', 'score']);
+
+        return $this->apiResponse($data);
     }
 
     public function me()

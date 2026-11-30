@@ -17,16 +17,24 @@ class Reward extends Model implements HasMedia
         'quantity',
         'status',
         'points',
-        'image',
         'group_id',
     ];
 
     protected $mediaAttributes = [
-        'image',
     ];
 
     public function group()
     {
         return $this->belongsTo(Group::class);
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function histories()
+    {
+        return $this->hasMany(RewardHistory::class);
     }
 }

@@ -17,14 +17,18 @@ class CheckIsActiveRule implements ValidationRule
     {
         $object = $this->model->find($value);
 
+        if (! $object) {
+            return;
+        }
+
         $is_active = match (get_class($object)) {
             Competition::class => $object->status == CompetitionStatus::ACTIVE,
-            Quiz::class => $object->competition->status == CompetitionStatus::ACTIVE,
-            QuizQuestion::class => $object->quiz->competition->status == CompetitionStatus::ACTIVE,
+            Quiz::class => $object->competition?->status == CompetitionStatus::ACTIVE,
+            QuizQuestion::class => $object->quiz?->competition?->status == CompetitionStatus::ACTIVE,
             default => false,
         };
         if ($is_active) {
-            $fail('is active cannot be deleted');
+            $fail(__('messages.is_active_cannot_be_deleted'));
         }
     }
 }

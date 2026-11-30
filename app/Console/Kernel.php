@@ -7,6 +7,7 @@ use App\Jobs\CheckTodaysQuizAnswersJob;
 use App\Jobs\DeleteOldNotificationsJob;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Facades\Log;
 
 class Kernel extends ConsoleKernel
 {
@@ -16,9 +17,23 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         // $schedule->command('inspire')->hourly();
-        $schedule->job(new CheckCompetitionsJob)->dailyAt('17:00');
-        $schedule->job(new CheckTodaysQuizAnswersJob)->dailyAt('17:00');
-        $schedule->job(new DeleteOldNotificationsJob)->daily();
+        $events = [
+            $schedule->job(new CheckCompetitionsJob)->dailyAt('17:00'),
+            $schedule->job(new CheckTodaysQuizAnswersJob)->dailyAt('17:00'),
+            $schedule->job(new DeleteOldNotificationsJob)->daily(),
+        ];
+
+        // onOneServer() needs a shared cache store; the file driver is local to one machine.
+        $supportsOneServer = config('cache.default') !== 'file';
+
+        foreach ($events as $event) {
+            $event->withoutOverlapping()
+                ->onFailure(fn () => Log::error('Scheduled task failed: '.$event->description));
+
+            if ($supportsOneServer) {
+                $event->onOneServer();
+            }
+        }
     }
 
     /**

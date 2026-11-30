@@ -67,8 +67,7 @@ class PointTransferService
         try {
             DB::beginTransaction();
 
-            $sender = $this->userRepository->findById($data['sender_id']);
-            $receiver = $this->userRepository->findById($data['receiver_id']);
+            [$sender, $receiver] = $this->lockSenderAndReceiver($data['sender_id'], $data['receiver_id']);
 
             $this->validateFamilyMembership($sender, $receiver);
 
@@ -107,6 +106,30 @@ class PointTransferService
     public function show($id)
     {
         return $this->pointTransferRepository->findByIdWithRelations($id);
+    }
+
+    /**
+     * Lock the sender and receiver rows for update, in a consistent order
+     * (by ascending id) so that two concurrent transfers can never read a
+     * stale balance for either user and never deadlock against each other
+     * when a transfer is also happening in the opposite direction.
+     *
+     * @return array{0: User, 1: User}
+     *
+     * @throws \Exception
+     */
+    protected function lockSenderAndReceiver(int $senderId, int $receiverId): array
+    {
+        $orderedIds = [$senderId, $receiverId];
+        sort($orderedIds);
+
+        $users = User::whereIn('id', $orderedIds)->lockForUpdate()->get()->keyBy('id');
+
+        if (! $users->has($senderId) || ! $users->has($receiverId)) {
+            throw new \Exception('Sender or receiver not found.');
+        }
+
+        return [$users->get($senderId), $users->get($receiverId)];
     }
 
     /**
@@ -196,8 +219,8 @@ class PointTransferService
      */
     protected function updateUserPoints(User $sender, User $receiver, int $points, int $totalDeduction): void
     {
-        $sender->update(['points' => $sender->points - $totalDeduction]);
-        $receiver->update(['points' => $receiver->points + $points]);
+        $sender->decrement('points', $totalDeduction);
+        $receiver->increment('points', $points);
     }
 
     /**

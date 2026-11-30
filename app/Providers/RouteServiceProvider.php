@@ -31,6 +31,11 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $identifier = strtolower((string) ($request->input('membership_code') ?? $request->input('email') ?? ''));
 
+            $qr = (string) $request->input('qr_code', '');
+            if ($qr !== '') {
+                $identifier .= '|qr:'.hash('sha256', $qr);
+            }
+
             return Limit::perMinute(5)->by($identifier.'|'.$request->ip());
         });
 

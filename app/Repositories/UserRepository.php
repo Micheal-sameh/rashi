@@ -96,10 +96,11 @@ class UserRepository extends BaseRepository
     public function updatePoints($data)
     {
         $user = Cache::get('auth_user_'.auth()->id()) ?? auth()->user();
-        $user->update([
-            'points' => $user->points + $data['score'],
-            'score' => $user->score + $data['score'],
-        ]);
+        // Atomic DB-level increments avoid a lost update when another
+        // request (e.g. a transfer, bonus/penalty, or redemption) mutates
+        // the same user's balance concurrently.
+        $user->increment('points', $data['score']);
+        $user->increment('score', $data['score']);
 
         // Clear cache after update
         Cache::forget('auth_user_'.$user->id);
@@ -133,9 +134,7 @@ class UserRepository extends BaseRepository
     public function redeemPoints($points)
     {
         $user = Cache::get('auth_user_'.auth()->id()) ?? auth()->user();
-        $result = $user->update([
-            'points' => $user->points - $points,
-        ]);
+        $result = $user->decrement('points', $points);
 
         // Clear cache after update
         Cache::forget('auth_user_'.$user->id);
@@ -146,11 +145,8 @@ class UserRepository extends BaseRepository
     public function returnReward($points, $user_id)
     {
         $user = $this->findById($user_id);
-        $result = $user->update([
-            'points' => $user->points + $points,
-        ]);
 
-        return $result;
+        return $user->increment('points', $points);
     }
 
     protected function assignGroups($group_names, $user)
@@ -168,11 +164,13 @@ class UserRepository extends BaseRepository
     public function bonusAndPenalty($bonus)
     {
         $user = $this->findById($bonus->user_id);
-        $points = ($bonus->type == BonusPenaltyType::BONUS || $bonus->type == BonusPenaltyType::WELCOME_BONUS) ? $bonus->points : -$bonus->points;
-        $user->update([
-            'points' => $user->points + $points,
-        ]);
+        $isCredit = $bonus->type == BonusPenaltyType::BONUS || $bonus->type == BonusPenaltyType::WELCOME_BONUS;
 
+        if ($isCredit) {
+            $user->increment('points', $bonus->points);
+        } else {
+            $user->decrement('points', $bonus->points);
+        }
     }
 
     public function leaderboard($groupId = null)
@@ -192,6 +190,9 @@ class UserRepository extends BaseRepository
                 $bindings[] = $groupId;
             } else {
                 // API + user groups except 1
+                if (empty($userGroupIds)) {
+                    return collect();
+                }
                 $placeholders = implode(',', array_fill(0, count($userGroupIds), '?'));
                 $whereClause = "WHERE ug.group_id != 1 AND ug.group_id IN ($placeholders)";
                 $bindings = $userGroupIds;
@@ -346,13 +347,12 @@ class UserRepository extends BaseRepository
 
     public function getTotalCount()
     {
-        return $this->model->count();
+        return Cache::remember('users_total_count', 60, fn () => $this->model->count());
     }
 
     public function getTotalFamilies()
     {
-        $this->pagination = false;
-        $users = $this->index([]);
+        $users = $this->model->query()->get(['membership_code']);
 
         $familyCodes = $users->map(function ($user) {
             if (preg_match('/^(E\d+C\d+F\d+)/', $user->membership_code, $matches)) {

@@ -16,7 +16,7 @@ class Group extends Model
 
     public function users()
     {
-        return $this->belongsToMany(User::class, 'user_groups'); // Pivot table 'group_user'
+        return $this->belongsToMany(User::class, 'user_groups')->withTimestamps(); // Pivot table 'user_groups'
     }
 
     /**
@@ -30,5 +30,10 @@ class Group extends Model
     public function rewards()
     {
         return $this->hasMany(Reward::class);
+    }
+
+    public function competitions()
+    {
+        return $this->belongsToMany(Competition::class, 'competition_groups')->withTimestamps();
     }
 }

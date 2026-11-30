@@ -25,21 +25,16 @@ class ForgotPasswordController extends Controller
      */
     public function sendResetLinkEmail(ForgotPasswordRequest $request)
     {
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        Password::sendResetLink($request->only('email'));
 
-        // Custom logic: Log the password reset request
         \Log::info('Password reset link requested', [
-            'email' => $request->email,
+            'email_hash' => hash('sha256', strtolower($request->email)),
             'ip' => $request->ip(),
             'user_agent' => $request->userAgent(),
             'timestamp' => now(),
         ]);
 
-        return $status === Password::RESET_LINK_SENT
-            ? back()->with(['status' => 'We have emailed your password reset link!'])
-            : back()->withErrors(['email' => 'We could not send the reset link. Please try again.']);
+        return back()->with(['status' => 'If an account exists for that email, a password reset link has been sent.']);
     }
 
     /**
@@ -69,7 +64,6 @@ class ForgotPasswordController extends Controller
                 // Custom logic: Log successful password reset
                 \Log::info('Password reset successful', [
                     'user_id' => $user->id,
-                    'email' => $user->email,
                     'ip' => $request->ip(),
                     'user_agent' => $request->userAgent(),
                     'timestamp' => now(),

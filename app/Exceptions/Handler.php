@@ -2,11 +2,18 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use PDOException;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -41,7 +48,47 @@ class Handler extends ExceptionHandler
             return response()->view('errors.database', [], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
+        if ($request instanceof Request && ($request->is('api/*') || $request->expectsJson())) {
+            if ($e instanceof AuthenticationException) {
+                return $this->errorJson(__('messages.unauthorized'), Response::HTTP_UNAUTHORIZED);
+            }
+
+            if ($e instanceof ModelNotFoundException || $e instanceof NotFoundHttpException) {
+                return $this->errorJson($this->translateOr('messages.not_found', 'Not Found'), Response::HTTP_NOT_FOUND);
+            }
+
+            if (! config('app.debug') && ! $this->isRenderedByFramework($e)) {
+                return $this->errorJson($this->translateOr('messages.internal_server_error', 'Server Error'), Response::HTTP_INTERNAL_SERVER_ERROR);
+            }
+        }
+
         return parent::render($request, $e);
+    }
+
+    /**
+     * Determine if the framework already renders this exception safely.
+     */
+    protected function isRenderedByFramework(Throwable $e): bool
+    {
+        return $e instanceof HttpExceptionInterface
+            || $e instanceof ValidationException
+            || $e instanceof AuthorizationException
+            || $e instanceof HttpResponseException;
+    }
+
+    protected function errorJson(string $message, int $status)
+    {
+        return response()->json([
+            'status_code' => $status,
+            'message' => $message,
+        ], $status);
+    }
+
+    protected function translateOr(string $key, string $fallback): string
+    {
+        $translated = __($key);
+
+        return $translated === $key ? $fallback : $translated;
     }
 
     /**

@@ -19,7 +19,11 @@ class CanSolveQuizRule implements ValidationRule
         $quizRepository = app(QuizRepository::class);
         $quiz = $quizRepository->findById($value);
 
-        if (! $quiz?->isSolved?->isEmpty()) {
+        if (! $quiz) {
+            return;
+        }
+
+        if (! $quiz->isSolved?->isEmpty()) {
             $fail(__('messages.you_have_already_solved_this_quiz'));
         }
 

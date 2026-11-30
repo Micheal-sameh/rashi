@@ -39,14 +39,11 @@ trait Auditable
                 break;
 
             case 'updated':
-                $oldValues = $this->getOriginal();
-                $newValues = $this->getAttributes();
-                // Filter to only show changed attributes
-                $changes = $this->getChanges();
+                $changes = $this->excludeAuditAttributes($this->getChanges());
                 if (empty($changes)) {
                     return; // No actual changes, skip audit
                 }
-                $oldValues = array_intersect_key($oldValues, $changes);
+                $oldValues = array_intersect_key($this->getRawOriginal(), $changes);
                 $newValues = $changes;
                 break;
 
@@ -68,14 +65,17 @@ trait Auditable
             'old_values' => $oldValues,
             'new_values' => $newValues,
             'ip_address' => request()->ip(),
-            'user_agent' => request()->userAgent(),
+            'user_agent' => mb_substr((string) request()->userAgent(), 0, 255),
         ]);
     }
 
     protected function getAuditableAttributes()
     {
-        $attributes = $this->getAttributes();
+        return $this->excludeAuditAttributes($this->getAttributes());
+    }
 
+    protected function excludeAuditAttributes(array $attributes): array
+    {
         // Exclude timestamps if you don't want to track them
         if (property_exists($this, 'auditExclude')) {
             $attributes = array_diff_key($attributes, array_flip($this->auditExclude));
@@ -91,7 +91,16 @@ trait Auditable
         }
 
         // Define sensitive fields to exclude from audit
-        $sensitiveFields = ['password', 'remember_token', 'api_token', 'secret'];
+        $sensitiveFields = [
+            'password',
+            'remember_token',
+            'api_token',
+            'secret',
+            'token',
+            'refresh_token',
+            'avarewase_sub',
+            'avarewase_avatar',
+        ];
 
         foreach ($sensitiveFields as $field) {
             if (isset($data[$field])) {

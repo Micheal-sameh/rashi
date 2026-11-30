@@ -6,6 +6,7 @@ use App\Http\Requests\AdminLoginRequest;
 use App\Http\Requests\AdminQrLoginRequest;
 use App\Models\User;
 use App\Services\QrCodeCredentialsService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 
@@ -70,9 +71,11 @@ class AuthController extends Controller
             ->with('show_install_prompt', true);
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
         Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect()->route('loginPage');
     }

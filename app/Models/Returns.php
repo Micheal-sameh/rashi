@@ -23,6 +23,16 @@ class Returns extends Model
         return $this->belongsTo(Reward::class);
     }
 
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
     public static function addRecord($order)
     {
         return Returns::create([

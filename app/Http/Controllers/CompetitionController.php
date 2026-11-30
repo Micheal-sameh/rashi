@@ -173,8 +173,10 @@ class CompetitionController extends Controller
             'file' => 'required|mimes:xlsx,xls,csv|max:10240', // Max 10MB
         ]);
 
+        $competition = \App\Models\Competition::findOrFail($id);
+
         try {
-            Excel::import(new QuizImport($id), request()->file('file'));
+            Excel::import(new QuizImport($competition->id), request()->file('file'));
 
             if (request()->expectsJson()) {
                 return response()->json(['message' => 'Quizzes uploaded successfully'], 200);
@@ -199,7 +201,9 @@ class CompetitionController extends Controller
             return redirect()->route('competitions.index')
                 ->with('error', $errorMessage);
         } catch (\Exception $e) {
-            $errorMessage = 'Error uploading quizzes: '.$e->getMessage();
+            report($e);
+
+            $errorMessage = 'Error uploading quizzes. Please check the file and try again.';
 
             if (request()->expectsJson()) {
                 return response()->json(['message' => $errorMessage], 500);
@@ -221,7 +225,7 @@ class CompetitionController extends Controller
 
         return Excel::download(
             new CompetitionExport($competition),
-            'competition_'.$competition->name.'_'.date('Y-m-d_H-i-s').'.xlsx'
+            'competition_'.(Str::slug($competition->name) ?: 'export').'-'.$competition->id.'_'.date('Y-m-d_H-i-s').'.xlsx'
         );
     }
 }

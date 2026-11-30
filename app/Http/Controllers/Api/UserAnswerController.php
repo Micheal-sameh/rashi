@@ -7,6 +7,7 @@ use App\Models\PointHistory;
 use App\Repositories\PointHistoryRepository;
 use App\Repositories\UserRepository;
 use App\Services\UserAnswerService;
+use Illuminate\Support\Facades\DB;
 
 class UserAnswerController extends BaseController
 {
@@ -18,12 +19,12 @@ class UserAnswerController extends BaseController
 
     public function store(UserAnswerCreateRequest $request)
     {
-        $data = $this->userAnswerService->store($request->validated());
+        DB::transaction(function () use ($request) {
+            $data = $this->userAnswerService->store($request->validated());
 
-        // if ($data['correct_answers'] > 0) {
-        PointHistory::addRecord(collect($data));
-        $this->userRepository->updatePoints($data);
-        // }
+            $this->userRepository->updatePoints($data);
+            PointHistory::addRecord(collect($data));
+        });
 
         return $this->apiResponse();
     }

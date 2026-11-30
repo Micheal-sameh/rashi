@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Exports\Concerns\SanitizesCells;
 use App\Models\Competition;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\FromArray;
@@ -11,6 +12,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class CompetitionExport implements FromArray, WithHeadings, WithStyles
 {
+    use SanitizesCells;
+
     protected $competition;
 
     public function __construct(Competition $competition)
@@ -56,7 +59,7 @@ class CompetitionExport implements FromArray, WithHeadings, WithStyles
             }
         }
 
-        return $data;
+        return $this->safeRows($data);
     }
 
     public function headings(): array

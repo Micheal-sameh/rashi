@@ -17,8 +17,6 @@ echo "Deploying branch $GIT_BRANCH to $DEPLOY_PATH"
 git fetch --all
 git reset --hard "origin/$GIT_BRANCH"
 
-git pull origin "$GIT_BRANCH"
-
 # Composer and Laravel tasks
 if command -v composer >/dev/null 2>&1; then
   composer install --no-interaction --prefer-dist --optimize-autoloader

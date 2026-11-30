@@ -32,35 +32,34 @@ class QuizQuestionService
 
     public function store($input)
     {
-        DB::beginTransaction();
-        $quiz = $this->quizQuestionRepository->store($input);
-        foreach ($input->questions as $question) {
-            $question_id = $this->quizQuestionRepository->store($quiz, $question);
-            $i = 0;
-            foreach (collect($question['answers']) as $answer) {
-                $this->questionAnswerRepository->store($question_id, $answer, $question['correct'] == $i ? 1 : 0);
-                $i++;
+        return DB::transaction(function () use ($input) {
+            $quiz = $this->quizQuestionRepository->store($input);
+            foreach ($input->questions as $question) {
+                $question_id = $this->quizQuestionRepository->store($quiz, $question);
+                $i = 0;
+                foreach (collect($question['answers']) as $answer) {
+                    $this->questionAnswerRepository->store($question_id, $answer, $question['correct'] == $i ? 1 : 0);
+                    $i++;
+                }
             }
-        }
 
-        DB::commit();
-
-        return $quiz;
+            return $quiz;
+        });
     }
 
     public function update($id, $input)
     {
-        $question = $this->quizQuestionRepository->update($id, $input);
+        return DB::transaction(function () use ($id, $input) {
+            $question = $this->quizQuestionRepository->update($id, $input);
 
-        // Delete existing answers
-        $question->answers()->delete();
+            $question->answers()->delete();
 
-        // Create new answers
-        foreach ($input->answers as $index => $answer) {
-            $this->questionAnswerRepository->store($question->id, $answer, $input->correct == $index ? 1 : 0);
-        }
+            foreach ($input->answers as $index => $answer) {
+                $this->questionAnswerRepository->store($question->id, $answer, $input->correct == $index ? 1 : 0);
+            }
 
-        return $question;
+            return $question;
+        });
     }
 
     public function create($input)

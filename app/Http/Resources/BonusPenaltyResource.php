@@ -16,7 +16,7 @@ class BonusPenaltyResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'user' => $this->whenLoaded('user', fn () => new UserResource($this->user)),
+            'user' => $this->whenLoaded('user', fn () => new UserSummaryResource($this->user)),
             'type' => new EnumResource($this->type, \App\Enums\BonusPenaltyType::class),
             'points' => $this->points,
             'reason' => $this->reason,

@@ -10,10 +10,13 @@ use App\Models\UserNotification;
 use App\Services\FirebaseService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Facades\DB;
 
 class SendCompetitionNotification implements ShouldQueue
 {
     use InteractsWithQueue;
+
+    protected const CHUNK_SIZE = 500;
 
     public function __construct(
         protected FirebaseService $firebaseService
@@ -21,13 +24,26 @@ class SendCompetitionNotification implements ShouldQueue
 
     public function handle(CompetitionStatusUpdated $event)
     {
-        if ($event->newStatus == CompetitionStatus::ACTIVE) {
-            $competition = $event->competition;
+        if ($event->newStatus != CompetitionStatus::ACTIVE) {
+            return;
+        }
 
-            // Create the notification first
+        $competition = $event->competition;
+        $title = __('messages.competition_activated');
+        $body = __('messages.competition_activated_body', ['name' => $competition->name]);
+
+        $userIds = DB::table('user_groups')
+            ->join('competition_groups', 'competition_groups.group_id', '=', 'user_groups.group_id')
+            ->where('competition_groups.competition_id', $competition->id)
+            ->distinct()
+            ->pluck('user_groups.user_id');
+
+        // Notification and recipient rows are written atomically so a queue
+        // retry after a failure never leaves duplicates behind.
+        DB::transaction(function () use ($competition, $title, $body, $userIds) {
             $notification = Notification::create([
-                'title' => __('messages.competition_activated'),
-                'message' => __('messages.competition_activated_body', ['name' => $competition->name]),
+                'title' => $title,
+                'message' => $body,
                 'type' => 'success',
                 'subject_type' => Competition::class,
                 'subject_id' => $competition->id,
@@ -39,26 +55,26 @@ class SendCompetitionNotification implements ShouldQueue
                 ],
             ]);
 
-            // Get users from associated groups
-            $users = $competition->groups->flatMap(function ($group) {
-                return $group->users;
-            })->unique('id');
+            $existing = UserNotification::where('notification_id', $notification->id)
+                ->pluck('user_id');
+            $now = now();
 
-            foreach ($users as $user) {
-                UserNotification::create([
-                    'user_id' => $user->id,
+            foreach ($userIds->diff($existing)->chunk(self::CHUNK_SIZE) as $chunk) {
+                UserNotification::insert($chunk->map(fn ($userId) => [
+                    'user_id' => $userId,
                     'notification_id' => $notification->id,
-                ]);
-
-                // Send FCM notification
-                $title = __('messages.competition_activated');
-                $body = __('messages.competition_activated_body', ['name' => $competition->name]);
-                if ($user->fcmTokens->isNotEmpty()) {
-                    foreach ($user->fcmTokens as $token) {
-                        $this->firebaseService->sendToDevice($token->token, $title, $body);
-                    }
-                }
+                    'is_read' => false,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ])->all());
             }
-        }
+        });
+
+        DB::table('fcm_tokens')
+            ->whereIn('user_id', $userIds)
+            ->distinct()
+            ->pluck('token')
+            ->chunk(self::CHUNK_SIZE)
+            ->each(fn ($tokens) => $this->firebaseService->sendToDevices($tokens->values()->all(), $title, $body));
     }
 }

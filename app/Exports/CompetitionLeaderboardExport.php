@@ -2,12 +2,15 @@
 
 namespace App\Exports;
 
+use App\Exports\Concerns\SanitizesCells;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
 class CompetitionLeaderboardExport implements FromArray, WithHeadings, WithTitle
 {
+    use SanitizesCells;
+
     protected $competition;
 
     protected $userStats;
@@ -75,7 +78,7 @@ class CompetitionLeaderboardExport implements FromArray, WithHeadings, WithTitle
             }
         }
 
-        return $rows;
+        return $this->safeRows($rows);
     }
 
     public function title(): string

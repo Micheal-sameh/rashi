@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\BonusPenaltyStatus;
 use App\Models\BonusPenalty;
 use App\Services\BonusPenaltyService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class BonusPenaltyController extends Controller
 {
@@ -36,11 +34,6 @@ class BonusPenaltyController extends Controller
      */
     public function pendingList(Request $request)
     {
-        // Check if user is admin
-        if (! Auth::user()->hasRole('admin')) {
-            abort(403, 'Unauthorized action.');
-        }
-
         $filters = [
             'search' => $request->search,
             'created_by' => $request->created_by,
@@ -56,18 +49,13 @@ class BonusPenaltyController extends Controller
      */
     public function approve($id)
     {
-        // Check if user is admin
-        if (! Auth::user()->hasRole('admin')) {
-            abort(403, 'Unauthorized action.');
-        }
-
         $bonusPenalty = BonusPenalty::findOrFail($id);
 
-        if ($bonusPenalty->status == BonusPenaltyStatus::APPLIED) {
-            return redirect()->back()->with('error', 'This bonus/penalty has already been approved.');
+        try {
+            $this->bonusPenaltyService->approve($bonusPenalty);
+        } catch (\DomainException $e) {
+            return redirect()->back()->with('error', 'This bonus/penalty has already been processed.');
         }
-
-        $this->bonusPenaltyService->approve($bonusPenalty);
 
         return redirect()->back()->with('success', 'Bonus/Penalty approved successfully.');
     }
@@ -77,18 +65,13 @@ class BonusPenaltyController extends Controller
      */
     public function reject($id)
     {
-        // Check if user is admin
-        if (! Auth::user()->hasRole('admin')) {
-            abort(403, 'Unauthorized action.');
-        }
-
         $bonusPenalty = BonusPenalty::findOrFail($id);
 
-        if ($bonusPenalty->status == BonusPenaltyStatus::APPLIED) {
-            return redirect()->back()->with('error', 'This bonus/penalty has already been approved and cannot be rejected.');
+        try {
+            $this->bonusPenaltyService->reject($bonusPenalty);
+        } catch (\DomainException $e) {
+            return redirect()->back()->with('error', 'This bonus/penalty has already been processed and cannot be rejected.');
         }
-
-        $bonusPenalty->delete();
 
         return redirect()->back()->with('success', 'Bonus/Penalty rejected and deleted successfully.');
     }

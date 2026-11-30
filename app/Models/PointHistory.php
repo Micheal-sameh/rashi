@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\BonusPenaltyType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class PointHistory extends Model
@@ -30,33 +31,41 @@ class PointHistory extends Model
         return $this->morphTo();
     }
 
+    /**
+     * Record a ledger row. Must be called after the user's balance has been
+     * changed so the snapshot reflects the true post-change balance.
+     */
     public static function addRecord($data)
     {
-        $user = null;
-        if ($data['subject'] instanceof Quiz) {
+        $userId = null;
+        if ($data instanceof Collection && $data['subject'] instanceof Quiz) {
             $type = get_class($data['subject']);
             $subject_id = $data['subject']->id;
             $points = $data['score'];
             $score = $data['score'];
+            $userId = Auth::id();
         } elseif ($data instanceof BonusPenalty) {
             $type = get_class($data);
             $subject_id = $data->id;
             $points = ($data->type == BonusPenaltyType::BONUS || $data->type == BonusPenaltyType::WELCOME_BONUS) ? $data->points : -1 * $data->points; // bonus positive, penalty negative
             $score = 0;
-            $user = $data->user;
+            $userId = $data->user_id;
         } else {
             $type = get_class($data);
             $subject_id = $data->id;
             $points = ($data instanceof Order) ? -1 * $data->points : $data->points;
             $score = 0;
+            $userId = $data instanceof Returns
+                ? Order::whereKey($data->order_id)->value('user_id')
+                : $data->user_id;
         }
 
-        $user = $user ?? Auth::user();
+        $user = User::findOrFail($userId ?? Auth::id());
         PointHistory::create([
             'user_id' => $user->id,
             'amount' => abs($points),
-            'points' => $user->points + $points,
-            'score' => $user->score + $score,
+            'points' => $user->points,
+            'score' => $user->score,
             'subject_id' => $subject_id,
             'subject_type' => $type,
         ]);

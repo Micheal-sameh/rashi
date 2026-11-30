@@ -46,18 +46,12 @@ class CompetitionService
 
     public function changeStatus($id)
     {
-        DB::beginTransaction();
-        $data = $this->competitionRepository->changeStatus($id);
-        DB::commit();
-
-        return $data;
+        return DB::transaction(fn () => $this->competitionRepository->changeStatus($id));
     }
 
     public function setStatus($id, $status)
     {
-        DB::beginTransaction();
-        $this->competitionRepository->setStatus($id, $status);
-        DB::commit();
+        DB::transaction(fn () => $this->competitionRepository->setStatus($id, $status));
     }
 
     public function getUsersForCompetition($competition, $groupId = null)

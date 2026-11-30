@@ -23,6 +23,10 @@ class FcmTokenRepository extends BaseRepository
 
     public function updateOrCreate($data)
     {
+        $this->model->where('token', $data['token'])
+            ->where('user_id', '!=', $data['user_id'])
+            ->delete();
+
         return $this->model->updateOrCreate(
             ['user_id' => $data['user_id'], 'imei' => $data['imei']],
             $data

@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Exports\Concerns\SanitizesCells;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
@@ -9,6 +10,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class FamilyExport implements FromArray, WithHeadings, WithStyles
 {
+    use SanitizesCells;
+
     protected $membersData;
 
     protected $familyCode;
@@ -46,7 +49,7 @@ class FamilyExport implements FromArray, WithHeadings, WithStyles
             ];
         }
 
-        return $data;
+        return $this->safeRows($data);
     }
 
     public function headings(): array

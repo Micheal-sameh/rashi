@@ -26,7 +26,11 @@ class CompetitionLeaderboardExportMail extends Mailable
 
     public function envelope(): Envelope
     {
-        $subject = 'Competition Leaderboard Export - '.$this->competition->name;
+        $key = 'messages.competition_leaderboard_export_subject';
+        $subject = __($key, ['name' => $this->competition->name]);
+        if ($subject === $key) {
+            $subject = 'Competition Leaderboard Export - '.$this->competition->name;
+        }
         if ($this->groupName) {
             $subject .= ' - '.$this->groupName;
         }

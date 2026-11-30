@@ -18,11 +18,22 @@ class SettingValidatorRule implements ValidationRule
     {
         $settingRepository = app(SettingRepository::class);
 
+        if (! is_array($value)) {
+            $fail(__('messages.bad_request'));
+
+            return;
+        }
+
         foreach ($value as $key => $settingValue) {
-            $setting = $settingRepository->findById($key);
+            $setting = is_numeric($key) ? $settingRepository->findById((int) $key) : null;
+            if (! $setting) {
+                $fail(__('messages.bad_request'));
+
+                continue;
+            }
 
             $rules = match ($setting->name) {
-                'logo' => ['required', 'file', 'mimes:png,svg,jpeg,jpg'],
+                'logo' => ['required', 'file', 'mimes:png,svg,jpeg,jpg', 'max:2048'],
 
                 'android_version' => ['required', 'string', 'regex:/^\d+\.\d+\.\d+$/',
                     function ($attribute, $versionInput, $fail) use ($setting) {
@@ -47,7 +58,7 @@ class SettingValidatorRule implements ValidationRule
             // Only validate if there are rules
             if (! empty($rules)) {
                 $validator = Validator::make(
-                    ['value' => $settingValue['value']],
+                    ['value' => is_array($settingValue) ? ($settingValue['value'] ?? null) : null],
                     ['value' => $rules]
                 );
 

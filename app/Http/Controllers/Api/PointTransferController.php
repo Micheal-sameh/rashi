@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\PointTransferService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class PointTransferController extends Controller
 {
@@ -63,7 +64,7 @@ class PointTransferController extends Controller
     public function requestTransfer(Request $request)
     {
         $validated = $request->validate([
-            'receiver_id' => 'required|exists:users,id|different:'.Auth::id(),
+            'receiver_id' => ['required', 'exists:users,id', Rule::notIn([Auth::id()])],
             'points' => 'required|integer|min:1',
             'reason' => 'nullable|string|max:255',
         ]);
