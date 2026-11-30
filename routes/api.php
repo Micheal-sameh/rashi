@@ -44,11 +44,11 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 // Route::group(['middleware' => 'setlocale'], function () {
 Route::group(['prefix' => 'auth'], function () {
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::post('/refresh', [AuthController::class, 'refresh']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:login');
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
-    Route::post('/sso/login', [SsoAuthController::class, 'login']);
+    Route::post('/sso/login', [SsoAuthController::class, 'login'])->middleware('throttle:login');
 });
 
 Route::group(['middleware' => ['auth:sanctum', 'check.competition', 'cache.auth.user']], function () {

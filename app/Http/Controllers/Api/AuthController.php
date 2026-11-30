@@ -6,13 +6,11 @@ use App\DTOs\UserLoginDTO;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\LogoutRequest;
 use App\Http\Requests\RefreshTokenRequest;
-use App\Http\Resources\UserResource;
 use App\Services\FcmTokenService;
 use App\Services\QrCodeCredentialsService;
 use App\Services\RefreshTokenService;
 use App\Services\UserService;
 use App\Traits\IssuesSanctumTokens;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 class AuthController extends BaseController
@@ -82,38 +80,6 @@ class AuthController extends BaseController
         auth()->guard('web')->logout();
 
         return $this->apiResponse(message: 'logout successfuly');
-    }
-
-    private function getCredentials($qr_code)
-    {
-        $code = explode('|', $qr_code)[0];
-
-        // Parse datetime components
-        $minutes = (int) substr($code, 0, 2);
-        $hours = (int) substr($code, 2, 2);
-        $day = (int) substr($code, 4, 2);
-        $month = (int) substr($code, 6, 2);
-        $year = 2000 + (int) substr($code, 8, 2);
-        $dateTime = Carbon::create($year, $month, $day, $hours, $minutes);
-        // Validate datetime is within 5 minutes of current time
-        $timeDifference = now()->diffInMinutes($dateTime, false); // false = signed difference
-        // if ($timeDifference > 5 || $timeDifference < -5) {
-        //     throw new \Exception('This code is expired - must be within 5 minutes');
-        // }
-
-        // Parse membership components
-        $familyNumberLength = (int) substr($code, 10, 1);
-        $NR = substr($code, -$familyNumberLength);
-        $membershipPart = substr($code, 13, -$familyNumberLength);
-        $membership_code = "E1C1F{$membershipPart}NR{$NR}";
-        $name = explode('|', $qr_code)[1];
-        $group = explode('|', $qr_code)[2] ?? '';
-        $groups = [];
-        if ($group) {
-            $groups = explode(',', $group);
-        }
-
-        return compact('membership_code', 'name', 'groups');
     }
 
     /**

@@ -136,6 +136,7 @@ class QuizImport implements ToCollection, WithHeadingRow, WithValidation
             'answer_3' => 'nullable',
             'answer_4' => 'nullable',
             'correct' => 'required|numeric|in:1,2,3,4',
+            'help' => 'nullable|url:http,https',
         ];
     }
 
@@ -152,6 +153,7 @@ class QuizImport implements ToCollection, WithHeadingRow, WithValidation
             'answer_2.required' => 'Answer 2 is required',
             'correct.required' => 'Correct answer is required',
             'correct.in' => 'Correct answer must be 1, 2, 3, or 4',
+            'help.url' => 'Help link must be a valid URL',
         ];
     }
 }

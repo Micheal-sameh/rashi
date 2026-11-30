@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UpdateSettingRequest;
 use App\Models\RefreshToken;
 use App\Services\SettingService;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
@@ -72,7 +73,7 @@ class SettingController extends Controller
 
         $aboutUsSetting = $this->settingService->getSettingByName($route);
         $aboutUsSetting->update([
-            'value' => $request->value,
+            'value' => HtmlSanitizer::clean($request->value),
         ]);
 
         return redirect()->route('about_us.show')->with('success', __('messages.about_us_updated_successfully'));
@@ -103,7 +104,7 @@ class SettingController extends Controller
 
         $termsSetting = $this->settingService->getSettingByName($route);
         $termsSetting->update([
-            'value' => $request->value,
+            'value' => HtmlSanitizer::clean($request->value),
         ]);
 
         return redirect()->route("$route.show")->with('success', 'Terms updated successfully.');

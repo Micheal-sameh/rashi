@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Auth\AvarewaseSsoController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\Auth\AvarewaseSsoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BonusPenaltyController;
 use App\Http\Controllers\CompetitionController;
@@ -49,6 +49,7 @@ Route::get('/', function () {
 Route::get('/manifest.webmanifest', function () {
     $logoUrl = Cache::remember('app_logo_url', 3600, function () {
         $logo = \App\Models\Setting::where('name', 'logo')->first();
+
         return $logo?->getFirstMediaUrl('app_logo') ?? asset('default-logo.png');
     });
     $absoluteLogoUrl = filter_var($logoUrl, FILTER_VALIDATE_URL) ? $logoUrl : url($logoUrl);
@@ -79,7 +80,7 @@ Route::group(['middleware' => ['setlocale']], function () {
 
     Route::prefix('auth')->group(function () {
         Route::get('/login', [AuthController::class, 'loginPage'])->name('loginPage');
-        Route::post('/login', [AuthController::class, 'login'])->name('login');
+        Route::post('/login', [AuthController::class, 'login'])->name('login')->middleware('throttle:login');
         Route::post('/login/qr', [AuthController::class, 'loginWithQr'])->name('login.qr')->middleware('throttle:10,1');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -88,9 +89,9 @@ Route::group(['middleware' => ['setlocale']], function () {
 
         // Password Reset Routes
         Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-        Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+        Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email')->middleware('throttle:login');
         Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
-        Route::post('/reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update');
+        Route::post('/reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update')->middleware('throttle:login');
     });
 
     Route::middleware(['auth', 'role:admin'])->group(function () {

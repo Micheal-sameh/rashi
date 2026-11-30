@@ -18,6 +18,11 @@ class AuthController extends Controller
 
     public function login(AdminLoginRequest $request)
     {
+        // The password-login form is only rendered outside production
+        // (resources/views/auth/login.blade.php); enforce the same rule
+        // server-side so the endpoint can't be reached directly in prod.
+        abort_unless(! app()->isProduction(), 404);
+
         $credentials = $request->only('membership_code', 'password');
         $remember = $request->boolean('remember');
 
