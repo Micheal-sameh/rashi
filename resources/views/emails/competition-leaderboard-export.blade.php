@@ -15,7 +15,7 @@
             padding: 20px;
         }
         .header {
-            background-color: #3525cd;
+            background-color: #5a3df0;
             color: #fff;
             padding: 20px;
             text-align: center;
@@ -33,14 +33,14 @@
         }
         .info {
             background-color: #f2f4f6;
-            border-left: 4px solid #3525cd;
+            border-left: 4px solid #5a3df0;
             border-radius: 8px;
             padding: 12px;
             margin: 16px 0;
         }
         .btn {
             display: inline-block;
-            background-color: #3525cd;
+            background-color: #5a3df0;
             color: #fff !important;
             padding: 10px 20px;
             text-decoration: none;

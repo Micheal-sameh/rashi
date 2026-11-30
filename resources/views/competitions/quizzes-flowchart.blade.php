@@ -67,7 +67,7 @@
                 'flowchart TB',
                 'classDef finished fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#111;',
                 'classDef active fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#111;',
-                'classDef future fill:#e6e3fb,stroke:#3525cd,stroke-width:2px,color:#111;',
+                'classDef future fill:#ece8fd,stroke:#5a3df0,stroke-width:2px,color:#111;',
                 'classDef rowlink fill:transparent,stroke:transparent,color:transparent;'
             ];
 

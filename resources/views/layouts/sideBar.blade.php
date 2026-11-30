@@ -12,7 +12,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script>
+        // Applied before first paint so a saved theme preference never flashes the other theme.
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                if (saved === 'light' || saved === 'dark') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <title>@yield('title', config('app.name'))</title>
 
     <!-- Favicon -->
@@ -20,7 +32,7 @@
 
     <!-- PWA -->
     <link rel="manifest" href="{{ route('pwa.manifest') }}">
-    <meta name="theme-color" content="#3525cd">
+    <meta name="theme-color" content="#5a3df0">
     <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
 
     <!-- Open Graph Meta Tags for Social Media Sharing -->
@@ -41,7 +53,7 @@
     <meta name="twitter:image" content="{{ $absoluteLogoUrl }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 
@@ -49,59 +61,317 @@
         :root {
             /* Override Bootstrap's own primary so .text-primary/.bg-primary/.border-primary/
                .btn-outline-primary/.form-check-input:checked etc. all follow the brand color too */
-            --bs-primary: #3525cd;
-            --bs-primary-rgb: 53, 37, 205;
-            --bs-link-color: #3525cd;
-            --bs-link-color-rgb: 53, 37, 205;
-            --bs-link-hover-color: #2a1ea3;
-            --bs-link-hover-color-rgb: 42, 30, 163;
+            --bs-primary: #5a3df0;
+            --bs-primary-rgb: 90, 61, 240;
+            --bs-link-color: #5a3df0;
+            --bs-link-color-rgb: 90, 61, 240;
+            --bs-link-hover-color: #4730c7;
+            --bs-link-hover-color-rgb: 71, 48, 199;
 
-            /* Rashi Management System design tokens (Electric Indigo / Slate) */
-            --color-primary: #3525cd;
-            --color-primary-container: #4f46e5;
+            /* Rashi Management System design tokens (Vivid Indigo / Teal / Amber) */
+            --color-primary: #5a3df0;
+            --color-primary-container: #4730c7;
+            --color-primary-soft: #ece8fd;
             --color-on-primary: #ffffff;
-            --color-on-primary-container: #dad7ff;
-            --color-secondary: #505f76;
-            --color-secondary-container: #d0e1fb;
-            --color-tertiary: #41485e;
-            --color-tertiary-container: #586076;
-            --color-error: #ba1a1a;
+            --color-on-primary-container: #2a1f6e;
+            --color-secondary: #5c5f78;
+            --color-secondary-container: #e0e2fa;
+            --color-tertiary: #4b4f6b;
+            --color-tertiary-container: #5f6688;
+            --color-accent-2: #0ea894;
+            --color-accent-2-soft: #dff5f1;
+            --color-accent-3: #b4650f;
+            --color-accent-3-soft: #fdeed2;
+            --color-error: #d3273e;
             --color-on-error: #ffffff;
-            --color-error-container: #ffdad6;
-            --color-on-error-container: #93000a;
-            --color-success: #11998e;
-            --color-success-container: #d4f4dd;
-            --color-on-success-container: #047857;
-            --color-warning: #b45309;
-            --color-warning-container: #fef3c7;
+            --color-error-container: #fbe6e9;
+            --color-on-error-container: #7a1626;
+            --color-success: #19864a;
+            --color-success-container: #e3f6ea;
+            --color-on-success-container: #0f5c2c;
+            --color-warning: #b4650f;
+            --color-warning-container: #fdeed2;
 
-            --color-background: #f7f9fb;
-            --color-surface: #f7f9fb;
+            --color-background: #f3f4fb;
+            --color-surface: #f3f4fb;
             --color-surface-container-lowest: #ffffff;
-            --color-surface-container-low: #f2f4f6;
-            --color-surface-container: #eceef0;
-            --color-surface-container-high: #e6e8ea;
-            --color-on-surface: #191c1e;
-            --color-on-surface-variant: #464555;
-            --color-outline: #777587;
-            --color-outline-variant: #c7c4d8;
-            --color-border: #e2e8f0;
+            --color-surface-container-low: #f5f6fc;
+            --color-surface-container: #f8f9fd;
+            --color-surface-container-high: #e9ebf7;
+            --color-on-surface: #15162c;
+            --color-on-surface-variant: #5c5f78;
+            --color-outline: #8d90a8;
+            --color-outline-variant: #e1e3f1;
+            --color-border: #e1e3f1;
 
             --sidebar-bg: var(--color-surface-container-lowest);
-            --sidebar-hover: rgba(53, 37, 205, 0.06);
+            --sidebar-hover: rgba(90, 61, 240, 0.08);
             --sidebar-text: var(--color-on-surface-variant);
             --sidebar-width: 260px;
             --mobile-header-height: 60px;
 
-            --radius-card: 16px;
-            --radius-btn: 10px;
-            --radius-input: 8px;
+            --font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+            --radius-card: 20px;
+            --radius-btn: 12px;
+            --radius-input: 10px;
             --radius-badge: 9999px;
 
-            --shadow-1: 0px 4px 6px -1px rgba(15, 23, 42, 0.05), 0px 2px 4px -2px rgba(15, 23, 42, 0.05);
-            --shadow-2: 0px 10px 15px -3px rgba(15, 23, 42, 0.1);
+            --shadow-1: 0px 1px 2px rgba(21, 22, 60, 0.04), 0px 10px 28px -8px rgba(21, 22, 60, 0.10);
+            --shadow-2: 0px 4px 10px rgba(21, 22, 60, 0.06), 0px 20px 48px -12px rgba(21, 22, 60, 0.16);
             --card-shadow: var(--shadow-1);
             --hover-shadow: var(--shadow-2);
+
+            /* Tone down Bootstrap's own contextual palette (text-*/bg-*/border-*/alert-*
+               utilities used throughout every page) so the whole app reads as one calmer,
+               professional system instead of stock Bootstrap red/green/yellow/blue. */
+            --bs-success: #19864a;
+            --bs-success-rgb: 25, 134, 74;
+            --bs-danger: #d3273e;
+            --bs-danger-rgb: 211, 39, 62;
+            --bs-warning: #b4650f;
+            --bs-warning-rgb: 180, 101, 15;
+            --bs-info: #0ea894;
+            --bs-info-rgb: 14, 168, 148;
+            --bs-secondary: #5c5f78;
+            --bs-secondary-rgb: 92, 95, 120;
+            --bs-secondary-color: #5c5f78;
+            --bs-secondary-color-rgb: 92, 95, 120;
+            --bs-light: #f5f6fc;
+            --bs-light-rgb: 245, 246, 252;
+            --bs-dark: #15162c;
+            --bs-dark-rgb: 21, 22, 44;
+            --bs-body-color: #15162c;
+            --bs-body-color-rgb: 21, 22, 44;
+            --bs-body-bg: #f3f4fb;
+            --bs-body-bg-rgb: 243, 244, 251;
+            --bs-border-color: #e1e3f1;
+            --bs-secondary-bg: #f5f6fc;
+            --bs-tertiary-bg: #f8f9fd;
+            --bs-emphasis-color: #15162c;
+
+            /* "-subtle"/"-emphasis" variants (bg-success-subtle, text-danger-emphasis, etc.) */
+            --bs-primary-text-emphasis: #4730c7;
+            --bs-primary-bg-subtle: var(--color-primary-soft);
+            --bs-primary-border-subtle: #d6d1fb;
+            --bs-success-text-emphasis: #0f5c2c;
+            --bs-success-bg-subtle: #e3f6ea;
+            --bs-success-border-subtle: #b9e8c9;
+            --bs-danger-text-emphasis: #7a1626;
+            --bs-danger-bg-subtle: #fbe6e9;
+            --bs-danger-border-subtle: #f6c3cb;
+            --bs-warning-text-emphasis: #7c4a09;
+            --bs-warning-bg-subtle: #fdeed2;
+            --bs-warning-border-subtle: #f8dca3;
+            --bs-info-text-emphasis: #0a5c52;
+            --bs-info-bg-subtle: #dff5f1;
+            --bs-info-border-subtle: #bfeae3;
+            --bs-secondary-text-emphasis: #3f4260;
+            --bs-secondary-bg-subtle: #eceefa;
+            --bs-secondary-border-subtle: #d6d8ec;
+            --bs-light-text-emphasis: #44465c;
+            --bs-light-bg-subtle: #f9f9fd;
+            --bs-light-border-subtle: #eef0f9;
+            --bs-dark-text-emphasis: #0a0a0b;
+            --bs-dark-bg-subtle: #e6e6f2;
+            --bs-dark-border-subtle: #c7c7dc;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bs-primary: #9389ff;
+                --bs-primary-rgb: 147, 137, 255;
+                --bs-link-color: #9389ff;
+                --bs-link-color-rgb: 147, 137, 255;
+                --bs-link-hover-color: #b2a9ff;
+                --bs-link-hover-color-rgb: 178, 169, 255;
+
+                --color-primary: #9389ff;
+                --color-primary-container: #7467e8;
+                --color-primary-soft: rgba(147, 137, 255, 0.16);
+                --color-on-primary: #11102a;
+                --color-on-primary-container: #e4defd;
+                --color-secondary: #a9abb0;
+                --color-secondary-container: #262a4a;
+                --color-tertiary: #b9bdd8;
+                --color-tertiary-container: #363b55;
+                --color-accent-2: #2fd4bd;
+                --color-accent-2-soft: #163531;
+                --color-accent-3: #fbb94a;
+                --color-accent-3-soft: #3a2c13;
+                --color-error: #ff8599;
+                --color-on-error: #2a0a12;
+                --color-error-container: rgba(255, 133, 153, 0.14);
+                --color-on-error-container: #ffc2cc;
+                --color-success: #52d489;
+                --color-success-container: rgba(82, 212, 137, 0.14);
+                --color-on-success-container: #a8e9c0;
+                --color-warning: #fbb94a;
+                --color-warning-container: rgba(251, 185, 74, 0.16);
+
+                --color-background: #121214;
+                --color-surface: #121214;
+                --color-surface-container-lowest: #1b1b1e;
+                --color-surface-container-low: #19191c;
+                --color-surface-container: #1e1e21;
+                --color-surface-container-high: #26262a;
+                --color-on-surface: #eceef0;
+                --color-on-surface-variant: #a9abb0;
+                --color-outline: #808086;
+                --color-outline-variant: #333338;
+                --color-border: #333338;
+
+                --shadow-1: 0px 1px 2px rgba(0, 0, 0, 0.3), 0px 10px 28px -8px rgba(0, 0, 0, 0.45);
+                --shadow-2: 0px 4px 10px rgba(0, 0, 0, 0.35), 0px 20px 48px -12px rgba(0, 0, 0, 0.55);
+
+                --bs-success: #52d489;
+                --bs-success-rgb: 82, 212, 137;
+                --bs-danger: #ff8599;
+                --bs-danger-rgb: 255, 133, 153;
+                --bs-warning: #fbb94a;
+                --bs-warning-rgb: 251, 185, 74;
+                --bs-info: #2fd4bd;
+                --bs-info-rgb: 47, 212, 189;
+                --bs-secondary: #a9abb0;
+                --bs-secondary-rgb: 169, 171, 176;
+                --bs-secondary-color: #a9abb0;
+                --bs-secondary-color-rgb: 169, 171, 176;
+                --bs-light: #19191c;
+                --bs-light-rgb: 25, 25, 28;
+                --bs-dark: #eceef0;
+                --bs-dark-rgb: 236, 238, 240;
+                --bs-body-color: #eceef0;
+                --bs-body-color-rgb: 236, 238, 240;
+                --bs-body-bg: #121214;
+                --bs-body-bg-rgb: 18, 18, 20;
+                --bs-border-color: #333338;
+                --bs-secondary-bg: #19191c;
+                --bs-tertiary-bg: #1e1e21;
+                --bs-emphasis-color: #eceef0;
+
+                --bs-primary-text-emphasis: #e4defd;
+                --bs-primary-bg-subtle: #272153;
+                --bs-primary-border-subtle: #3d3570;
+                --bs-success-text-emphasis: #a8e9c0;
+                --bs-success-bg-subtle: #123524;
+                --bs-success-border-subtle: #1e4a34;
+                --bs-danger-text-emphasis: #ffc2cc;
+                --bs-danger-bg-subtle: #3a1420;
+                --bs-danger-border-subtle: #4a2030;
+                --bs-warning-text-emphasis: #fcdca0;
+                --bs-warning-bg-subtle: #3a2c13;
+                --bs-warning-border-subtle: #4a3a1e;
+                --bs-info-text-emphasis: #a0e8de;
+                --bs-info-bg-subtle: #163531;
+                --bs-info-border-subtle: #1f4a44;
+                --bs-secondary-text-emphasis: #c9cace;
+                --bs-secondary-bg-subtle: #212124;
+                --bs-secondary-border-subtle: #38383d;
+                --bs-light-text-emphasis: #dfe0e3;
+                --bs-light-bg-subtle: #19191c;
+                --bs-light-border-subtle: #333338;
+                --bs-dark-text-emphasis: #f4f4f5;
+                --bs-dark-bg-subtle: #0a0a0b;
+                --bs-dark-border-subtle: #29292d;
+            }
+        }
+
+        /* Manual theme override (day/night toggle) — takes precedence over OS preference */
+        :root[data-theme="dark"] {
+            --bs-primary: #9389ff;
+            --bs-primary-rgb: 147, 137, 255;
+            --bs-link-color: #9389ff;
+            --bs-link-color-rgb: 147, 137, 255;
+            --bs-link-hover-color: #b2a9ff;
+            --bs-link-hover-color-rgb: 178, 169, 255;
+
+            --color-primary: #9389ff;
+            --color-primary-container: #7467e8;
+            --color-primary-soft: rgba(147, 137, 255, 0.16);
+            --color-on-primary: #11102a;
+            --color-on-primary-container: #e4defd;
+            --color-secondary: #a9abb0;
+            --color-secondary-container: #262a4a;
+            --color-tertiary: #b9bdd8;
+            --color-tertiary-container: #363b55;
+            --color-accent-2: #2fd4bd;
+            --color-accent-2-soft: #163531;
+            --color-accent-3: #fbb94a;
+            --color-accent-3-soft: #3a2c13;
+            --color-error: #ff8599;
+            --color-on-error: #2a0a12;
+            --color-error-container: rgba(255, 133, 153, 0.14);
+            --color-on-error-container: #ffc2cc;
+            --color-success: #52d489;
+            --color-success-container: rgba(82, 212, 137, 0.14);
+            --color-on-success-container: #a8e9c0;
+            --color-warning: #fbb94a;
+            --color-warning-container: rgba(251, 185, 74, 0.16);
+
+            --color-background: #121214;
+            --color-surface: #121214;
+            --color-surface-container-lowest: #1b1b1e;
+            --color-surface-container-low: #19191c;
+            --color-surface-container: #1e1e21;
+            --color-surface-container-high: #26262a;
+            --color-on-surface: #eceef0;
+            --color-on-surface-variant: #a9abb0;
+            --color-outline: #808086;
+            --color-outline-variant: #333338;
+            --color-border: #333338;
+
+            --shadow-1: 0px 1px 2px rgba(0, 0, 0, 0.3), 0px 10px 28px -8px rgba(0, 0, 0, 0.45);
+            --shadow-2: 0px 4px 10px rgba(0, 0, 0, 0.35), 0px 20px 48px -12px rgba(0, 0, 0, 0.55);
+
+            --bs-success: #52d489;
+            --bs-success-rgb: 82, 212, 137;
+            --bs-danger: #ff8599;
+            --bs-danger-rgb: 255, 133, 153;
+            --bs-warning: #fbb94a;
+            --bs-warning-rgb: 251, 185, 74;
+            --bs-info: #2fd4bd;
+            --bs-info-rgb: 47, 212, 189;
+            --bs-secondary: #a9abb0;
+            --bs-secondary-rgb: 169, 171, 176;
+            --bs-secondary-color: #a9abb0;
+            --bs-secondary-color-rgb: 169, 171, 176;
+            --bs-light: #19191c;
+            --bs-light-rgb: 25, 25, 28;
+            --bs-dark: #eceef0;
+            --bs-dark-rgb: 236, 238, 240;
+            --bs-body-color: #eceef0;
+            --bs-body-color-rgb: 236, 238, 240;
+            --bs-body-bg: #121214;
+            --bs-body-bg-rgb: 18, 18, 20;
+            --bs-border-color: #333338;
+            --bs-secondary-bg: #19191c;
+            --bs-tertiary-bg: #1e1e21;
+            --bs-emphasis-color: #eceef0;
+
+            --bs-primary-text-emphasis: #e4defd;
+            --bs-primary-bg-subtle: #272153;
+            --bs-primary-border-subtle: #3d3570;
+            --bs-success-text-emphasis: #a8e9c0;
+            --bs-success-bg-subtle: #123524;
+            --bs-success-border-subtle: #1e4a34;
+            --bs-danger-text-emphasis: #ffc2cc;
+            --bs-danger-bg-subtle: #3a1420;
+            --bs-danger-border-subtle: #4a2030;
+            --bs-warning-text-emphasis: #fcdca0;
+            --bs-warning-bg-subtle: #3a2c13;
+            --bs-warning-border-subtle: #4a3a1e;
+            --bs-info-text-emphasis: #a0e8de;
+            --bs-info-bg-subtle: #163531;
+            --bs-info-border-subtle: #1f4a44;
+            --bs-secondary-text-emphasis: #c9cace;
+            --bs-secondary-bg-subtle: #212124;
+            --bs-secondary-border-subtle: #38383d;
+            --bs-light-text-emphasis: #dfe0e3;
+            --bs-light-bg-subtle: #19191c;
+            --bs-light-border-subtle: #333338;
+            --bs-dark-text-emphasis: #f4f4f5;
+            --bs-dark-bg-subtle: #0a0a0b;
+            --bs-dark-border-subtle: #29292d;
         }
 
         * {
@@ -137,6 +407,10 @@
 
         [dir="rtl"] body {
             line-height: 1.75;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-display);
         }
 
         /* Sidebar */
@@ -223,6 +497,7 @@
         }
 
         .sidebar .brand-title {
+            font-family: var(--font-display);
             font-weight: 700;
             font-size: 1.15rem;
             color: var(--color-primary);
@@ -268,7 +543,7 @@
             background: var(--color-primary);
             color: var(--color-on-primary);
             font-weight: 700;
-            box-shadow: 0 4px 10px rgba(53, 37, 205, 0.25);
+            box-shadow: 0 4px 10px rgba(var(--bs-primary-rgb), 0.25);
         }
 
         .sidebar nav a.active:hover {
@@ -404,7 +679,7 @@
             gap: 12px;
             height: 64px;
             padding: 0 24px;
-            background: rgba(247, 249, 251, 0.85);
+            background: color-mix(in srgb, var(--color-background) 85%, transparent);
             backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--color-outline-variant);
         }
@@ -819,7 +1094,7 @@
         .form-control:focus,
         .form-select:focus {
             border-color: var(--color-primary);
-            box-shadow: 0 0 0 3px rgba(53, 37, 205, 0.12);
+            box-shadow: 0 0 0 3px var(--color-primary-soft);
         }
 
         label,
@@ -910,7 +1185,7 @@
                 right: 0;
                 bottom: 0;
                 width: 20px;
-                background: linear-gradient(to left, rgba(255,255,255,0.9), transparent);
+                background: linear-gradient(to left, var(--color-background), transparent);
                 pointer-events: none;
                 z-index: 1;
             }
@@ -1050,7 +1325,7 @@
             height: 48px;
             flex-shrink: 0;
             border-radius: var(--radius-input);
-            background: rgba(53, 37, 205, 0.08);
+            background: var(--color-primary-soft);
             color: var(--color-primary);
             display: flex;
             align-items: center;
@@ -1103,7 +1378,7 @@
             margin-top: 8px;
         }
 
-        .rs-stat-card.tone-primary .rs-stat-icon { background: rgba(53, 37, 205, 0.1); color: var(--color-primary); }
+        .rs-stat-card.tone-primary .rs-stat-icon { background: var(--color-primary-soft); color: var(--color-primary); }
         .rs-stat-card.tone-success .rs-stat-icon { background: var(--color-success-container); color: var(--color-on-success-container); }
         .rs-stat-card.tone-error .rs-stat-icon { background: var(--color-error-container); color: var(--color-on-error-container); }
         .rs-stat-card.tone-warning .rs-stat-icon { background: var(--color-warning-container); color: var(--color-warning); }
@@ -1121,8 +1396,8 @@
 <body>
     <!-- Mobile Header -->
     <header class="mobile-header">
-        <button id="toggleSidebar" class="btn-menu"><i class="fas fa-bars"></i></button>
-        <button id="backButton" class="btn-menu"><i class="fas fa-arrow-left"></i></button>
+        <button id="toggleSidebar" type="button" class="btn-menu" aria-label="{{ __('messages.menu') }}" aria-controls="sidebar"><i class="fas fa-bars" aria-hidden="true"></i></button>
+        <button id="backButton" type="button" class="btn-menu" aria-label="{{ __('messages.back') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
     </header>
 
     <!-- Sidebar -->
@@ -1139,156 +1414,93 @@
         </div>
 
         @auth
+            @php
+                $navSections = [
+                    [
+                        'key' => 'user-management',
+                        'icon' => 'fa-users-cog',
+                        'label' => 'messages.user_management',
+                        'items' => [
+                            ['route' => 'users.index', 'icon' => 'fa-users', 'label' => 'messages.users', 'active' => $activeRoutes['users']],
+                            ['route' => 'users.admins', 'icon' => 'fa-user-shield', 'label' => 'messages.admin_users', 'active' => request()->routeIs('users.admins')],
+                            ['route' => 'families.index', 'icon' => 'fa-house-user', 'label' => 'messages.families', 'active' => request()->routeIs('families.*')],
+                            ['route' => 'user-history.index', 'icon' => 'fa-history', 'label' => 'messages.user_history', 'active' => request()->routeIs('user-history.*')],
+                            ['route' => 'users.leaderboard', 'icon' => 'fa-trophy', 'label' => 'messages.leaderboard', 'active' => $activeRoutes['leaderboard']],
+                        ],
+                    ],
+                    [
+                        'key' => 'competitions',
+                        'icon' => 'fa-graduation-cap',
+                        'label' => 'messages.competitions_section',
+                        'items' => [
+                            ['route' => 'competitions.index', 'icon' => 'fa-flag', 'label' => 'messages.competitions', 'active' => $activeRoutes['competitions']],
+                            ['route' => 'quizzes.index', 'icon' => 'fa-question-circle', 'label' => 'messages.quizzes', 'active' => $activeRoutes['quizzes']],
+                            ['route' => 'questions.index', 'icon' => 'fa-edit', 'label' => 'messages.questions', 'active' => $activeRoutes['questions']],
+                        ],
+                    ],
+                    [
+                        'key' => 'points-rewards',
+                        'icon' => 'fa-coins',
+                        'label' => 'messages.points_rewards',
+                        'items' => array_values(array_filter([
+                            ['route' => 'bonus-penalties.index', 'icon' => 'fa-balance-scale', 'label' => 'messages.bonus-penalties', 'active' => $activeRoutes['bonus-penalties']],
+                            $isAdmin ? ['route' => 'bonus-penalties.pending', 'icon' => 'fa-clock', 'label' => 'messages.pending_approvals', 'active' => request()->routeIs('bonus-penalties.pending'), 'badge' => $pendingApprovals, 'badgeClass' => 'bg-danger'] : null,
+                            $isAdmin ? ['route' => 'point-transfers.index', 'icon' => 'fa-exchange-alt', 'label' => 'messages.point_transfers', 'active' => request()->routeIs('point-transfers.*')] : null,
+                            ['route' => 'rewards.index', 'icon' => 'fa-gift', 'label' => 'messages.rewards', 'active' => $activeRoutes['rewards']],
+                            ['route' => 'orders.index', 'icon' => 'fa-shopping-cart', 'label' => 'messages.orders', 'active' => $activeRoutes['orders'], 'badge' => $pendingOrdersCount, 'badgeClass' => 'bg-warning text-dark'],
+                        ])),
+                    ],
+                    [
+                        'key' => 'system-settings',
+                        'icon' => 'fa-cogs',
+                        'label' => 'messages.system_settings',
+                        'items' => [
+                            ['route' => 'settings.index', 'icon' => 'fa-cog', 'label' => 'messages.settings', 'active' => $activeRoutes['settings']],
+                            ['route' => 'groups.index', 'icon' => 'fa-layer-group', 'label' => 'messages.groups', 'active' => $activeRoutes['groups']],
+                            ['route' => 'groups.competitions', 'icon' => 'fa-project-diagram', 'label' => 'messages.groups_competitions', 'active' => request()->routeIs('groups.competitions*')],
+                            ['route' => 'notifications.index', 'icon' => 'fa-bell', 'label' => 'messages.notifications', 'active' => $activeRoutes['notifications']],
+                        ],
+                    ],
+                    [
+                        'key' => 'content-management',
+                        'icon' => 'fa-folder',
+                        'label' => 'messages.content_management',
+                        'items' => [
+                            ['route' => 'about_us.show', 'icon' => 'fa-info-circle', 'label' => 'messages.about_us', 'active' => $activeRoutes['about_us']],
+                            ['route' => 'terms.show', 'icon' => 'fa-file-contract', 'label' => 'messages.terms', 'active' => $activeRoutes['terms']],
+                            ['route' => 'social-media.index', 'icon' => 'fa-share-alt', 'label' => 'messages.social_media', 'active' => $activeRoutes['social-media']],
+                            ['route' => 'info-videos.index', 'icon' => 'fa-video', 'label' => 'messages.info_videos', 'active' => $activeRoutes['info-videos']],
+                        ],
+                    ],
+                ];
+            @endphp
             <nav>
                 <div class="nav-sections">
-                    <!-- User Management Section -->
-                    <div class="nav-section" data-section="user-management">
-                        <button type="button" class="nav-section-toggle" aria-expanded="true">
-                            <i class="fas fa-users-cog"></i>
-                            <span class="nav-label nav-section-label">{{ __('messages.user_management') }}</span>
-                            <i class="fas fa-chevron-down nav-section-chevron"></i>
-                        </button>
-                        <div class="nav-section-body">
-                            <ul class="nav-section-list">
-                                <li><a href="{{ route('users.index') }}" class="{{ $activeRoutes['users'] ? 'active' : '' }}">
-                                        <i class="fas fa-users"></i><span class="nav-label">{{ __('messages.users') }}</span></a></li>
-                                <li><a href="{{ route('users.admins') }}"
-                                        class="{{ request()->routeIs('users.admins') ? 'active' : '' }}">
-                                        <i class="fas fa-user-shield"></i><span class="nav-label">{{ __('messages.admin_users') }}</span></a></li>
-                                <li><a href="{{ route('families.index') }}"
-                                        class="{{ request()->routeIs('families.*') ? 'active' : '' }}">
-                                        <i class="fas fa-house-user"></i><span class="nav-label">{{ __('messages.families') }}</span></a></li>
-                                <li><a href="{{ route('user-history.index') }}"
-                                        class="{{ request()->routeIs('user-history.*') ? 'active' : '' }}">
-                                        <i class="fas fa-history"></i><span class="nav-label">{{ __('messages.user_history') }}</span></a></li>
-                                <li><a href="{{ route('users.leaderboard') }}"
-                                        class="{{ $activeRoutes['leaderboard'] ? 'active' : '' }}">
-                                        <i class="fas fa-trophy"></i><span class="nav-label">{{ __('messages.leaderboard') }}</span></a></li>
-                            </ul>
+                    @foreach ($navSections as $section)
+                        <div class="nav-section" data-section="{{ $section['key'] }}">
+                            <button type="button" class="nav-section-toggle" aria-expanded="true">
+                                <i class="fas {{ $section['icon'] }}"></i>
+                                <span class="nav-label nav-section-label">{{ __($section['label']) }}</span>
+                                <i class="fas fa-chevron-down nav-section-chevron"></i>
+                            </button>
+                            <div class="nav-section-body">
+                                <ul class="nav-section-list">
+                                    @foreach ($section['items'] as $item)
+                                        <li>
+                                            <a href="{{ route($item['route']) }}" class="{{ $item['active'] ? 'active' : '' }}">
+                                                <i class="fas {{ $item['icon'] }}"></i>
+                                                <span class="nav-label">{{ __($item['label']) }}
+                                                    @if(!empty($item['badge']))
+                                                        <span class="badge {{ $item['badgeClass'] ?? 'bg-danger' }} ms-2">{{ $item['badge'] }}</span>
+                                                    @endif
+                                                </span>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
                         </div>
-                    </div>
-
-                    <!-- Competition Section -->
-                    <div class="nav-section" data-section="competitions">
-                        <button type="button" class="nav-section-toggle" aria-expanded="true">
-                            <i class="fas fa-graduation-cap"></i>
-                            <span class="nav-label nav-section-label">{{ __('messages.competitions_section') }}</span>
-                            <i class="fas fa-chevron-down nav-section-chevron"></i>
-                        </button>
-                        <div class="nav-section-body">
-                            <ul class="nav-section-list">
-                                <li><a href="{{ route('competitions.index') }}"
-                                        class="{{ $activeRoutes['competitions'] ? 'active' : '' }}">
-                                        <i class="fas fa-flag"></i><span class="nav-label">{{ __('messages.competitions') }}</span></a></li>
-                                <li><a href="{{ route('quizzes.index') }}"
-                                        class="{{ $activeRoutes['quizzes'] ? 'active' : '' }}">
-                                        <i class="fas fa-question-circle"></i><span class="nav-label">{{ __('messages.quizzes') }}</span></a></li>
-                                <li><a href="{{ route('questions.index') }}"
-                                        class="{{ $activeRoutes['questions'] ? 'active' : '' }}">
-                                        <i class="fas fa-edit"></i><span class="nav-label">{{ __('messages.questions') }}</span></a></li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Points & Rewards Section -->
-                    <div class="nav-section" data-section="points-rewards">
-                        <button type="button" class="nav-section-toggle" aria-expanded="true">
-                            <i class="fas fa-coins"></i>
-                            <span class="nav-label nav-section-label">{{ __('messages.points_rewards') }}</span>
-                            <i class="fas fa-chevron-down nav-section-chevron"></i>
-                        </button>
-                        <div class="nav-section-body">
-                            <ul class="nav-section-list">
-                                <li><a href="{{ route('bonus-penalties.index') }}"
-                                        class="{{ $activeRoutes['bonus-penalties'] ? 'active' : '' }}">
-                                        <i class="fas fa-balance-scale"></i><span class="nav-label">{{ __('messages.bonus-penalties') }}</span></a></li>
-                                @if(Auth::user()->hasRole('admin'))
-                                    <li><a href="{{ route('bonus-penalties.pending') }}"
-                                            class="{{ request()->routeIs('bonus-penalties.pending') ? 'active' : '' }}">
-                                            <i class="fas fa-clock"></i>
-                                            <span class="nav-label">{{ __('messages.pending_approvals') }}
-                                            @php
-                                                $pendingApprovals = \App\Models\BonusPenalty::where('status', \App\Enums\BonusPenaltyStatus::PENDING_APPROVAL)->count();
-                                            @endphp
-                                            @if($pendingApprovals > 0)
-                                                <span class="badge bg-danger ms-2">{{ $pendingApprovals }}</span>
-                                            @endif
-                                            </span>
-                                    </a></li>
-                                @endif
-                                @if(Auth::user()->hasRole('admin'))
-                                    <li><a href="{{ route('point-transfers.index') }}"
-                                            class="{{ request()->routeIs('point-transfers.*') ? 'active' : '' }}">
-                                            <i class="fas fa-exchange-alt"></i><span class="nav-label">{{ __('messages.point_transfers') }}</span></a></li>
-                                @endif
-                                <li><a href="{{ route('rewards.index') }}"
-                                        class="{{ $activeRoutes['rewards'] ? 'active' : '' }}">
-                                        <i class="fas fa-gift"></i><span class="nav-label">{{ __('messages.rewards') }}</span></a></li>
-                                <li><a href="{{ route('orders.index') }}"
-                                        class="{{ $activeRoutes['orders'] ? 'active' : '' }}">
-                                        <i class="fas fa-shopping-cart"></i>
-                                        <span class="nav-label">{{ __('messages.orders') }}
-                                        @php
-                                            $pendingOrdersCount = \App\Models\Order::where('status', \App\Enums\OrderStatus::PENDING)->count();
-                                        @endphp
-                                        @if($pendingOrdersCount > 0)
-                                            <span class="badge bg-warning text-dark ms-2">{{ $pendingOrdersCount }}</span>
-                                        @endif
-                                        </span>
-                                </a></li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- System Section -->
-                    <div class="nav-section" data-section="system-settings">
-                        <button type="button" class="nav-section-toggle" aria-expanded="true">
-                            <i class="fas fa-cogs"></i>
-                            <span class="nav-label nav-section-label">{{ __('messages.system_settings') }}</span>
-                            <i class="fas fa-chevron-down nav-section-chevron"></i>
-                        </button>
-                        <div class="nav-section-body">
-                            <ul class="nav-section-list">
-                                <li><a href="{{ route('settings.index') }}"
-                                        class="{{ $activeRoutes['settings'] ? 'active' : '' }}">
-                                        <i class="fas fa-cog"></i><span class="nav-label">{{ __('messages.settings') }}</span></a></li>
-                                <li><a href="{{ route('groups.index') }}"
-                                        class="{{ $activeRoutes['groups'] ? 'active' : '' }}">
-                                        <i class="fas fa-layer-group"></i><span class="nav-label">{{ __('messages.groups') }}</span></a></li>
-                                <li><a href="{{ route('groups.competitions') }}"
-                                        class="{{ request()->routeIs('groups.competitions*') ? 'active' : '' }}">
-                                        <i class="fas fa-project-diagram"></i><span class="nav-label">{{ __('messages.groups_competitions') }}</span></a></li>
-                                <li><a href="{{ route('notifications.index') }}"
-                                        class="{{ $activeRoutes['notifications'] ? 'active' : '' }}">
-                                        <i class="fas fa-bell"></i><span class="nav-label">{{ __('messages.notifications') }}</span></a></li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Content Management Section -->
-                    <div class="nav-section" data-section="content-management">
-                        <button type="button" class="nav-section-toggle" aria-expanded="true">
-                            <i class="fas fa-folder"></i>
-                            <span class="nav-label nav-section-label">{{ __('messages.content_management') }}</span>
-                            <i class="fas fa-chevron-down nav-section-chevron"></i>
-                        </button>
-                        <div class="nav-section-body">
-                            <ul class="nav-section-list">
-                                <li><a href="{{ route('about_us.show') }}"
-                                        class="{{ $activeRoutes['about_us'] ? 'active' : '' }}">
-                                        <i class="fas fa-info-circle"></i><span class="nav-label">{{ __('messages.about_us') }}</span></a></li>
-                                <li><a href="{{ route('terms.show') }}"
-                                        class="{{ $activeRoutes['terms'] ? 'active' : '' }}">
-                                        <i class="fas fa-file-contract"></i><span class="nav-label">{{ __('messages.terms') }}</span></a></li>
-                                <li><a href="{{ route('social-media.index') }}"
-                                        class="{{ $activeRoutes['social-media'] ? 'active' : '' }}">
-                                        <i class="fas fa-share-alt"></i><span class="nav-label">{{ __('messages.social_media') }}</span></a></li>
-                                <li><a href="{{ route('info-videos.index') }}"
-                                        class="{{ $activeRoutes['info-videos'] ? 'active' : '' }}">
-                                        <i class="fas fa-video"></i><span class="nav-label">{{ __('messages.info_videos') }}</span></a></li>
-                            </ul>
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
 
                 <div class="sidebar-footer">
@@ -1311,13 +1523,14 @@
     <!-- Main Content -->
     <main class="content-wrapper">
         @auth
-            @php
-                $recentNotifications = \App\Models\Notification::latest()->take(5)->get();
-            @endphp
             <div class="topbar">
+                <button class="topbar-icon-btn" type="button" id="themeToggle" title="{{ __('messages.toggle_theme') }}"
+                    aria-label="{{ __('messages.toggle_theme') }}">
+                    <i class="fas fa-sun" aria-hidden="true"></i>
+                </button>
                 <div class="dropdown">
                     <button class="topbar-icon-btn lang-switch-btn" type="button" id="langSwitchToggle" data-bs-toggle="dropdown"
-                        aria-expanded="false" title="{{ __('messages.language') }}">
+                        aria-expanded="false" title="{{ __('messages.language') }}" aria-label="{{ __('messages.language') }}">
                         <span class="lang-code">{{ strtoupper(app()->getLocale()) }}</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langSwitchToggle">
@@ -1335,8 +1548,8 @@
                 </div>
                 <div class="dropdown">
                     <button class="topbar-icon-btn" type="button" id="notificationsToggle" data-bs-toggle="dropdown"
-                        aria-expanded="false" title="{{ __('messages.notifications') }}">
-                        <i class="fas fa-bell"></i>
+                        aria-expanded="false" title="{{ __('messages.notifications') }}" aria-label="{{ __('messages.notifications') }}">
+                        <i class="fas fa-bell" aria-hidden="true"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end notifications-menu" aria-labelledby="notificationsToggle">
                         <li class="dropdown-header">{{ __('messages.notifications') }}</li>
@@ -1409,7 +1622,7 @@
                         <i class="fas fa-check-circle me-3 fs-4"></i>
                         <div>{{ session('success') }}</div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('messages.close') }}"></button>
                 </div>
             @endif
 
@@ -1419,7 +1632,7 @@
                         <i class="fas fa-exclamation-circle me-3 fs-4"></i>
                         <div>{{ session('error') }}</div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('messages.close') }}"></button>
                 </div>
             @endif
 
@@ -1433,7 +1646,7 @@
                             @endforeach
                         </ul>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('messages.close') }}"></button>
                 </div>
             @endif
 
@@ -1472,6 +1685,31 @@
 
             toggle?.addEventListener('click', () => sidebar.classList.toggle('show'));
             back?.addEventListener('click', () => window.history.back());
+
+            // Day/night theme toggle
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = themeToggle?.querySelector('i');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+            const isDark = () => {
+                const explicit = document.documentElement.getAttribute('data-theme');
+                return explicit ? explicit === 'dark' : prefersDark.matches;
+            };
+
+            const updateIcon = () => {
+                themeIcon?.classList.toggle('fa-sun', !isDark());
+                themeIcon?.classList.toggle('fa-moon', isDark());
+            };
+            updateIcon();
+
+            themeToggle?.addEventListener('click', () => {
+                const next = isDark() ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', next);
+                try {
+                    localStorage.setItem('theme', next);
+                } catch (e) {}
+                updateIcon();
+            });
 
             // Collapsible sidebar sections — state persisted per-section, but the
             // section containing the current page is always forced open so users
@@ -1528,6 +1766,75 @@
                 deleteModal.hide();
             });
         });
+    </script>
+
+    <!-- Double-submit protection for non-GET forms (opt out with data-allow-multi-submit) -->
+    <script>
+        (() => {
+            const busyForms = new Set();
+
+            const release = (form) => {
+                form.removeAttribute('aria-busy');
+                form.querySelectorAll('[data-submit-locked]').forEach((btn) => {
+                    btn.disabled = false;
+                    btn.removeAttribute('data-submit-locked');
+                    btn.querySelector('.js-submit-spinner')?.remove();
+                });
+                form.querySelectorAll('input[data-submitter-copy]').forEach((input) => input.remove());
+                busyForms.delete(form);
+            };
+
+            document.addEventListener('submit', (event) => {
+                const form = event.target;
+                if (!(form instanceof HTMLFormElement) || form.hasAttribute('data-allow-multi-submit')) {
+                    return;
+                }
+                if ((form.method || 'get').toLowerCase() === 'get') {
+                    return;
+                }
+
+                // Form-level handlers (e.g. onsubmit confirmations) run before this document-level
+                // listener, so defaultPrevented already reflects them.
+                if (event.defaultPrevented) {
+                    return;
+                }
+                busyForms.add(form);
+                form.setAttribute('aria-busy', 'true');
+
+                // Disabled buttons are not submitted, so keep the submitter's name/value as a hidden field.
+                const submitter = event.submitter;
+                if (submitter && submitter.name) {
+                    const copy = document.createElement('input');
+                    copy.type = 'hidden';
+                    copy.name = submitter.name;
+                    copy.value = submitter.value;
+                    copy.setAttribute('data-submitter-copy', '');
+                    form.appendChild(copy);
+                }
+
+                form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]').forEach((btn) => {
+                    btn.disabled = true;
+                    btn.setAttribute('data-submit-locked', '');
+                });
+
+                if (submitter && submitter.tagName === 'BUTTON') {
+                    const spinner = document.createElement('span');
+                    spinner.className = 'spinner-border spinner-border-sm ms-2 js-submit-spinner';
+                    spinner.setAttribute('role', 'status');
+                    spinner.setAttribute('aria-hidden', 'true');
+                    submitter.appendChild(spinner);
+                }
+
+                // File-download responses never navigate away, so unlock eventually.
+                setTimeout(() => release(form), 15000);
+            });
+
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) {
+                    busyForms.forEach(release);
+                }
+            });
+        })();
     </script>
 
     <!-- PWA: service worker registration -->
@@ -1604,13 +1911,13 @@
                     font-weight: 700;
                     font-size: .9rem;
                     margin: 0 0 4px;
-                    color: var(--color-on-surface, #191c1e);
+                    color: var(--color-on-surface, #2f3142);
                 }
 
                 .pwa-install-text {
                     font-size: .78rem;
                     margin: 0;
-                    color: var(--color-on-surface-variant, #464555);
+                    color: var(--color-on-surface-variant, #666a7c);
                 }
 
                 .pwa-install-ios-steps {
@@ -1619,11 +1926,11 @@
                     gap: 4px;
                     margin: 8px 0 0;
                     font-size: .78rem;
-                    color: var(--color-on-surface-variant, #464555);
+                    color: var(--color-on-surface-variant, #5c5f78);
                 }
 
                 .pwa-install-ios-steps i {
-                    color: var(--color-primary, #3525cd);
+                    color: var(--color-primary, #5a3df0);
                     margin-inline-start: 4px;
                 }
 
@@ -1738,59 +2045,50 @@
     <script>
         // Wrap in try-catch to prevent errors from breaking the page
         try {
-            // Enable Pusher logging for debugging (only in development)
-            Pusher.logToConsole = {{ config('app.debug') ? 'true' : 'false' }};
+            const DEBUG = @json((bool) config('app.debug'));
+            const reverbPort = @json((int) config('broadcasting.connections.reverb.options.port'));
+            Pusher.logToConsole = DEBUG;
 
             window.Echo = new Echo({
                 broadcaster: 'reverb',
-                key: '{{ config('broadcasting.connections.reverb.key') }}',
-                wsHost: '{{ config('broadcasting.connections.reverb.options.host') }}',
-                wsPort: {{ config('broadcasting.connections.reverb.options.port') }},
-                wssPort: {{ config('broadcasting.connections.reverb.options.port') }},
-                forceTLS: {{ config('broadcasting.connections.reverb.options.useTLS') ? 'true' : 'false' }},
+                key: @json(config('broadcasting.connections.reverb.key')),
+                wsHost: @json(config('broadcasting.connections.reverb.options.host')),
+                wsPort: reverbPort,
+                wssPort: reverbPort,
+                forceTLS: @json((bool) config('broadcasting.connections.reverb.options.useTLS')),
                 enabledTransports: ['ws', 'wss'],
+                authEndpoint: '/broadcasting/auth',
+                auth: {
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                    }
+                },
             });
 
-            console.log('🔌 WebSocket Config:', {
-                key: '{{ config('broadcasting.connections.reverb.key') }}',
-                host: '{{ config('broadcasting.connections.reverb.options.host') }}',
-                port: {{ config('broadcasting.connections.reverb.options.port') }},
-                scheme: '{{ config('broadcasting.connections.reverb.options.scheme') }}'
-            });
-
-            // Debug connection events - wrapped in try-catch
-            if (window.Echo && window.Echo.connector && window.Echo.connector.pusher) {
-                window.Echo.connector.pusher.connection.bind('connected', function() {
-                    console.log('✅ WebSocket Connected Successfully');
+            if (DEBUG && window.Echo && window.Echo.connector && window.Echo.connector.pusher) {
+                const connection = window.Echo.connector.pusher.connection;
+                console.log('WebSocket Config:', {
+                    host: @json(config('broadcasting.connections.reverb.options.host')),
+                    port: reverbPort,
+                    scheme: @json(config('broadcasting.connections.reverb.options.scheme'))
                 });
-
-                window.Echo.connector.pusher.connection.bind('connecting', function() {
-                    console.log('🔄 WebSocket Connecting...');
-                });
-
-                window.Echo.connector.pusher.connection.bind('disconnected', function() {
-                    console.log('⚠️ WebSocket Disconnected');
-                });
-
-                window.Echo.connector.pusher.connection.bind('error', function(err) {
-                    console.error('❌ WebSocket Connection Error:', err);
-                    // Don't throw - just log
-                });
-
-                window.Echo.connector.pusher.connection.bind('state_change', function(states) {
-                    console.log('🔄 Connection State Changed:', states.previous, '->', states.current);
-                });
+                connection.bind('connected', () => console.log('WebSocket connected'));
+                connection.bind('connecting', () => console.log('WebSocket connecting'));
+                connection.bind('disconnected', () => console.log('WebSocket disconnected'));
+                connection.bind('error', (err) => console.error('WebSocket connection error:', err));
+                connection.bind('state_change', (states) => console.log('WebSocket state:', states.previous, '->', states.current));
             }
         } catch (error) {
-            // Log error but don't break the page
-            console.error('WebSocket initialization failed:', error);
-            console.warn('The application will continue without real-time features');
-            // Create a dummy Echo object to prevent "Echo is not defined" errors
+            // Dummy Echo so pages calling Echo.* keep working without real-time features
             window.Echo = {
                 channel: function() { return this; },
                 private: function() { return this; },
                 listen: function() { return this; },
                 notification: function() { return this; },
+                listenForWhisper: function() { return this; },
+                error: function() { return this; },
+                leave: function() { return this; },
+                stopListening: function() { return this; },
                 connector: null
             };
         }

@@ -29,10 +29,16 @@
             <div class="card rounded-4 shadow-soft border-0 mb-4">
                 <div class="card-header">
                     <div class="d-flex align-items-center">
-                        <img src="{{ $user->getFirstMediaUrl('profile_images') ?: asset('images/default.png') }}"
-                             alt="{{ $user->name }}"
-                             class="rounded-circle me-3"
-                             style="width: 50px; height: 50px; object-fit: cover; border: 2px solid var(--color-outline-variant);">
+                        @if ($user->getFirstMediaUrl('profile_images'))
+                            <img src="{{ $user->getFirstMediaUrl('profile_images') }}"
+                                 alt="{{ $user->name }}"
+                                 class="rounded-circle me-3"
+                                 style="width: 50px; height: 50px; object-fit: cover; border: 2px solid var(--color-outline-variant);">
+                        @else
+                            <span class="rounded-circle me-3 d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+                                  style="width: 50px; height: 50px; background: var(--color-primary); color: #fff; border: 2px solid var(--color-outline-variant);"
+                                  aria-hidden="true">{{ strtoupper(mb_substr($user->name ?: $user->membership_code, 0, 1)) }}</span>
+                        @endif
                         <div>
                             <h5 class="rs-title-lg mb-0">{{ $user->name }}</h5>
                             <small class="text-muted">{{ $user->membership_code }}</small>

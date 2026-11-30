@@ -254,13 +254,13 @@
     }
 
     .btn-check:checked + .btn-outline-primary {
-        background: var(--color-primary, #3525cd);
+        background: var(--color-primary, #5a3df0);
         border-color: transparent;
         color: white;
     }
 
     .btn-check:focus + .btn-outline-primary {
-        box-shadow: 0 0 0 0.25rem rgba(53, 37, 205, 0.25);
+        box-shadow: 0 0 0 0.25rem rgba(90, 61, 240, 0.25);
     }
 
     /* Prevent layout shift on click */
@@ -281,8 +281,8 @@
 
     .form-control:focus,
     .form-select:focus {
-        border-color: #3525cd;
-        box-shadow: 0 0 0 0.25rem rgba(53, 37, 205, 0.15);
+        border-color: #5a3df0;
+        box-shadow: 0 0 0 0.25rem rgba(90, 61, 240, 0.15);
     }
 
     .form-control-lg {

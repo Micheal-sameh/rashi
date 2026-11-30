@@ -157,7 +157,7 @@
                             if (file) {
                                 const reader = new FileReader();
                                 reader.onload = function(e) {
-                                    preview.innerHTML = `<img src="${e.target.result}" class="img-thumbnail" style="max-width: 300px;">`;
+                                    preview.innerHTML = `<img src="${e.target.result}" alt="" class="img-thumbnail" style="max-width: 300px;">`;
                                 }
                                 reader.readAsDataURL(file);
                             } else {

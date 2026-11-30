@@ -174,7 +174,7 @@
                                             <p class="text-muted mb-0">{{ __('messages.drag_drop_or_click') }}</p>
                                             <small class="text-muted">{{ __('messages.max_size_5mb') }}</small>
                                         </div>
-                                        <img id="imagePreview"
+                                        <img id="imagePreview" alt=""
                                              class="img-fluid rounded-3 shadow-sm d-none mt-3"
                                              style="max-height: 200px;">
                                     </div>

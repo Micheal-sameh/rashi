@@ -99,14 +99,14 @@
                                 <td>{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</td>
                                 <td>
                                     <form action="{{ route('bonus-penalties.approve', $bonusPenalty->id) }}" method="POST"
-                                        class="d-inline">
+                                        class="decision-form d-inline">
                                         @csrf
                                         <button type="submit" class="btn btn-success btn-sm">
                                             <i class="fa fa-check me-1"></i>{{ __('messages.approve') }}
                                         </button>
                                     </form>
                                     <form action="{{ route('bonus-penalties.reject', $bonusPenalty->id) }}" method="POST"
-                                        class="d-inline">
+                                        class="decision-form d-inline">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-sm"
@@ -181,14 +181,14 @@
 
                         <div class="d-flex gap-2">
                             <form action="{{ route('bonus-penalties.approve', $bonusPenalty->id) }}" method="POST"
-                                class="flex-fill">
+                                class="decision-form flex-fill">
                                 @csrf
                                 <button type="submit" class="btn btn-success btn-sm w-100">
                                     <i class="fa fa-check me-1"></i>{{ __('messages.approve') }}
                                 </button>
                             </form>
                             <form action="{{ route('bonus-penalties.reject', $bonusPenalty->id) }}" method="POST"
-                                class="flex-fill">
+                                class="decision-form flex-fill">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm w-100"
@@ -270,4 +270,14 @@
             @endif
         </div>
     </div>
+
+    @push('scripts')
+        <script>
+            document.querySelectorAll('.decision-form').forEach(form => {
+                form.addEventListener('submit', function() {
+                    this.querySelectorAll('button[type="submit"]').forEach(btn => btn.disabled = true);
+                });
+            });
+        </script>
+    @endpush
 @endsection

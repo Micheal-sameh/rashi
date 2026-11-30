@@ -182,7 +182,7 @@
     {{-- Image Modal (if you need for future previewing images in quizzes) --}}
     <div id="imageModal" class="image-modal" onclick="closeModal()">
         <span class="image-close">&times;</span>
-        <img class="image-modal-content" id="modalImage">
+        <img class="image-modal-content" id="modalImage" alt="">
     </div>
 
     <style>

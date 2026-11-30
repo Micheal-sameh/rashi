@@ -198,12 +198,12 @@
     .pagination .page-link {
         border-radius: var(--radius-input, 8px);
         margin: 0 2px;
-        border: 1px solid var(--color-border, #e2e8f0);
-        color: var(--color-on-surface-variant, #464555);
+        border: 1px solid var(--color-border, #e1e3f1);
+        color: var(--color-on-surface-variant, #5c5f78);
     }
 
     .pagination .page-item.active .page-link {
-        background-color: var(--color-primary, #3525cd);
-        border-color: var(--color-primary, #3525cd);
+        background-color: var(--color-primary, #5a3df0);
+        border-color: var(--color-primary, #5a3df0);
     }
 </style>
