@@ -230,6 +230,32 @@
                     <i class="bi bi-box-arrow-in-right"></i> {{ __('messages.login_with_sso') }}
                 </a>
             </div>
+
+            @unless (app()->isProduction())
+                <hr class="my-4">
+                <p class="text-center small text-muted mb-3">Dev login</p>
+                <form method="POST" action="{{ route('login') }}">
+                    @csrf
+                    <div class="mb-3">
+                        <label for="membership_code" class="form-label">Membership code</label>
+                        <input type="text" class="form-control" id="membership_code" name="membership_code"
+                            value="{{ old('membership_code') }}" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input type="checkbox" class="form-check-input" id="remember" name="remember" value="1">
+                        <label class="form-check-label" for="remember">{{ __('messages.remember_me') }}</label>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-terminal"></i> Dev login
+                        </button>
+                    </div>
+                </form>
+            @endunless
         </div>
     </div>
 
