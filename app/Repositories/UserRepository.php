@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserRepository extends BaseRepository
 {
@@ -37,19 +38,29 @@ class UserRepository extends BaseRepository
 
     public function updateOrCreate(UserLoginDTO $input): User
     {
-        if ($input->password === null) {
-            $input->password = 'password';
+        $attributes = [
+            'name' => $input->name,
+            'phone' => $input->phone,
+        ];
+
+        $exists = $this->model->where('membership_code', $input->membership_code)->exists();
+
+        // Only set a password when creating the account, or when the caller
+        // actually supplied one. Never overwrite an existing user's password
+        // on every login, and never fall back to a known/guessable constant:
+        // an account that genuinely needs a password gets a random one, the
+        // same way SSO-provisioned accounts do.
+        if (! $exists) {
+            $attributes['password'] = Hash::make($input->password ?? Str::random(40));
+        } elseif ($input->password !== null) {
+            $attributes['password'] = Hash::make($input->password);
         }
 
         $user = $this->model->updateOrCreate(
             [
                 'membership_code' => $input->membership_code,
             ],
-            [
-                'name' => $input->name,
-                'phone' => $input->phone,
-                'password' => Hash::make($input->password),
-            ]
+            $attributes
         );
 
         if (! $user->roles->isNotEmpty()) {

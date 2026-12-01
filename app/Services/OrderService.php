@@ -104,9 +104,18 @@ class OrderService
 
     public function received($id)
     {
-        $order = $this->orderRepository->received($id);
-        $order->load('servant');
-        Cache::forget('layout.pending_orders');
+        try {
+            DB::beginTransaction();
+
+            $order = $this->orderRepository->received($id);
+            $order->load('servant');
+
+            DB::commit();
+            Cache::forget('layout.pending_orders');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
 
         $this->dispatchEvent(new OrderReceived($order));
 

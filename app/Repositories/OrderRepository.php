@@ -64,7 +64,7 @@ class OrderRepository extends BaseRepository
 
     public function received($id)
     {
-        $order = $this->findById($id);
+        $order = $this->lockPending($id);
         $order->update([
             'status' => OrderStatus::COMPLETED,
             'servant_id' => Auth::id(),
@@ -91,10 +91,31 @@ class OrderRepository extends BaseRepository
 
     public function cancel($id)
     {
-        $order = $this->findById($id);
+        $order = $this->lockPending($id);
         $order->update([
             'status' => OrderStatus::CANCELLED,
         ]);
+
+        return $order;
+    }
+
+    /**
+     * Lock a pending order row for update, inside the caller's transaction,
+     * and reject it if a concurrent request already moved it out of PENDING.
+     * Without this, two concurrent cancel/receive requests for the same
+     * order could both pass the pre-check and both credit the refunded
+     * points/stock, or both complete the order.
+     */
+    protected function lockPending(int $id): Order
+    {
+        $order = $this->model->whereKey($id)
+            ->where('status', OrderStatus::PENDING)
+            ->lockForUpdate()
+            ->first();
+
+        if (! $order) {
+            throw new \Exception('This order has already been processed.');
+        }
 
         return $order;
     }
