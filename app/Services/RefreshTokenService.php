@@ -22,7 +22,7 @@ class RefreshTokenService
     {
         $plain = Str::random(64);
         $hashed = hash('sha256', $plain);
-        $expires = now()->addMinutes(config('auth.refresh_token_expiration'));
+        $expires = now()->addMinutes((int) config('auth.refresh_token_expiration'));
 
         $data = [
             'user_id' => $user->id,

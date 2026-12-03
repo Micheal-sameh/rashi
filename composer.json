@@ -11,17 +11,16 @@
         }
     ],
     "require": {
-        "php": "^8.1",
+        "php": "^8.2",
         "avarewase/sso-client": "^1.4",
         "barryvdh/laravel-dompdf": "^3.1",
         "darkaonline/l5-swagger": "^8.6",
-        "doctrine/dbal": "^3.8",
         "google/auth": "^1.48",
         "guzzlehttp/guzzle": "^7.2",
-        "kreait/laravel-firebase": "^5.10",
-        "laravel/framework": "^10.10",
+        "kreait/laravel-firebase": "^6.0",
+        "laravel/framework": "^12.0",
         "laravel/reverb": "^1.11",
-        "laravel/sanctum": "^3.3",
+        "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.8",
         "maatwebsite/excel": "^3.1",
         "masbug/flysystem-google-drive-ext": "^2.4",
@@ -33,11 +32,11 @@
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.16",
         "fakerphp/faker": "^1.9.1",
-        "laravel/pint": "^1.22",
+        "laravel/pint": "~1.22.0",
         "laravel/sail": "^1.18",
         "mockery/mockery": "^1.4.4",
-        "nunomaduro/collision": "^7.0",
-        "phpunit/phpunit": "^10.1",
+        "nunomaduro/collision": "^8.0",
+        "phpunit/phpunit": "^11.0",
         "spatie/laravel-ignition": "^2.0"
     },
     "autoload": {
