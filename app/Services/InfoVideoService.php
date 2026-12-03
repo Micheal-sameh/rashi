@@ -8,6 +8,11 @@ class InfoVideoService
 {
     public function __construct(protected InfoVideoRepository $infoVideoRepository) {}
 
+    public function visible()
+    {
+        return $this->infoVideoRepository->visible();
+    }
+
     public function index()
     {
         return $this->infoVideoRepository->index();

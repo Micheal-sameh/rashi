@@ -17,6 +17,11 @@ class InfoVideoRepository extends BaseRepository
         return InfoVideo::class;
     }
 
+    public function visible(): Collection
+    {
+        return $this->model->where('appear', 1)->orderBy('rank', 'asc')->get();
+    }
+
     public function index(): Collection
     {
         return $this->model->orderBy('rank', 'asc')->get();

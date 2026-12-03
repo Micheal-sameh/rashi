@@ -9,7 +9,6 @@ use App\Rules\CheckIsActiveRule;
 use App\Services\CompetitionService;
 use App\Services\QuizService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 
 class QuizController extends Controller
 {
@@ -67,12 +66,8 @@ class QuizController extends Controller
 
     public function delete($id)
     {
-        $validator = Validator::make(['id' => $id], [
-            'id' => [new CheckIsActiveRule(new Quiz)],
-        ]);
-
-        if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator)->withInput();
+        if ($failed = $this->failedRuleResponse($id, new CheckIsActiveRule(new Quiz))) {
+            return $failed;
         }
 
         $this->quizService->delete($id);
