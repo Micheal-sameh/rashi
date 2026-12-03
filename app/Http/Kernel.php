@@ -20,6 +20,7 @@ class Kernel extends HttpKernel
     protected $middleware = [
         // \App\Http\Middleware\TrustHosts::class,
         \App\Http\Middleware\TrustProxies::class,
+        \App\Http\Middleware\SecurityHeaders::class,
         \Illuminate\Http\Middleware\HandleCors::class,
         // Cookie/session middleware run before PreventRequestsDuringMaintenance and SetLocale
         // so that the user's session-selected language is still available on requests that

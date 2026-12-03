@@ -27,7 +27,7 @@
         </div>
     </div>
 
-    <script src="https://cdn.tiny.cloud/1/{{ env('TINY_API_KEY') }}/tinymce/6/tinymce.min.js"></script>
+    <script src="https://cdn.tiny.cloud/1/{{ config('services.tinymce.api_key') }}/tinymce/6/tinymce.min.js"></script>
     <script>
     tinymce.init({
         selector: 'textarea',

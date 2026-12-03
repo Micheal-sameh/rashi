@@ -35,6 +35,10 @@ return [
         'service_account_path' => env('FIREBASE_SERVICE_ACCOUNT_PATH', storage_path('firebase-service-account.json')),
     ],
 
+    'tinymce' => [
+        'api_key' => env('TINY_API_KEY'),
+    ],
+
     'google' => [
         'client_id' => env('GOOGLE_DRIVE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_DRIVE_CLIENT_SECRET'),
