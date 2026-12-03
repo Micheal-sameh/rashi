@@ -10,6 +10,7 @@ use App\Exports\QuizExampleExport;
 use App\Http\Requests\CreateCompetitionRequest;
 use App\Http\Requests\UploadQuizzesRequest;
 use App\Repositories\GroupRepository;
+use App\Services\CompetitionExportService;
 use App\Services\CompetitionService;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
@@ -18,6 +19,7 @@ class CompetitionController extends Controller
 {
     public function __construct(
         protected CompetitionService $competitionService,
+        protected CompetitionExportService $competitionExportService,
         protected GroupRepository $groupRepository,
     ) {
         //
@@ -114,7 +116,7 @@ class CompetitionController extends Controller
 
     public function exportLeaderboard($id)
     {
-        $pdf = $this->competitionService->exportLeaderboardPdf($id, request('user_ids', []), request('group_id'));
+        $pdf = $this->competitionExportService->exportLeaderboardPdf($id, request('user_ids', []), request('group_id'));
 
         return response($pdf['content'], 200, [
             'Content-Type' => 'application/pdf',
@@ -125,7 +127,7 @@ class CompetitionController extends Controller
     public function uploadQuizzes(UploadQuizzesRequest $request, $id)
     {
         try {
-            $this->competitionService->importQuizzes($id, $request->file('file'));
+            $this->competitionExportService->importQuizzes($id, $request->file('file'));
 
             return $this->uploadResult(true, __('messages.flash_quizzes_uploaded'), 200);
         } catch (BusinessRuleException $e) {
