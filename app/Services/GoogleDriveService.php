@@ -17,17 +17,17 @@ class GoogleDriveService
 
     public function __construct()
     {
-        $this->folderId = '1MQUSdtkV519Mv-dr60xzZruoOcVwaEst';
+        $this->folderId = config('services.google.folder_id') ?: '1MQUSdtkV519Mv-dr60xzZruoOcVwaEst';
 
         $this->client = new Client;
-        $this->client->setClientId(env('GOOGLE_DRIVE_CLIENT_ID'));
-        $this->client->setClientSecret(env('GOOGLE_DRIVE_CLIENT_SECRET'));
-        $this->client->setRedirectUri(env('GOOGLE_DRIVE_REDIRECT_URI'));
+        $this->client->setClientId(config('services.google.client_id'));
+        $this->client->setClientSecret(config('services.google.client_secret'));
+        $this->client->setRedirectUri(config('services.google.redirect_uri'));
         $this->client->setScopes([Drive::DRIVE_FILE]);
 
         // Set access token from refresh token
         $this->client->setAccessType('offline');
-        $this->client->fetchAccessTokenWithRefreshToken(env('GOOGLE_DRIVE_REFRESH_TOKEN'));
+        $this->client->fetchAccessTokenWithRefreshToken(config('services.google.refresh_token'));
 
         $this->service = new Drive($this->client);
     }

@@ -123,18 +123,12 @@
                 const startDateInput = document.querySelector('input[name="start_at"]');
                 const endDateInput = document.querySelector('input[name="end_at"]');
 
-                console.log('Original Start Date:', originalStartDate);
-                console.log('Current Start Date:', startDateInput ? startDateInput.value : 'not found');
-                console.log('Original End Date:', originalEndDate);
-                console.log('Current End Date:', endDateInput ? endDateInput.value : 'not found');
 
                 // Remove date inputs if they haven't changed
                 if (startDateInput && startDateInput.value === originalStartDate) {
-                    console.log('Removing start_at from submission');
                     startDateInput.removeAttribute('name');
                 }
                 if (endDateInput && endDateInput.value === originalEndDate) {
-                    console.log('Removing end_at from submission');
                     endDateInput.removeAttribute('name');
                 }
             });
