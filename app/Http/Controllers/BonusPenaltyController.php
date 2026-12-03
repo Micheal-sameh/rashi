@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBonusPenaltyRequest;
-use App\Models\BonusPenalty;
 use App\Services\BonusPenaltyService;
 use Illuminate\Http\Request;
 
@@ -50,7 +49,7 @@ class BonusPenaltyController extends Controller
      */
     public function approve($id)
     {
-        $bonusPenalty = BonusPenalty::findOrFail($id);
+        $bonusPenalty = $this->bonusPenaltyService->show($id);
 
         try {
             $this->bonusPenaltyService->approve($bonusPenalty);
@@ -66,7 +65,7 @@ class BonusPenaltyController extends Controller
      */
     public function reject($id)
     {
-        $bonusPenalty = BonusPenalty::findOrFail($id);
+        $bonusPenalty = $this->bonusPenaltyService->show($id);
 
         try {
             $this->bonusPenaltyService->reject($bonusPenalty);

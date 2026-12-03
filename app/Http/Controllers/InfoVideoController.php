@@ -6,13 +6,15 @@ use App\Enums\AppearanceStatus;
 use App\Http\Requests\InfoVideoStoreRequest;
 use App\Http\Requests\InfoVideoUpdateRequest;
 use App\Http\Requests\UpdateInfoVideoRanksRequest;
-use App\Models\InfoVideo;
+use App\Services\InfoVideoService;
 
 class InfoVideoController extends Controller
 {
+    public function __construct(protected InfoVideoService $infoVideoService) {}
+
     public function index()
     {
-        $infoVideos = InfoVideo::orderBy('rank', 'asc')->get();
+        $infoVideos = $this->infoVideoService->index();
 
         return view('info-videos.index', compact('infoVideos'));
     }
@@ -26,18 +28,14 @@ class InfoVideoController extends Controller
 
     public function store(InfoVideoStoreRequest $request)
     {
-        $infoVideo = InfoVideo::create([
-            'name' => $request->name,
-            'link' => $request->link,
-            'appear' => $request->appear,
-        ]);
+        $this->infoVideoService->store($request->only('name', 'link', 'appear'));
 
         return redirect()->route('info-videos.index')->with('success', __('messages.flash_video_created'));
     }
 
     public function edit($id)
     {
-        $infoVideo = InfoVideo::findOrFail($id);
+        $infoVideo = $this->infoVideoService->show($id);
         $appearanceStatuses = AppearanceStatus::all();
 
         return view('info-videos.edit', compact('infoVideo', 'appearanceStatuses'));
@@ -45,29 +43,21 @@ class InfoVideoController extends Controller
 
     public function update(InfoVideoUpdateRequest $request, $id)
     {
-        $infoVideo = InfoVideo::findOrFail($id);
-        $infoVideo->update([
-            'name' => $request->name,
-            'link' => $request->link,
-            'appear' => $request->appear,
-        ]);
+        $this->infoVideoService->update($id, $request->only('name', 'link', 'appear'));
 
         return redirect()->route('info-videos.index')->with('success', __('messages.flash_video_updated'));
     }
 
     public function destroy($id)
     {
-        $infoVideo = InfoVideo::findOrFail($id);
-        $infoVideo->delete();
+        $this->infoVideoService->delete($id);
 
         return redirect()->route('info-videos.index')->with('success', __('messages.flash_video_deleted'));
     }
 
     public function updateRank(UpdateInfoVideoRanksRequest $request)
     {
-        foreach ($request->ranks as $id => $rank) {
-            InfoVideo::where('id', $id)->update(['rank' => $rank]);
-        }
+        $this->infoVideoService->updateRanks($request->ranks);
 
         return response()->json(['success' => true]);
     }

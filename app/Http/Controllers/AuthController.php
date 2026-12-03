@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AdminLoginRequest;
 use App\Http\Requests\AdminQrLoginRequest;
-use App\Models\User;
+use App\Services\AdminAuthService;
 use App\Services\QrCodeCredentialsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,7 +49,7 @@ class AuthController extends Controller
             ->withErrors(['membership_code' => __('auth.failed')]);
     }
 
-    public function loginWithQr(AdminQrLoginRequest $request, QrCodeCredentialsService $qrCodeCredentialsService)
+    public function loginWithQr(AdminQrLoginRequest $request, QrCodeCredentialsService $qrCodeCredentialsService, AdminAuthService $adminAuthService)
     {
         try {
             $credentials = $qrCodeCredentialsService->decode($request->qr_code);
@@ -57,9 +57,9 @@ class AuthController extends Controller
             return redirect()->back()->withErrors(['qr_code' => __('messages.invalid_qr_code')]);
         }
 
-        $user = User::where('membership_code', $credentials['membership_code'])->first();
+        $user = $adminAuthService->findAdminByMembershipCode($credentials['membership_code']);
 
-        if (! $user || ! $user->hasRole(['admin'])) {
+        if (! $user) {
             return redirect()->back()->withErrors(['qr_code' => __('messages.unauthorized')]);
         }
 

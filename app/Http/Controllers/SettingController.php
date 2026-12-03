@@ -5,12 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DeleteAllTokensRequest;
 use App\Http\Requests\UpdateContentPageRequest;
 use App\Http\Requests\UpdateSettingRequest;
-use App\Models\RefreshToken;
 use App\Services\SettingService;
 use App\Support\HtmlSanitizer;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
-use Laravel\Sanctum\PersonalAccessToken;
 
 class SettingController extends Controller
 {
@@ -38,9 +36,7 @@ class SettingController extends Controller
             return redirect()->back()->withErrors(['password' => __('auth.password')]);
         }
 
-        PersonalAccessToken::query()->delete();
-        // also purge any issued refresh tokens
-        RefreshToken::query()->delete();
+        $this->settingService->deleteAllTokens();
 
         return redirect()->back()->with('success', __('messages.flash_tokens_deleted'));
     }

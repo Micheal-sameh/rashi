@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\RefreshToken;
 use App\Repositories\SettingRepository;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class SettingService
 {
@@ -18,6 +20,15 @@ class SettingService
     public function update($settings, $files)
     {
         return $this->settingRepository->update($settings, $files);
+    }
+
+    /**
+     * Revoke every API token and refresh token (logs all mobile users out).
+     */
+    public function deleteAllTokens(): void
+    {
+        PersonalAccessToken::query()->delete();
+        RefreshToken::query()->delete();
     }
 
     public function getSettingByName($name)
