@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBonusPenaltyRequest;
 use App\Models\BonusPenalty;
 use App\Services\BonusPenaltyService;
 use Illuminate\Http\Request;
@@ -54,10 +55,10 @@ class BonusPenaltyController extends Controller
         try {
             $this->bonusPenaltyService->approve($bonusPenalty);
         } catch (\DomainException $e) {
-            return redirect()->back()->with('error', 'This bonus/penalty has already been processed.');
+            return redirect()->back()->with('error', __('messages.flash_bp_already_processed'));
         }
 
-        return redirect()->back()->with('success', 'Bonus/Penalty approved successfully.');
+        return redirect()->back()->with('success', __('messages.flash_bp_approved'));
     }
 
     /**
@@ -70,10 +71,10 @@ class BonusPenaltyController extends Controller
         try {
             $this->bonusPenaltyService->reject($bonusPenalty);
         } catch (\DomainException $e) {
-            return redirect()->back()->with('error', 'This bonus/penalty has already been processed and cannot be rejected.');
+            return redirect()->back()->with('error', __('messages.flash_bp_cannot_reject'));
         }
 
-        return redirect()->back()->with('success', 'Bonus/Penalty rejected and deleted successfully.');
+        return redirect()->back()->with('success', __('messages.flash_bp_rejected'));
     }
 
     /**
@@ -87,18 +88,11 @@ class BonusPenaltyController extends Controller
     /**
      * Store a new bonus/penalty
      */
-    public function store(Request $request)
+    public function store(StoreBonusPenaltyRequest $request)
     {
-        $validated = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'type' => 'required|in:1,2',
-            'points' => 'required|integer|min:1',
-            'reason' => 'required|string|max:255',
-        ]);
+        $this->bonusPenaltyService->store($request->validated());
 
-        $this->bonusPenaltyService->store($validated);
-
-        return redirect()->route('bonus-penalties.index')->with('success', 'Bonus/Penalty created successfully');
+        return redirect()->route('bonus-penalties.index')->with('success', __('messages.flash_bp_created'));
     }
 
     /**

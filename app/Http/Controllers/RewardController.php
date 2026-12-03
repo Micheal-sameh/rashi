@@ -49,7 +49,7 @@ class RewardController extends Controller
                 ]);
             }
 
-            return redirect()->route('rewards.index')->with('success', 'Reward created successfully');
+            return redirect()->route('rewards.index')->with('success', __('messages.flash_reward_created'));
         } catch (\Exception $e) {
             report($e);
 

@@ -8,8 +8,11 @@ use App\Attributes\HasEmptyPlaceholders;
 class UsersFilterDTO extends DTO
 {
     public ?string $name;
+
     public ?int $group_id;
+
     public ?string $sort_by;
+
     public ?string $direction;
 
     public function __construct(

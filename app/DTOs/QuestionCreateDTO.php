@@ -8,9 +8,13 @@ use App\Attributes\HasEmptyPlaceholders;
 class QuestionCreateDTO extends DTO
 {
     public ?string $question;
+
     public ?int $points;
+
     public ?int $quiz_id;
+
     public ?int $correct;
+
     public ?array $answers;
 
     public function __construct(

@@ -37,7 +37,7 @@ class GroupController extends Controller
     {
         $this->groupRepository->store($request->name, $request->abbreviation, $request->users);
 
-        return redirect()->route('groups.index')->with('success', 'Group created successfully');
+        return redirect()->route('groups.index')->with('success', __('messages.flash_group_created'));
     }
 
     public function update($id, CreateGroupRequest $request)

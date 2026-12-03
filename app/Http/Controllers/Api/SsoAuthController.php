@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Auth\AvarewaseTokenAudience;
 use App\Exceptions\SsoProvisioningException;
 use App\Http\Requests\SsoLoginRequest;
-use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\FcmTokenService;
 use App\Services\RefreshTokenService;

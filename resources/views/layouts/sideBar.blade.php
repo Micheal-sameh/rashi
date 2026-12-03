@@ -1,10 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
 @php
-    $faviconUrl = Cache::remember('app_logo_url', 3600, function () {
-        $logo = \App\Models\Setting::where('name', 'logo')->first();
-        return $logo?->getFirstMediaUrl('app_logo') ?? asset('default-logo.png');
-    });
+    $faviconUrl = \App\Models\Setting::logoUrl() ?: asset('default-logo.png');
     // Ensure absolute URL for social media sharing
     $absoluteLogoUrl = filter_var($faviconUrl, FILTER_VALIDATE_URL) ? $faviconUrl : url($faviconUrl);
 @endphp
@@ -400,7 +397,7 @@
         body {
             margin: 0;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            overflow-x: hidden;
+            overflow-x: clip; /* not hidden: hidden makes body a scroll container and breaks the sticky topbar */
             background: var(--color-background);
             color: var(--color-on-surface);
         }
@@ -411,261 +408,6 @@
 
         h1, h2, h3, h4, h5, h6 {
             font-family: var(--font-display);
-        }
-
-        /* Sidebar */
-        .sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: var(--sidebar-width);
-            height: 100vh;
-            background: var(--sidebar-bg);
-            color: var(--sidebar-text);
-            overflow-y: auto;
-            overflow-x: hidden;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-            z-index: 1040;
-            transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1), width .25s ease, box-shadow .25s ease;
-            will-change: transform, width;
-            border-inline-end: 1px solid var(--color-outline-variant);
-            box-shadow: var(--shadow-1);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .sidebar::-webkit-scrollbar {
-            display: none;
-        }
-
-        .sidebar nav {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-        }
-
-        .sidebar nav > .nav-sections {
-            flex: 1;
-        }
-
-        .sidebar .sidebar-footer {
-            padding: 10px 12px 16px;
-            border-top: 1px solid var(--color-outline-variant);
-            margin-top: auto;
-        }
-
-        .sidebar .sidebar-footer button.text-danger:hover {
-            background: var(--color-error-container) !important;
-            color: var(--color-on-error-container) !important;
-        }
-
-        [dir="rtl"] .sidebar {
-            left: auto;
-            right: 0;
-        }
-
-        .sidebar .brand {
-            padding: 24px 20px 16px;
-            border-bottom: 1px solid var(--color-outline-variant);
-        }
-
-        .sidebar .brand-inner {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .sidebar .brand img,
-        .brand-logo-fallback {
-            width: 44px;
-            height: 44px;
-            border-radius: 10px;
-            object-fit: cover;
-            box-shadow: var(--shadow-1);
-        }
-
-        .brand-logo-fallback {
-            flex-shrink: 0;
-            background: var(--color-primary);
-            color: var(--color-on-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 1.1rem;
-        }
-
-        .sidebar .brand-title {
-            font-family: var(--font-display);
-            font-weight: 700;
-            font-size: 1.15rem;
-            color: var(--color-primary);
-            margin: 0;
-            line-height: 1.2;
-        }
-
-        .sidebar .brand-subtitle {
-            font-size: 0.72rem;
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            color: var(--color-on-surface-variant);
-            margin: 0;
-        }
-
-        .nav-sections {
-            padding: 10px 12px;
-        }
-
-        .sidebar nav a,
-        .sidebar .sidebar-footer button {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 14px;
-            margin: 3px 0;
-            color: var(--sidebar-text);
-            text-decoration: none;
-            transition: all .2s ease;
-            border-radius: var(--radius-input);
-            position: relative;
-            font-weight: 500;
-            font-size: 0.92rem;
-            line-height: 1.35;
-        }
-
-        .sidebar nav a:hover {
-            background: var(--color-surface-container-high);
-        }
-
-        .sidebar nav a.active {
-            background: var(--color-primary);
-            color: var(--color-on-primary);
-            font-weight: 700;
-            box-shadow: 0 4px 10px rgba(var(--bs-primary-rgb), 0.25);
-        }
-
-        .sidebar nav a.active:hover {
-            background: var(--color-primary);
-        }
-
-        .sidebar nav i {
-            width: 20px;
-            font-size: 1rem;
-            text-align: center;
-            color: inherit;
-        }
-
-        [dir="rtl"] .sidebar nav i {
-            margin: 0;
-        }
-
-        /* Collapsible section headers */
-        .nav-section + .nav-section {
-            margin-top: 6px;
-        }
-
-        .nav-section-toggle {
-            display: flex;
-            align-items: center;
-            width: 100%;
-            gap: 10px;
-            padding: 10px 14px 10px 12px;
-            margin: 0;
-            border: none;
-            background: transparent;
-            color: var(--color-outline);
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            border-radius: var(--radius-input);
-            cursor: pointer;
-            transition: background .2s ease, color .2s ease;
-        }
-
-        [dir="rtl"] .nav-section-toggle {
-            padding: 10px 12px 10px 14px;
-        }
-
-        .nav-section-toggle:hover {
-            background: var(--color-surface-container-high);
-            color: var(--color-on-surface-variant);
-        }
-
-        .nav-section-toggle i:first-child {
-            width: 18px;
-            font-size: 0.85rem;
-            text-align: center;
-        }
-
-        .nav-section-chevron {
-            width: auto;
-            font-size: 0.68rem !important;
-            margin-inline-start: auto;
-            color: var(--color-outline);
-            transition: transform .25s ease;
-        }
-
-        .nav-section.collapsed .nav-section-chevron {
-            transform: rotate(-90deg);
-        }
-
-        [dir="rtl"] .nav-section.collapsed .nav-section-chevron {
-            transform: rotate(90deg);
-        }
-
-        .nav-section-body {
-            display: grid;
-            grid-template-rows: 1fr;
-            transition: grid-template-rows .25s ease;
-        }
-
-        .nav-section.collapsed .nav-section-body {
-            grid-template-rows: 0fr;
-        }
-
-        .nav-section-body > .nav-section-list {
-            overflow: hidden;
-            min-height: 0;
-        }
-
-        .nav-section-list {
-            list-style: none;
-            margin: 0;
-            padding: 2px 0 10px;
-        }
-
-        /* Mobile Header */
-        .mobile-header {
-            display: none;
-            position: fixed;
-            top: 0;
-            inset-inline: 0;
-            height: var(--mobile-header-height);
-            background: var(--color-surface-container-lowest);
-            color: var(--color-on-surface);
-            padding: 0 15px;
-            align-items: center;
-            justify-content: space-between;
-            z-index: 1050;
-            border-bottom: 1px solid var(--color-outline-variant);
-            box-shadow: var(--shadow-1);
-        }
-
-        .btn-menu {
-            background: transparent;
-            border: none;
-            color: inherit;
-            font-size: 1.4rem;
-            padding: 8px 12px;
-            border-radius: var(--radius-input);
-            transition: background 0.2s ease;
-        }
-
-        .btn-menu:hover {
-            background: var(--color-surface-container-high);
         }
 
         /* Top Bar */
@@ -861,116 +603,6 @@
             margin-right: var(--sidebar-width);
         }
 
-        /* Collapsed sidebar that expands on hover (desktop only) */
-        @media (min-width: 992px) {
-            :root {
-                --sidebar-collapsed-width: 80px;
-            }
-
-            .sidebar {
-                width: var(--sidebar-collapsed-width);
-            }
-
-            .sidebar:hover {
-                width: var(--sidebar-width);
-                box-shadow: var(--shadow-2);
-            }
-
-            .content-wrapper {
-                margin-left: var(--sidebar-collapsed-width);
-            }
-
-            [dir="rtl"] .content-wrapper {
-                margin-left: 0;
-                margin-right: var(--sidebar-collapsed-width);
-            }
-
-            .sidebar .brand {
-                padding: 20px 8px;
-                display: flex;
-                justify-content: center;
-                transition: padding .25s ease;
-            }
-
-            .sidebar:hover .brand {
-                padding: 24px 20px 16px;
-                justify-content: flex-start;
-            }
-
-            .sidebar .brand-inner {
-                overflow: hidden;
-            }
-
-            .sidebar .brand img,
-            .brand-logo-fallback {
-                width: 36px;
-                height: 36px;
-                flex-shrink: 0;
-                transition: width .25s ease, height .25s ease;
-            }
-
-            .sidebar:hover .brand img,
-            .sidebar:hover .brand-logo-fallback {
-                width: 44px;
-                height: 44px;
-            }
-
-            .sidebar nav a,
-            .sidebar .sidebar-footer button,
-            .nav-section-toggle {
-                overflow: hidden;
-                white-space: nowrap;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                transition: justify-content .2s ease, padding .2s ease;
-            }
-
-            .sidebar:hover nav a,
-            .sidebar:hover .sidebar-footer button,
-            .sidebar:hover .nav-section-toggle {
-                justify-content: flex-start;
-            }
-
-            .nav-section-chevron {
-                display: none;
-            }
-
-            .sidebar:hover .nav-section-chevron {
-                display: inline-block;
-            }
-
-            .sidebar .nav-label,
-            .sidebar .brand-title,
-            .sidebar .brand-subtitle {
-                display: inline-block;
-                opacity: 0;
-                max-width: 0;
-                overflow: hidden;
-                white-space: nowrap;
-                transition: opacity .15s ease, max-width .2s ease;
-                vertical-align: middle;
-            }
-
-            .sidebar:hover .nav-label,
-            .sidebar:hover .brand-title,
-            .sidebar:hover .brand-subtitle {
-                opacity: 1;
-                max-width: 200px;
-            }
-
-            .sidebar .brand-title,
-            .sidebar .brand-subtitle {
-                display: block;
-                max-width: 0;
-            }
-
-            .sidebar:hover .brand-title,
-            .sidebar:hover .brand-subtitle {
-                max-width: 180px;
-            }
-        }
-
         /* Enhanced Card Styles */
         .card {
             border: none;
@@ -1144,32 +776,6 @@
         }
 
         @media (max-width: 991px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-
-            [dir="rtl"] .sidebar {
-                transform: translateX(100%);
-            }
-
-            .sidebar.show {
-                transform: translateX(0);
-                box-shadow: var(--shadow-2);
-            }
-
-            .mobile-header {
-                display: flex;
-            }
-
-            .content-wrapper {
-                margin-left: 0;
-                padding-top: calc(var(--mobile-header-height) + 15px);
-            }
-
-            [dir="rtl"] .content-wrapper {
-                margin-right: 0;
-            }
-
             /* Enhanced mobile table scrolling */
             .table-responsive {
                 margin: 0 -15px;
@@ -1389,136 +995,11 @@
             padding: 24px;
         }
     </style>
-
-
+    <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
 </head>
 
 <body>
-    <!-- Mobile Header -->
-    <header class="mobile-header">
-        <button id="toggleSidebar" type="button" class="btn-menu" aria-label="{{ __('messages.menu') }}" aria-controls="sidebar"><i class="fas fa-bars" aria-hidden="true"></i></button>
-        <button id="backButton" type="button" class="btn-menu" aria-label="{{ __('messages.back') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
-    </header>
-
-    <!-- Sidebar -->
-    <aside id="sidebar" class="sidebar">
-        <div class="brand">
-            <div class="brand-inner">
-                <img src="{{ $faviconUrl }}" alt="App Logo"
-                    onerror="this.replaceWith(Object.assign(document.createElement('span'), {className: 'brand-logo-fallback', textContent: '{{ mb_substr(config('app.name', 'Rashi'), 0, 1) }}'}))">
-                <div>
-                    <p class="brand-title">{{ config('app.name', 'Rashi') }}</p>
-                    <p class="brand-subtitle">{{ __('messages.admin_users') }}</p>
-                </div>
-            </div>
-        </div>
-
-        @auth
-            @php
-                $navSections = [
-                    [
-                        'key' => 'user-management',
-                        'icon' => 'fa-users-cog',
-                        'label' => 'messages.user_management',
-                        'items' => [
-                            ['route' => 'users.index', 'icon' => 'fa-users', 'label' => 'messages.users', 'active' => $activeRoutes['users']],
-                            ['route' => 'users.admins', 'icon' => 'fa-user-shield', 'label' => 'messages.admin_users', 'active' => request()->routeIs('users.admins')],
-                            ['route' => 'families.index', 'icon' => 'fa-house-user', 'label' => 'messages.families', 'active' => request()->routeIs('families.*')],
-                            ['route' => 'user-history.index', 'icon' => 'fa-history', 'label' => 'messages.user_history', 'active' => request()->routeIs('user-history.*')],
-                            ['route' => 'users.leaderboard', 'icon' => 'fa-trophy', 'label' => 'messages.leaderboard', 'active' => $activeRoutes['leaderboard']],
-                        ],
-                    ],
-                    [
-                        'key' => 'competitions',
-                        'icon' => 'fa-graduation-cap',
-                        'label' => 'messages.competitions_section',
-                        'items' => [
-                            ['route' => 'competitions.index', 'icon' => 'fa-flag', 'label' => 'messages.competitions', 'active' => $activeRoutes['competitions']],
-                            ['route' => 'quizzes.index', 'icon' => 'fa-question-circle', 'label' => 'messages.quizzes', 'active' => $activeRoutes['quizzes']],
-                            ['route' => 'questions.index', 'icon' => 'fa-edit', 'label' => 'messages.questions', 'active' => $activeRoutes['questions']],
-                        ],
-                    ],
-                    [
-                        'key' => 'points-rewards',
-                        'icon' => 'fa-coins',
-                        'label' => 'messages.points_rewards',
-                        'items' => array_values(array_filter([
-                            ['route' => 'bonus-penalties.index', 'icon' => 'fa-balance-scale', 'label' => 'messages.bonus-penalties', 'active' => $activeRoutes['bonus-penalties']],
-                            $isAdmin ? ['route' => 'bonus-penalties.pending', 'icon' => 'fa-clock', 'label' => 'messages.pending_approvals', 'active' => request()->routeIs('bonus-penalties.pending'), 'badge' => $pendingApprovals, 'badgeClass' => 'bg-danger'] : null,
-                            $isAdmin ? ['route' => 'point-transfers.index', 'icon' => 'fa-exchange-alt', 'label' => 'messages.point_transfers', 'active' => request()->routeIs('point-transfers.*')] : null,
-                            ['route' => 'rewards.index', 'icon' => 'fa-gift', 'label' => 'messages.rewards', 'active' => $activeRoutes['rewards']],
-                            ['route' => 'orders.index', 'icon' => 'fa-shopping-cart', 'label' => 'messages.orders', 'active' => $activeRoutes['orders'], 'badge' => $pendingOrdersCount, 'badgeClass' => 'bg-warning text-dark'],
-                        ])),
-                    ],
-                    [
-                        'key' => 'system-settings',
-                        'icon' => 'fa-cogs',
-                        'label' => 'messages.system_settings',
-                        'items' => [
-                            ['route' => 'settings.index', 'icon' => 'fa-cog', 'label' => 'messages.settings', 'active' => $activeRoutes['settings']],
-                            ['route' => 'groups.index', 'icon' => 'fa-layer-group', 'label' => 'messages.groups', 'active' => $activeRoutes['groups']],
-                            ['route' => 'groups.competitions', 'icon' => 'fa-project-diagram', 'label' => 'messages.groups_competitions', 'active' => request()->routeIs('groups.competitions*')],
-                            ['route' => 'notifications.index', 'icon' => 'fa-bell', 'label' => 'messages.notifications', 'active' => $activeRoutes['notifications']],
-                        ],
-                    ],
-                    [
-                        'key' => 'content-management',
-                        'icon' => 'fa-folder',
-                        'label' => 'messages.content_management',
-                        'items' => [
-                            ['route' => 'about_us.show', 'icon' => 'fa-info-circle', 'label' => 'messages.about_us', 'active' => $activeRoutes['about_us']],
-                            ['route' => 'terms.show', 'icon' => 'fa-file-contract', 'label' => 'messages.terms', 'active' => $activeRoutes['terms']],
-                            ['route' => 'social-media.index', 'icon' => 'fa-share-alt', 'label' => 'messages.social_media', 'active' => $activeRoutes['social-media']],
-                            ['route' => 'info-videos.index', 'icon' => 'fa-video', 'label' => 'messages.info_videos', 'active' => $activeRoutes['info-videos']],
-                        ],
-                    ],
-                ];
-            @endphp
-            <nav>
-                <div class="nav-sections">
-                    @foreach ($navSections as $section)
-                        <div class="nav-section" data-section="{{ $section['key'] }}">
-                            <button type="button" class="nav-section-toggle" aria-expanded="true">
-                                <i class="fas {{ $section['icon'] }}"></i>
-                                <span class="nav-label nav-section-label">{{ __($section['label']) }}</span>
-                                <i class="fas fa-chevron-down nav-section-chevron"></i>
-                            </button>
-                            <div class="nav-section-body">
-                                <ul class="nav-section-list">
-                                    @foreach ($section['items'] as $item)
-                                        <li>
-                                            <a href="{{ route($item['route']) }}" class="{{ $item['active'] ? 'active' : '' }}">
-                                                <i class="fas {{ $item['icon'] }}"></i>
-                                                <span class="nav-label">{{ __($item['label']) }}
-                                                    @if(!empty($item['badge']))
-                                                        <span class="badge {{ $item['badgeClass'] ?? 'bg-danger' }} ms-2">{{ $item['badge'] }}</span>
-                                                    @endif
-                                                </span>
-                                            </a>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-
-                <div class="sidebar-footer">
-                    <ul class="list-unstyled m-0">
-                        <li>
-                            <form action="{{ route('logout') }}" method="POST">
-                                @csrf
-                                <button type="submit" class="w-100 text-danger">
-                                    <i class="fas fa-sign-out-alt"></i>
-                                    {{ __('messages.logout') }}
-                                </button>
-                            </form>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
-        @endauth
-    </aside>
+    @include('layouts.partials.sidebar')
 
     <!-- Main Content -->
     <main class="content-wrapper">
@@ -1679,13 +1160,6 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const sidebar = document.getElementById('sidebar');
-            const toggle = document.getElementById('toggleSidebar');
-            const back = document.getElementById('backButton');
-
-            toggle?.addEventListener('click', () => sidebar.classList.toggle('show'));
-            back?.addEventListener('click', () => window.history.back());
-
             // Day/night theme toggle
             const themeToggle = document.getElementById('themeToggle');
             const themeIcon = themeToggle?.querySelector('i');
@@ -1709,35 +1183,6 @@
                     localStorage.setItem('theme', next);
                 } catch (e) {}
                 updateIcon();
-            });
-
-            // Collapsible sidebar sections — state persisted per-section, but the
-            // section containing the current page is always forced open so users
-            // never lose track of where they are.
-            document.querySelectorAll('.nav-section').forEach((section) => {
-                const id = section.dataset.section;
-                const toggleBtn = section.querySelector('.nav-section-toggle');
-                const storageKey = `sidebarSectionCollapsed:${id}`;
-                const hasActiveLink = !!section.querySelector('.nav-section-list a.active');
-
-                const setCollapsed = (collapsed) => {
-                    section.classList.toggle('collapsed', collapsed);
-                    toggleBtn?.setAttribute('aria-expanded', String(!collapsed));
-                };
-
-                setCollapsed(!hasActiveLink && localStorage.getItem(storageKey) === '1');
-
-                toggleBtn?.addEventListener('click', () => {
-                    const collapsed = !section.classList.contains('collapsed');
-                    setCollapsed(collapsed);
-                    localStorage.setItem(storageKey, collapsed ? '1' : '0');
-                });
-            });
-
-            document.addEventListener('click', e => {
-                if (window.innerWidth < 992 && !sidebar.contains(e.target) && !toggle.contains(e.target)) {
-                    sidebar.classList.remove('show');
-                }
             });
 
             // Delete confirmation modal
@@ -2037,6 +1482,7 @@
         @endif
     @endauth
 
+    <script src="{{ asset('js/sidebar.js') }}" defer></script>
     @stack('scripts')
 
     <!-- Pusher-protocol client & Laravel Echo, connected to Laravel Reverb -->

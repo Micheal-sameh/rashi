@@ -45,7 +45,7 @@ class OrderController extends Controller
             ]);
         }
 
-        return redirect()->back()->with('success', 'received successfuly');
+        return redirect()->back()->with('success', __('messages.flash_order_received'));
     }
 
     public function cancel($id)
@@ -72,20 +72,22 @@ class OrderController extends Controller
                 return response()->json([
                     'success' => true,
                     'status' => \App\Enums\OrderStatus::getStringValue($order->status),
-                    'message' => 'Order cancelled successfully',
+                    'message' => __('messages.order_cancelled_successfully'),
                 ]);
             }
 
-            return redirect()->back()->with('success', 'deleted Successfuly');
+            return redirect()->back()->with('success', __('messages.order_cancelled_successfully'));
         } catch (\Exception $e) {
+            report($e);
+
             if (request()->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Error cancelling order: '.$e->getMessage(),
+                    'message' => __('messages.error_cancelling_order'),
                 ], 500);
             }
 
-            return redirect()->back()->with('error', 'Error cancelling order: '.$e->getMessage());
+            return redirect()->back()->with('error', __('messages.error_cancelling_order'));
         }
     }
 }

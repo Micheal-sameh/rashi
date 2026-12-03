@@ -48,7 +48,7 @@ class FamilyController extends Controller
         $data = $this->familyService->getFamilyDetails($familyCode);
 
         if (empty($data['membersData'])) {
-            return redirect()->back()->with('error', 'No family members found');
+            return redirect()->back()->with('error', __('messages.flash_no_family_members'));
         }
 
         return Excel::download(

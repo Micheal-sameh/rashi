@@ -78,16 +78,16 @@ trait ResponseHandler
         DB::commit();
 
         return optional($resource)->additional([
-            'status_code'     => $this->statusCode,
-            'message'         => $message,
+            'status_code' => $this->statusCode,
+            'message' => $message,
             'additional_data' => array_merge($resource->additional, $additional_data),
         ] + (empty($metaData) ? [] : ['meta' => $metaData]))
             ?: response([
-                'status_code'     => $this->statusCode,
-                'message'         => $message,
-                'data'            => [],
-                'success'         => $this->isSuccess(),
-                'meta'            => array_merge($metaData, [
+                'status_code' => $this->statusCode,
+                'message' => $message,
+                'data' => [],
+                'success' => $this->isSuccess(),
+                'meta' => array_merge($metaData, [
                     'message' => isset($metaData['message']) ? $this->formattedMessage($metaData['message']) : null,
                 ], $status),
                 'additional_data' => $additional_data,
@@ -102,15 +102,15 @@ trait ResponseHandler
 
         return $this->respond([
             'error' => [
-                'message'     => $this->formattedMessage($message),
+                'message' => $this->formattedMessage($message),
                 'status_code' => $this->getStatusCode(),
-                'code'        => $code,
+                'code' => $code,
             ],
         ]);
     }
 
     /**
-     * @param $code
+     * @param  $code
      * @return \Illuminate\Http\JsonResponse
      */
     public function respondWithSuccess($message)

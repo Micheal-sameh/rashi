@@ -47,8 +47,13 @@ class AuthController extends BaseController
             ]);
 
             return $this->completeMobileLogin($request, $user);
-        } catch (\Exception $e) {
+        } catch (\InvalidArgumentException $e) {
+            // Thrown only for user-facing QR problems (invalid, expired, already used).
             return $this->apiErrorResponse($e->getMessage(), 400);
+        } catch (\Exception $e) {
+            report($e);
+
+            return $this->apiErrorResponse(__('messages.error_occurred'), 400);
         }
     }
 

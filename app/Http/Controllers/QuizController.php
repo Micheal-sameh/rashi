@@ -40,7 +40,7 @@ class QuizController extends Controller
 
         $this->quizService->store($request->validated());
 
-        return redirect()->route('quizzes.index')->with('success', 'quiz created successfully');
+        return redirect()->route('quizzes.index')->with('success', __('messages.flash_quiz_created'));
 
     }
 
@@ -55,7 +55,7 @@ class QuizController extends Controller
     {
         $this->quizService->update($id, $request->validated());
 
-        return redirect()->route('quizzes.index')->with('success', 'quiz updated successfully');
+        return redirect()->route('quizzes.index')->with('success', __('messages.flash_quiz_updated'));
     }
 
     public function dropdown($id)
@@ -77,6 +77,6 @@ class QuizController extends Controller
 
         $this->quizService->delete($id);
 
-        return redirect()->route('quizzes.index')->with('success', 'quiz deleted successfully');
+        return redirect()->route('quizzes.index')->with('success', __('messages.flash_quiz_deleted'));
     }
 }

@@ -33,7 +33,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/oauth2callback', function () {
+// One-off Google Drive authorization helper — admin-only so the public
+// internet can't reach it (the admin signs in first, then Google redirects here).
+Route::middleware(['auth', 'role:admin'])->get('/oauth2callback', function () {
     $code = request('code');
     if ($code) {
         return view('google-drive-callback', ['code' => $code]);
@@ -192,13 +194,17 @@ Route::group(['middleware' => ['setlocale']], function () {
         });
 
         Route::prefix('point-transfers')->group(function () {
-            Route::get('/', [PointTransferController::class, 'index'])->name('point-transfers.index');
-            Route::get('/create', [PointTransferController::class, 'create'])->name('point-transfers.create');
-            Route::post('/', [PointTransferController::class, 'store'])->name('point-transfers.store');
+            Route::middleware('role:admin')->group(function () {
+                Route::get('/', [PointTransferController::class, 'index'])->name('point-transfers.index');
+                Route::get('/create', [PointTransferController::class, 'create'])->name('point-transfers.create');
+                Route::post('/', [PointTransferController::class, 'store'])->name('point-transfers.store');
+                Route::post('/get-family-members', [PointTransferController::class, 'getFamilyMembers'])->name('point-transfers.getFamilyMembers');
+                Route::post('/validate', [PointTransferController::class, 'validateTransfer'])->name('point-transfers.validate');
+                Route::post('/max-transferable', [PointTransferController::class, 'getMaxTransferablePoints'])->name('point-transfers.maxTransferable');
+            });
+
+            // Admins or the users involved in the transfer (checked in the controller).
             Route::get('/{id}', [PointTransferController::class, 'show'])->name('point-transfers.show');
-            Route::post('/get-family-members', [PointTransferController::class, 'getFamilyMembers'])->name('point-transfers.getFamilyMembers');
-            Route::post('/validate', [PointTransferController::class, 'validateTransfer'])->name('point-transfers.validate');
-            Route::post('/max-transferable', [PointTransferController::class, 'getMaxTransferablePoints'])->name('point-transfers.maxTransferable');
         });
 
         Route::prefix('notifications')->group(function () {

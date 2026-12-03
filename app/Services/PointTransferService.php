@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\BonusPenaltyType;
+use App\Exceptions\BusinessRuleException;
 use App\Jobs\SendPointTransferNotification;
 use App\Models\PointHistory;
 use App\Models\PointTransfer;
@@ -60,7 +61,7 @@ class PointTransferService
      *
      * @param  array  $data  ['sender_id', 'receiver_id', 'points', 'reason']
      *
-     * @throws \Exception
+     * @throws BusinessRuleException
      */
     public function transferPoints(array $data): PointTransfer
     {
@@ -126,7 +127,7 @@ class PointTransferService
         $users = User::whereIn('id', $orderedIds)->lockForUpdate()->get()->keyBy('id');
 
         if (! $users->has($senderId) || ! $users->has($receiverId)) {
-            throw new \Exception('Sender or receiver not found.');
+            throw new BusinessRuleException('Sender or receiver not found.');
         }
 
         return [$users->get($senderId), $users->get($receiverId)];
@@ -143,11 +144,11 @@ class PointTransferService
         $receiverFamilyCode = PointTransfer::extractFamilyCode($receiver->membership_code);
 
         if (! $senderFamilyCode || ! $receiverFamilyCode) {
-            throw new \Exception('Invalid membership code format.');
+            throw new BusinessRuleException('Invalid membership code format.');
         }
 
         if ($senderFamilyCode !== $receiverFamilyCode) {
-            throw new \Exception('Users must be from the same family to transfer points.');
+            throw new BusinessRuleException('Users must be from the same family to transfer points.');
         }
     }
 
@@ -167,7 +168,7 @@ class PointTransferService
     protected function validateSufficientPoints(User $sender, int $totalDeduction, int $points, int $fee): void
     {
         if ($sender->points < $totalDeduction) {
-            throw new \Exception("Sender does not have enough points. Transfer requires {$totalDeduction} points ({$points} transfer + {$fee} fee).");
+            throw new BusinessRuleException("Sender does not have enough points. Transfer requires {$totalDeduction} points ({$points} transfer + {$fee} fee).");
         }
     }
 
@@ -183,7 +184,7 @@ class PointTransferService
         $totalTransferAmount = $transfersSentThisMonth + $points;
 
         if ($totalTransferAmount > $transferLimit['max_transferable']) {
-            throw new \Exception("Transfer limit exceeded. You have already sent {$transfersSentThisMonth} points this month. Maximum allowed for the month: {$transferLimit['max_transferable']} points (30% of {$transferLimit['points_gained_last_month']} points gained last month).");
+            throw new BusinessRuleException("Transfer limit exceeded. You have already sent {$transfersSentThisMonth} points this month. Maximum allowed for the month: {$transferLimit['max_transferable']} points (30% of {$transferLimit['points_gained_last_month']} points gained last month).");
         }
     }
 
@@ -195,7 +196,7 @@ class PointTransferService
     protected function validateNotSelfTransfer(int $senderId, int $receiverId): void
     {
         if ($senderId === $receiverId) {
-            throw new \Exception('Cannot transfer points to yourself.');
+            throw new BusinessRuleException('Cannot transfer points to yourself.');
         }
     }
 
@@ -426,10 +427,17 @@ class PointTransferService
                 'receiver' => $receiver,
                 'transfer_limit' => $transferLimit,
             ];
-        } catch (\Exception $e) {
+        } catch (BusinessRuleException $e) {
             return [
                 'valid' => false,
                 'errors' => [$e->getMessage()],
+            ];
+        } catch (\Exception $e) {
+            report($e);
+
+            return [
+                'valid' => false,
+                'errors' => [__('messages.error_occurred')],
             ];
         }
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
 use App\Services\PointTransferService;
 use Illuminate\Http\Request;
@@ -80,11 +81,18 @@ class PointTransferController extends Controller
                 'message' => 'Points transferred successfully.',
                 'data' => $transfer,
             ]);
-        } catch (\Exception $e) {
+        } catch (BusinessRuleException $e) {
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
             ], 400);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => __('messages.error_occurred'),
+            ], 500);
         }
     }
 

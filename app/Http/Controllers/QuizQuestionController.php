@@ -55,7 +55,7 @@ class QuizQuestionController extends Controller
                 ->toMediaCollection('question_image');
         }
 
-        return redirect()->back()->with('success', 'Question created successfully');
+        return redirect()->back()->with('success', __('messages.flash_question_created'));
     }
 
     /**
@@ -98,7 +98,7 @@ class QuizQuestionController extends Controller
                 ->toMediaCollection('question_image');
         }
 
-        return redirect()->route('questions.index')->with('success', 'Question updated successfully');
+        return redirect()->route('questions.index')->with('success', __('messages.flash_question_updated'));
     }
 
     /**
@@ -116,6 +116,6 @@ class QuizQuestionController extends Controller
 
         $this->quizQuestionService->delete($id);
 
-        return redirect()->back()->with('success', 'Question deleted successfully');
+        return redirect()->back()->with('success', __('messages.flash_question_deleted'));
     }
 }

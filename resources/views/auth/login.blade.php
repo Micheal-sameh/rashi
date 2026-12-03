@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
     <title>{{ config('app.name') }}</title>
 
     <!-- Bootstrap 5 CDN -->
@@ -37,27 +38,6 @@
             --radius-btn: 12px;
             --radius-input: 10px;
             --shadow-1: 0px 1px 2px rgba(21, 22, 60, 0.04), 0px 10px 28px -8px rgba(21, 22, 60, 0.10);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --color-primary: #9389ff;
-                --color-primary-container: #7467e8;
-                --color-primary-soft: rgba(147, 137, 255, 0.16);
-                --color-on-primary: #11102a;
-                --color-on-surface: #eceef0;
-                --color-on-surface-variant: #a9abb0;
-                --color-outline: #808086;
-                --color-outline-variant: #333338;
-                --color-background: #121214;
-                --color-surface-container-lowest: #1b1b1e;
-                --color-surface-container: #1e1e21;
-                --color-danger: #ff8599;
-                --color-danger-bg: rgba(255, 133, 153, 0.12);
-                --color-success: #52d489;
-                --color-success-bg: rgba(82, 212, 137, 0.12);
-                --shadow-1: 0px 1px 2px rgba(0, 0, 0, 0.3), 0px 10px 28px -8px rgba(0, 0, 0, 0.45);
-            }
         }
 
         * {
@@ -328,13 +308,13 @@
     <div class="container d-flex align-items-center justify-content-center min-vh-100">
         <div class="w-100" style="max-width: 420px;">
             @php
-                $logo = App\Models\Setting::where('name', 'logo')->first();
+                $logoUrl = App\Models\Setting::logoUrl();
             @endphp
 
             <!-- Brand -->
             <div class="text-center mb-4">
-                @if ($logo?->getFirstMediaUrl('app_logo'))
-                    <img src="{{ $logo?->getFirstMediaUrl('app_logo') }}" alt="Logo" class="img-fluid mb-3"
+                @if ($logoUrl)
+                    <img src="{{ $logoUrl }}" alt="Logo" class="img-fluid mb-3"
                         style="max-height: 72px; border-radius: 12px;">
                 @endif
                 <h1 class="auth-brand-title">{{ config('app.name') }}</h1>

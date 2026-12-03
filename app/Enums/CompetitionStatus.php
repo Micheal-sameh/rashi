@@ -8,24 +8,27 @@ use InvalidArgumentException;
 class CompetitionStatus
 {
     public const PENDING = 1;
+
     public const ACTIVE = 2;
+
     public const FINISHED = 3;
+
     public const CANCELLED = 4;
 
     private static array $translations = [
-        self::PENDING     => [
+        self::PENDING => [
             'en' => 'Pending',
             'ar' => 'قريبا',
         ],
-        self::ACTIVE    => [
+        self::ACTIVE => [
             'en' => 'Active',
             'ar' => 'فعال',
         ],
-        self::FINISHED   => [
+        self::FINISHED => [
             'en' => 'Finished',
             'ar' => 'منتهي',
         ],
-        self::CANCELLED   => [
+        self::CANCELLED => [
             'en' => 'Cancelled',
             'ar' => 'ملغى',
         ],
@@ -37,7 +40,7 @@ class CompetitionStatus
 
         return array_map(
             fn ($value) => [
-                'name'  => self::$translations[$value][$locale],
+                'name' => self::$translations[$value][$locale],
                 'value' => $value,
             ],
             array_keys(self::$translations)
@@ -46,7 +49,7 @@ class CompetitionStatus
 
     public static function getStringValue(int $value): string
     {
-        if (!isset(self::$translations[$value])) {
+        if (! isset(self::$translations[$value])) {
             throw new InvalidArgumentException("Invalid listing type value: {$value}");
         }
 

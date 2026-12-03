@@ -28,6 +28,6 @@ class SocialMediaController extends Controller
             'link' => $request->link,
         ]);
 
-        return redirect()->route('social-media.index')->with('success', 'Social media link updated successfully');
+        return redirect()->route('social-media.index')->with('success', __('messages.flash_social_updated'));
     }
 }

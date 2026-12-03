@@ -8,10 +8,15 @@ use App\Attributes\HasEmptyPlaceholders;
 class UserLoginDTO extends DTO
 {
     public ?string $name;
+
     public ?string $email;
+
     public ?string $phone;
+
     public ?string $membership_code;
+
     public ?array $groups;
+
     public ?string $password;
 
     public function __construct(

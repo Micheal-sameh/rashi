@@ -3,15 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\DTOs\CompetitionCreateDTO;
+use App\Enums\CompetitionStatus;
+use App\Exceptions\BusinessRuleException;
 use App\Exports\CompetitionExport;
+use App\Exports\QuizExampleExport;
 use App\Http\Requests\CreateCompetitionRequest;
-use App\Imports\QuizImport;
-use App\Jobs\ProcessCompetitionLeaderboardExport;
+use App\Http\Requests\UploadQuizzesRequest;
 use App\Repositories\GroupRepository;
 use App\Services\CompetitionService;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
-use Mpdf\Mpdf;
 
 class CompetitionController extends Controller
 {
@@ -45,8 +46,7 @@ class CompetitionController extends Controller
 
         $this->competitionService->store($input, $request->image);
 
-        return redirect()->route('competitions.index')->with('success', 'Competition created successfully');
-
+        return redirect()->route('competitions.index')->with('success', __('messages.flash_competition_created'));
     }
 
     public function edit($id)
@@ -65,14 +65,14 @@ class CompetitionController extends Controller
 
         $this->competitionService->update($id, $input, $request->image);
 
-        return redirect()->route('competitions.index')->with('success', 'Competition updated successfully');
+        return redirect()->route('competitions.index')->with('success', __('messages.flash_competition_updated'));
     }
 
     public function cancel($id)
     {
         $this->competitionService->cancel($id);
 
-        return redirect()->route('competitions.index')->with('success', 'Competition cancelled successfully');
+        return redirect()->route('competitions.index')->with('success', __('messages.flash_competition_cancelled'));
     }
 
     public function changeStatus($id)
@@ -87,9 +87,9 @@ class CompetitionController extends Controller
 
     public function setActive($id)
     {
-        $this->competitionService->setStatus($id, \App\Enums\CompetitionStatus::ACTIVE);
+        $this->competitionService->setStatus($id, CompetitionStatus::ACTIVE);
 
-        return redirect()->route('competitions.index')->with('success', 'Competition set to active successfully');
+        return redirect()->route('competitions.index')->with('success', __('messages.flash_competition_activated'));
     }
 
     public function userAnswers($id)
@@ -107,116 +107,48 @@ class CompetitionController extends Controller
         $competition = $this->competitionService->show($id)
             ->load(['quizzes' => fn ($query) => $query->orderBy('date', 'asc')]);
 
-        $today = now()->toDateString();
-
-        $quizTimeline = $competition->quizzes
-            ->map(function ($quiz) use ($today) {
-                $quizDate = \Carbon\Carbon::parse($quiz->date)->toDateString();
-
-                if ($quizDate < $today) {
-                    $status = 'finished';
-                } elseif ($quizDate === $today) {
-                    $status = 'active';
-                } else {
-                    $status = 'pending';
-                }
-
-                return [
-                    'id' => $quiz->id,
-                    'name' => $quiz->name,
-                    'date' => $quizDate,
-                    'status' => $status,
-                ];
-            })
-            ->values();
+        $quizTimeline = $this->competitionService->getQuizTimeline($competition);
 
         return view('competitions.quizzes-flowchart', compact('competition', 'quizTimeline'));
     }
 
     public function exportLeaderboard($id)
     {
-        $userIds = request('user_ids', []);
-        $groupId = request('group_id');
+        $pdf = $this->competitionService->exportLeaderboardPdf($id, request('user_ids', []), request('group_id'));
 
-        $leaderboardData = $this->competitionService->getLeaderboardExportData($id, $userIds, $groupId);
-        $competition = $leaderboardData['competition'];
-        $userStats = $leaderboardData['userStats'];
-        $groupRankings = $leaderboardData['groupRankings'];
-        $baseFileName = $leaderboardData['baseFileName'];
-        $resolvedUserIds = $leaderboardData['userIds'];
-
-        $logo = \App\Models\Setting::where('name', 'logo')->first();
-
-        $mpdf = new Mpdf([
-            'mode' => 'utf-8',
-            'format' => 'A4',
-            'default_font' => 'arial',
-        ]);
-        $html = view('competitions.leaderboard_pdf', compact('competition', 'userStats', 'groupRankings', 'logo'))->render();
-        $mpdf->WriteHTML($html);
-
-        $pdfContent = $mpdf->Output('', \Mpdf\Output\Destination::STRING_RETURN);
-
-        ProcessCompetitionLeaderboardExport::dispatch($competition->id, $resolvedUserIds, $groupId);
-
-        $downloadName = Str::slug($baseFileName) ?: 'competition-'.$competition->id;
-
-        return response($pdfContent, 200, [
+        return response($pdf['content'], 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="'.$downloadName.'-leaderboard.pdf"',
+            'Content-Disposition' => 'attachment; filename="'.$pdf['filename'].'"',
         ]);
     }
 
-    public function uploadQuizzes($id)
+    public function uploadQuizzes(UploadQuizzesRequest $request, $id)
     {
-        request()->validate([
-            'file' => 'required|mimes:xlsx,xls,csv|max:10240', // Max 10MB
-        ]);
-
-        $competition = \App\Models\Competition::findOrFail($id);
-
         try {
-            Excel::import(new QuizImport($competition->id), request()->file('file'));
+            $this->competitionService->importQuizzes($id, $request->file('file'));
 
-            if (request()->expectsJson()) {
-                return response()->json(['message' => 'Quizzes uploaded successfully'], 200);
-            }
-
-            return redirect()->route('competitions.index')
-                ->with('success', 'Quizzes uploaded successfully');
-        } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
-            $failures = $e->failures();
-            $errors = [];
-
-            foreach ($failures as $failure) {
-                $errors[] = "Row {$failure->row()}: ".implode(', ', $failure->errors());
-            }
-
-            $errorMessage = 'Validation errors in Excel file: '.implode(' | ', $errors);
-
-            if (request()->expectsJson()) {
-                return response()->json(['message' => $errorMessage], 422);
-            }
-
-            return redirect()->route('competitions.index')
-                ->with('error', $errorMessage);
-        } catch (\Exception $e) {
+            return $this->uploadResult(true, __('messages.flash_quizzes_uploaded'), 200);
+        } catch (BusinessRuleException $e) {
+            return $this->uploadResult(false, $e->getMessage(), 422);
+        } catch (\Throwable $e) {
             report($e);
 
-            $errorMessage = 'Error uploading quizzes. Please check the file and try again.';
-
-            if (request()->expectsJson()) {
-                return response()->json(['message' => $errorMessage], 500);
-            }
-
-            return redirect()->route('competitions.index')
-                ->with('error', $errorMessage);
+            return $this->uploadResult(false, __('messages.error_uploading_quizzes'), 500);
         }
+    }
+
+    private function uploadResult(bool $ok, string $message, int $status)
+    {
+        if (request()->expectsJson()) {
+            return response()->json(['message' => $message], $status);
+        }
+
+        return redirect()->route('competitions.index')->with($ok ? 'success' : 'error', $message);
     }
 
     public function downloadExampleExcel()
     {
-        return Excel::download(new \App\Exports\QuizExampleExport, 'quiz_example.xlsx');
+        return Excel::download(new QuizExampleExport, 'quiz_example.xlsx');
     }
 
     public function exportCompetition($id)

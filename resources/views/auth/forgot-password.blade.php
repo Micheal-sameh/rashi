@@ -170,13 +170,13 @@
     <div class="container d-flex align-items-center justify-content-center min-vh-100">
         <div class="w-100" style="max-width: 420px;">
             @php
-                $logo = App\Models\Setting::where('name', 'logo')->first();
+                $logoUrl = App\Models\Setting::logoUrl();
             @endphp
 
             <!-- Brand -->
             <div class="text-center mb-4">
-                @if ($logo?->getFirstMediaUrl('app_logo'))
-                    <img src="{{ $logo?->getFirstMediaUrl('app_logo') }}" alt="Logo" class="img-fluid mb-3"
+                @if ($logoUrl)
+                    <img src="{{ $logoUrl }}" alt="Logo" class="img-fluid mb-3"
                         style="max-height: 72px; border-radius: 12px;">
                 @endif
                 <h1 class="auth-brand-title">{{ config('app.name') }}</h1>
