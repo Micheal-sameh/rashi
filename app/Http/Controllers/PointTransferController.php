@@ -76,11 +76,7 @@ class PointTransferController extends Controller
     {
         $transfer = $this->pointTransferService->show($id);
 
-        $user = Auth::user();
-        abort_unless(
-            $user->hasRole('admin') || in_array($user->id, [$transfer->sender_id, $transfer->receiver_id], true),
-            403
-        );
+        $this->authorize('view', $transfer);
 
         return view('point-transfers.show', compact('transfer'));
     }

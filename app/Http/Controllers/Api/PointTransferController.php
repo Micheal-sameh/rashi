@@ -103,27 +103,19 @@ class PointTransferController extends Controller
     {
         try {
             $transfer = $this->pointTransferService->show($id);
-
-            // Check authorization
-            $user = Auth::user();
-            if ($transfer->sender_id !== $user->id &&
-                $transfer->receiver_id !== $user->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Unauthorized.',
-                ], 403);
-            }
-
-            return response()->json([
-                'success' => true,
-                'data' => $transfer,
-            ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Transfer not found.',
             ], 404);
         }
+
+        $this->authorize('viewAsParticipant', $transfer);
+
+        return response()->json([
+            'success' => true,
+            'data' => $transfer,
+        ]);
     }
 
     /**
