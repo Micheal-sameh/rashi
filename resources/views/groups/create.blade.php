@@ -7,65 +7,15 @@
 
                 <x-page-header icon="fa-layer-group" :title="__('messages.create_groups')" />
 
-        <!-- Form Card -->
-        <div class="card border-0">
-            <div class="card-body">
-
-                <form action="{{ route('groups.store') }}" method="POST">
-                    @csrf
-
-                    {{-- Group Name --}}
-                    <div class="mb-4">
-                        <label for="name" class="form-label">{{ __('messages.name') }}</label>
-                        <input type="text" name="name" id="name"
-                            class="form-control form-control-lg @error('name') is-invalid @enderror"
-                            value="{{ old('name') }}" placeholder="{{ __('messages.enter') }} {{ __('messages.name') }}"
-                            required>
-                        @error('name')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                <!-- Form Card -->
+                <div class="card border-0">
+                    <div class="card-body">
+                        @include('groups._form', [
+                            'action' => route('groups.store'),
+                            'submitLabel' => __('messages.create'),
+                        ])
                     </div>
-
-                    {{-- Group Abbreviation --}}
-                    <div class="mb-4">
-                        <label for="abbreviation" class="form-label">{{ __('messages.abbreviation') }}</label>
-                        <input type="text" name="abbreviation" id="abbreviation"
-                            class="form-control form-control-lg @error('abbreviation') is-invalid @enderror"
-                            value="{{ old('abbreviation') }}" placeholder="{{ __('messages.enter') }} {{ __('messages.abbreviation') }}">
-                        @error('abbreviation')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    {{-- Select Users --}}
-                    <div class="mb-4">
-                        <label class="form-label">{{ __('messages.select_users') }}</label>
-                        <div id="usersList" class="border rounded-3 p-3" style="max-height: 350px; overflow-y: auto;">
-                            @foreach ($users as $user)
-                                <div class="form-check user-card mb-2 p-2 rounded-2 d-flex align-items-center">
-                                    <input class="form-check-input me-2" type="checkbox" name="users[]"
-                                        value="{{ $user->id }}" id="user_{{ $user->id }}">
-                                    <label class="form-check-label" for="user_{{ $user->id }}">
-                                        {{ $user->name }}
-                                    </label>
-                                </div>
-                            @endforeach
-                        </div>
-                        @error('users')
-                            <div class="text-danger mt-1">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    {{-- Action Buttons --}}
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="fa fa-plus-circle me-1"></i> {{ __('messages.create') }}
-                        </button>
-                        <a href="{{ route('groups.index') }}" class="btn btn-secondary w-100">
-                            {{ __('messages.cancel') }}
-                        </a>
-                    </div>
-                </form>
+                </div>
 
             </div>
         </div>
@@ -73,32 +23,5 @@
 @endsection
 
 @section('styles')
-    <style>
-        /* User cards hover */
-        .user-card:hover {
-            background-color: #f8f9fa;
-            cursor: pointer;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-        }
-
-        /* Scrollbar styling */
-        #usersList::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        #usersList::-webkit-scrollbar-thumb {
-            background-color: rgba(0, 0, 0, 0.2);
-            border-radius: 3px;
-        }
-
-        /* Mobile responsive */
-        @media (max-width: 576px) {
-            #usersList {
-                max-height: 250px;
-            }
-        }
-    </style>
-            </div>
-        </div>
-    </div>
+    @include('groups._form_styles')
 @endsection

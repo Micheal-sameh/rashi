@@ -1,0 +1,64 @@
+@php
+    $group = $group ?? null;
+    $isEdit = $group !== null;
+@endphp
+<form action="{{ $action }}" method="POST">
+    @csrf
+    @if ($isEdit)
+        @method('put')
+    @endif
+
+    {{-- Group Name --}}
+    <div class="mb-4">
+        <label for="name" class="form-label">{{ __('messages.name') }}</label>
+        <input type="text" name="name" id="name"
+            class="form-control form-control-lg @error('name') is-invalid @enderror"
+            value="{{ $isEdit ? old('name') ?: $group->name : old('name') }}"
+            placeholder="{{ __('messages.enter') }} {{ __('messages.name') }}" required>
+        @error('name')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
+
+    {{-- Group Abbreviation --}}
+    <div class="mb-4">
+        <label for="abbreviation" class="form-label">{{ __('messages.abbreviation') }}</label>
+        <input type="text" name="abbreviation" id="abbreviation"
+            class="form-control form-control-lg @error('abbreviation') is-invalid @enderror"
+            value="{{ $isEdit ? old('abbreviation') ?: $group->abbreviation : old('abbreviation') }}"
+            placeholder="{{ __('messages.enter') }} {{ __('messages.abbreviation') }}"
+            @if ($isEdit) required @endif>
+        @error('abbreviation')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
+
+    {{-- Select Users --}}
+    <div class="mb-4">
+        <label class="form-label">{{ __('messages.select_users') }}</label>
+        <div id="usersList" class="border rounded-3 p-3" style="max-height: 350px; overflow-y: auto;">
+            @foreach ($users as $user)
+                <div class="form-check user-card mb-2 p-2 rounded-2 d-flex align-items-center">
+                    <input class="form-check-input me-2" type="checkbox" name="users[]"
+                        value="{{ $user->id }}" id="user_{{ $user->id }}">
+                    <label class="form-check-label" for="user_{{ $user->id }}">
+                        {{ $user->name }}
+                    </label>
+                </div>
+            @endforeach
+        </div>
+        @error('users')
+            <div class="text-danger mt-1">{{ $message }}</div>
+        @enderror
+    </div>
+
+    {{-- Action Buttons --}}
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100">
+            <i class="fa fa-plus-circle me-1"></i> {{ $submitLabel }}
+        </button>
+        <a href="{{ route('groups.index') }}" class="btn btn-secondary w-100">
+            {{ __('messages.cancel') }}
+        </a>
+    </div>
+</form>

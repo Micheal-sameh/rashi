@@ -13,16 +13,37 @@ class CompetitionLeaderboardExportMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public ?string $pdfDriveLink;
+
+    public ?string $excelDriveLink;
+
+    protected string $pdfContent;
+
+    protected string $excelContent;
+
+    protected string $pdfFileName;
+
+    protected string $excelFileName;
+
+    /**
+     * @param  array{pdf: ?string, excel: ?string}  $driveLinks
+     * @param  array{content: string, name: string}  $pdf
+     * @param  array{content: string, name: string}  $excel
+     */
     public function __construct(
         public $competition,
         public ?string $groupName,
-        public ?string $pdfDriveLink,
-        public ?string $excelDriveLink,
-        protected string $pdfContent,
-        protected string $excelContent,
-        protected string $pdfFileName,
-        protected string $excelFileName
-    ) {}
+        array $driveLinks,
+        array $pdf,
+        array $excel
+    ) {
+        $this->pdfDriveLink = $driveLinks['pdf'];
+        $this->excelDriveLink = $driveLinks['excel'];
+        $this->pdfContent = $pdf['content'];
+        $this->pdfFileName = $pdf['name'];
+        $this->excelContent = $excel['content'];
+        $this->excelFileName = $excel['name'];
+    }
 
     public function envelope(): Envelope
     {

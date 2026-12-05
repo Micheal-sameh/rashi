@@ -27,16 +27,12 @@ class NotificationRepository extends BaseRepository
         return $this->model->create($data);
     }
 
-    public function createNotificationForUser(int $userId, string $title, string $message, string $type, string $subjectType, int $subjectId, array $data = []): Notification
+    /**
+     * @param  array{title: string, message: string, type: string, subject_type: string, subject_id: int}  $attributes
+     */
+    public function createNotificationForUser(int $userId, array $attributes, array $data = []): Notification
     {
-        $notification = $this->createNotification([
-            'title' => $title,
-            'message' => $message,
-            'type' => $type,
-            'subject_type' => $subjectType,
-            'subject_id' => $subjectId,
-            'data' => $data,
-        ]);
+        $notification = $this->createNotification($attributes + ['data' => $data]);
 
         app(UserNotificationRepository::class)->createUserNotification([
             'user_id' => $userId,
@@ -44,7 +40,7 @@ class NotificationRepository extends BaseRepository
         ]);
 
         // Send Firebase push notification
-        $this->sendFirebaseNotification($userId, $title, $message, $data);
+        $this->sendFirebaseNotification($userId, $attributes['title'], $attributes['message'], $data);
 
         return $notification;
     }

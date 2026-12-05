@@ -124,12 +124,9 @@ class ProcessCompetitionLeaderboardExport implements ShouldQueue
             Mail::to($email)->send(new CompetitionLeaderboardExportMail(
                 $competition,
                 $selectedGroupName,
-                $pdfDriveLink,
-                $excelDriveLink,
-                $pdfContent,
-                $excelContent,
-                $pdfFileName,
-                $excelFileName
+                ['pdf' => $pdfDriveLink, 'excel' => $excelDriveLink],
+                ['content' => $pdfContent, 'name' => $pdfFileName],
+                ['content' => $excelContent, 'name' => $excelFileName]
             ));
 
             $sent[] = $email;

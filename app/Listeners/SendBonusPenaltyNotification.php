@@ -32,11 +32,13 @@ class SendBonusPenaltyNotification implements ShouldQueue
 
         $this->notificationRepository->createNotificationForUser(
             $bonusPenalty->user_id,
-            $title,
-            $message,
-            $typeString,
-            BonusPenalty::class,
-            $bonusPenalty->id,
+            [
+                'title' => $title,
+                'message' => $message,
+                'type' => $typeString,
+                'subject_type' => BonusPenalty::class,
+                'subject_id' => $bonusPenalty->id,
+            ],
             [
                 'points' => $bonusPenalty->points,
                 'reason' => $bonusPenalty->reason,

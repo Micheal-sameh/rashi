@@ -542,7 +542,7 @@
       ctx.fillText(m.name, 0, y + bar / 2);
 
       ctx.fillStyle = line;
-      roundRect(ctx, leftLabel, y + bar / 2 - 4, trackW, 8, 4);
+      roundRect(ctx, { x: leftLabel, y: y + bar / 2 - 4, w: trackW, h: 8 }, 4);
       ctx.fill();
 
       var w = trackW * (vals[i] / maxVal);
@@ -550,7 +550,7 @@
       grad.addColorStop(0, success);
       grad.addColorStop(1, primary);
       ctx.fillStyle = grad;
-      roundRect(ctx, leftLabel, y + bar / 2 - 4, Math.max(6, w), 8, 4);
+      roundRect(ctx, { x: leftLabel, y: y + bar / 2 - 4, w: Math.max(6, w), h: 8 }, 4);
       ctx.fill();
 
       ctx.fillStyle = ink;
@@ -562,7 +562,8 @@
   }
 
   function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
-  function roundRect(ctx, x, y, w, h, r) {
+  function roundRect(ctx, rect, r) {
+    var x = rect.x, y = rect.y, w = rect.w, h = rect.h;
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.arcTo(x + w, y, x + w, y + h, r);
