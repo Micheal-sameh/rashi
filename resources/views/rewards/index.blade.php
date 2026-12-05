@@ -185,40 +185,37 @@
                                                 </span>
                                             </td>
                                             <td class="pe-4 py-3 text-end">
-                                                @if ($reward->status == \App\Enums\RewardStatus::ACTIVE)
-                                                    <div class="d-flex justify-content-end gap-2">
+                                                @php
+                                                    $isActive = $reward->status == \App\Enums\RewardStatus::ACTIVE;
+                                                    $canAdd = $isActive || $reward->status == \App\Enums\RewardStatus::CANCELLED;
+                                                    $canActivate = $reward->status == \App\Enums\RewardStatus::INACTIVE;
+                                                @endphp
+                                                <div class="d-flex justify-content-end gap-2">
+                                                    @if ($canAdd)
                                                         <button
                                                             class="btn btn-sm btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-1"
                                                             onclick="addQuantity({{ $reward->id }})">
                                                             <i class="fa fa-plus"></i>
                                                             <span>{{ __('messages.add') }}</span>
                                                         </button>
+                                                    @endif
+                                                    @if ($isActive)
                                                         <button
                                                             class="btn btn-sm btn-outline-danger rounded-pill px-3 d-flex align-items-center gap-1"
                                                             onclick="cancelReward({{ $reward->id }})">
                                                             <i class="fa fa-times"></i>
                                                             <span>{{ __('messages.cancel') }}</span>
                                                         </button>
-                                                    </div>
-                                                @elseif($reward->status == \App\Enums\RewardStatus::CANCELLED)
-                                                    <div class="d-flex justify-content-end gap-2">
-                                                        <button
-                                                            class="btn btn-sm btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-1"
-                                                            onclick="addQuantity({{ $reward->id }})">
-                                                            <i class="fa fa-plus"></i>
-                                                            <span>{{ __('messages.add') }}</span>
-                                                        </button>
-                                                    </div>
-                                                @elseif($reward->status == \App\Enums\RewardStatus::INACTIVE)
-                                                    <div class="d-flex justify-content-end gap-2">
+                                                    @endif
+                                                    @if ($canActivate)
                                                         <button
                                                             class="btn btn-sm btn-outline-success rounded-pill px-3 d-flex align-items-center gap-1"
                                                             onclick="activateReward({{ $reward->id }})">
                                                             <i class="fa fa-check"></i>
                                                             <span>{{ __('messages.activate') }}</span>
                                                         </button>
-                                                    </div>
-                                                @endif
+                                                    @endif
+                                                </div>
                                             </td>
                                         </tr>
                                     @endforeach
@@ -357,66 +354,7 @@
 
             <!-- Pagination -->
             <div class="d-flex justify-content-center pt-2">
-                @if ($rewards->hasPages())
-                    <nav>
-                        <ul class="pagination">
-                            {{-- Previous Page Link --}}
-                            @if ($rewards->onFirstPage())
-                                <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
-                            @else
-                                <li class="page-item">
-                                    <a class="page-link" href="{{ $rewards->previousPageUrl() }}"
-                                        rel="prev">&laquo;</a>
-                                </li>
-                            @endif
-
-                            @php
-                                $current = $rewards->currentPage();
-                                $last = $rewards->lastPage();
-                                $start = max($current - 2, 2);
-                                $end = min($current + 2, $last - 1);
-                            @endphp
-
-                            {{-- First page --}}
-                            <li class="page-item {{ $current === 1 ? 'active' : '' }}">
-                                <a class="page-link" href="{{ $rewards->url(1) }}">1</a>
-                            </li>
-
-                            {{-- Dots before start --}}
-                            @if ($start > 2)
-                                <li class="page-item disabled"><span class="page-link">…</span></li>
-                            @endif
-
-                            {{-- Page range --}}
-                            @for ($page = $start; $page <= $end; $page++)
-                                <li class="page-item {{ $current === $page ? 'active' : '' }}">
-                                    <a class="page-link" href="{{ $rewards->url($page) }}">{{ $page }}</a>
-                                </li>
-                            @endfor
-
-                            {{-- Dots after end --}}
-                            @if ($end < $last - 1)
-                                <li class="page-item disabled"><span class="page-link">…</span></li>
-                            @endif
-
-                            {{-- Last page --}}
-                            @if ($last > 1)
-                                <li class="page-item {{ $current === $last ? 'active' : '' }}">
-                                    <a class="page-link" href="{{ $rewards->url($last) }}">{{ $last }}</a>
-                                </li>
-                            @endif
-
-                            {{-- Next Page Link --}}
-                            @if ($rewards->hasMorePages())
-                                <li class="page-item">
-                                    <a class="page-link" href="{{ $rewards->nextPageUrl() }}" rel="next">&raquo;</a>
-                                </li>
-                            @else
-                                <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
-                            @endif
-                        </ul>
-                    </nav>
-                @endif
+                @include('partials.pagination', ['paginator' => $rewards])
             </div>
 
         @endif

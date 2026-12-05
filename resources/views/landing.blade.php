@@ -306,62 +306,28 @@
       <p>{{ str_replace(':app', config('app.name', 'Rashi'), __('messages.landing_whats_inside_lead')) }}</p>
     </div>
 
+    @php
+      // [icon, title translation key, key used in landing_feature_{key}_desc / _benefit]
+      $features = [
+        ['flag', 'messages.landing_feature_competitions_title', 'competitions'],
+        ['trophy', 'messages.leaderboard', 'leaderboard'],
+        ['gift', 'messages.landing_feature_rewards_title', 'rewards'],
+        ['house-user', 'messages.landing_feature_groups_title', 'groups'],
+        ['exchange-alt', 'messages.point_transfers', 'transfers'],
+        ['balance-scale', 'messages.bonus-penalties', 'bonus'],
+        ['bell', 'messages.notifications', 'push'],
+        ['history', 'messages.user_history', 'history'],
+      ];
+    @endphp
     <div class="features">
-      <div class="feature">
-        <div class="icon" aria-hidden="true"><i class="fas fa-flag"></i></div>
-        <h3>{{ __('messages.landing_feature_competitions_title') }}</h3>
-        <p>{{ __('messages.landing_feature_competitions_desc') }}</p>
-        <div class="benefit">{{ __('messages.landing_feature_competitions_benefit') }}</div>
-      </div>
-
-      <div class="feature">
-        <div class="icon" aria-hidden="true"><i class="fas fa-trophy"></i></div>
-        <h3>{{ __('messages.leaderboard') }}</h3>
-        <p>{{ __('messages.landing_feature_leaderboard_desc') }}</p>
-        <div class="benefit">{{ __('messages.landing_feature_leaderboard_benefit') }}</div>
-      </div>
-
-      <div class="feature">
-        <div class="icon" aria-hidden="true"><i class="fas fa-gift"></i></div>
-        <h3>{{ __('messages.landing_feature_rewards_title') }}</h3>
-        <p>{{ __('messages.landing_feature_rewards_desc') }}</p>
-        <div class="benefit">{{ __('messages.landing_feature_rewards_benefit') }}</div>
-      </div>
-
-      <div class="feature">
-        <div class="icon" aria-hidden="true"><i class="fas fa-house-user"></i></div>
-        <h3>{{ __('messages.landing_feature_groups_title') }}</h3>
-        <p>{{ __('messages.landing_feature_groups_desc') }}</p>
-        <div class="benefit">{{ __('messages.landing_feature_groups_benefit') }}</div>
-      </div>
-
-      <div class="feature">
-        <div class="icon" aria-hidden="true"><i class="fas fa-exchange-alt"></i></div>
-        <h3>{{ __('messages.point_transfers') }}</h3>
-        <p>{{ __('messages.landing_feature_transfers_desc') }}</p>
-        <div class="benefit">{{ __('messages.landing_feature_transfers_benefit') }}</div>
-      </div>
-
-      <div class="feature">
-        <div class="icon" aria-hidden="true"><i class="fas fa-balance-scale"></i></div>
-        <h3>{{ __('messages.bonus-penalties') }}</h3>
-        <p>{{ __('messages.landing_feature_bonus_desc') }}</p>
-        <div class="benefit">{{ __('messages.landing_feature_bonus_benefit') }}</div>
-      </div>
-
-      <div class="feature">
-        <div class="icon" aria-hidden="true"><i class="fas fa-bell"></i></div>
-        <h3>{{ __('messages.notifications') }}</h3>
-        <p>{{ __('messages.landing_feature_push_desc') }}</p>
-        <div class="benefit">{{ __('messages.landing_feature_push_benefit') }}</div>
-      </div>
-
-      <div class="feature">
-        <div class="icon" aria-hidden="true"><i class="fas fa-history"></i></div>
-        <h3>{{ __('messages.user_history') }}</h3>
-        <p>{{ __('messages.landing_feature_history_desc') }}</p>
-        <div class="benefit">{{ __('messages.landing_feature_history_benefit') }}</div>
-      </div>
+      @foreach ($features as [$icon, $titleKey, $slug])
+        <div class="feature">
+          <div class="icon" aria-hidden="true"><i class="fas fa-{{ $icon }}"></i></div>
+          <h3>{{ __($titleKey) }}</h3>
+          <p>{{ __("messages.landing_feature_{$slug}_desc") }}</p>
+          <div class="benefit">{{ __("messages.landing_feature_{$slug}_benefit") }}</div>
+        </div>
+      @endforeach
     </div>
   </div>
 </section>

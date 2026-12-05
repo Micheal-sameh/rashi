@@ -209,65 +209,7 @@
 
         <!-- Pagination -->
         <div class="d-flex justify-content-center pt-2">
-            @if ($bonusPenalties->hasPages())
-                <nav>
-                    <ul class="pagination">
-                        {{-- Previous Page Link --}}
-                        @if ($bonusPenalties->onFirstPage())
-                            <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
-                        @else
-                            <li class="page-item">
-                                <a class="page-link" href="{{ $bonusPenalties->previousPageUrl() }}" rel="prev">&laquo;</a>
-                            </li>
-                        @endif
-
-                        @php
-                            $current = $bonusPenalties->currentPage();
-                            $last = $bonusPenalties->lastPage();
-                            $start = max($current - 2, 2);
-                            $end = min($current + 2, $last - 1);
-                        @endphp
-
-                        {{-- First page --}}
-                        <li class="page-item {{ $current === 1 ? 'active' : '' }}">
-                            <a class="page-link" href="{{ $bonusPenalties->url(1) }}">1</a>
-                        </li>
-
-                        {{-- Dots before start --}}
-                        @if ($start > 2)
-                            <li class="page-item disabled"><span class="page-link">…</span></li>
-                        @endif
-
-                        {{-- Page range --}}
-                        @for ($page = $start; $page <= $end; $page++)
-                            <li class="page-item {{ $current === $page ? 'active' : '' }}">
-                                <a class="page-link" href="{{ $bonusPenalties->url($page) }}">{{ $page }}</a>
-                            </li>
-                        @endfor
-
-                        {{-- Dots after end --}}
-                        @if ($end < $last - 1)
-                            <li class="page-item disabled"><span class="page-link">…</span></li>
-                        @endif
-
-                        {{-- Last page --}}
-                        @if ($last > 1)
-                            <li class="page-item {{ $current === $last ? 'active' : '' }}">
-                                <a class="page-link" href="{{ $bonusPenalties->url($last) }}">{{ $last }}</a>
-                            </li>
-                        @endif
-
-                        {{-- Next Page Link --}}
-                        @if ($bonusPenalties->hasMorePages())
-                            <li class="page-item">
-                                <a class="page-link" href="{{ $bonusPenalties->nextPageUrl() }}" rel="next">&raquo;</a>
-                            </li>
-                        @else
-                            <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
-                        @endif
-                    </ul>
-                </nav>
-            @endif
+            @include('partials.pagination', ['paginator' => $bonusPenalties])
         </div>
     </div>
 
