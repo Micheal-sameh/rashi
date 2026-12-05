@@ -92,10 +92,9 @@ class FamilyService
         }
 
         $memberIds = $members->pluck('id')->all();
-        $memberIdsStr = implode(',', $memberIds);
 
         // Get all aggregated data
-        $aggregatedData = $this->getAggregatedMemberData($memberIdsStr);
+        $aggregatedData = $this->getAggregatedMemberData($memberIds);
 
         // Get quiz counts per group
         $groupQuizCounts = $this->getGroupQuizCounts($members);
@@ -136,17 +135,17 @@ class FamilyService
     /**
      * Get all aggregated member data in optimized queries
      */
-    private function getAggregatedMemberData(string $memberIdsStr): array
+    private function getAggregatedMemberData(array $memberIds): array
     {
-        $bonusPenaltyData = collect($this->fetchLastBonusesAndPenalties($memberIdsStr));
+        $bonusPenaltyData = collect($this->fetchLastBonusesAndPenalties($memberIds));
 
         return [
-            'quizzes_solved' => $this->fetchQuizStats($memberIdsStr),
-            'last_quiz' => $this->indexByUser($this->fetchLastQuizzes($memberIdsStr), fn ($q) => [
+            'quizzes_solved' => $this->fetchQuizStats($memberIds),
+            'last_quiz' => $this->indexByUser($this->fetchLastQuizzes($memberIds), fn ($q) => [
                 'name' => $q->name ?? 'N/A',
                 'date' => $q->answer_created_at ?? null,
             ]),
-            'last_order' => $this->indexByUser($this->fetchLastOrders($memberIdsStr), fn ($o) => [
+            'last_order' => $this->indexByUser($this->fetchLastOrders($memberIds), fn ($o) => [
                 'reward' => $o->reward_name ?? 'N/A',
                 'date' => $o->created_at,
             ]),
@@ -158,7 +157,7 @@ class FamilyService
                 $bonusPenaltyData->where('type', BonusPenaltyType::PENALTY),
                 fn ($p) => ['value' => $p->points, 'date' => $p->created_at]
             ),
-            'last_competition' => $this->indexByUser($this->fetchLastCompetitions($memberIdsStr), fn ($c) => [
+            'last_competition' => $this->indexByUser($this->fetchLastCompetitions($memberIds), fn ($c) => [
                 'name' => $c->name ?? 'N/A',
                 'date' => $c->answer_created_at ?? null,
             ]),
@@ -170,18 +169,25 @@ class FamilyService
         return collect($rows)->mapWithKeys(fn ($row) => [$row->user_id => $format($row)]);
     }
 
-    private function fetchQuizStats(string $memberIdsStr)
+    private function fetchQuizStats(array $memberIds)
     {
         return DB::table('user_answers')
-            ->whereRaw("user_id IN ($memberIdsStr)")
+            ->whereIn('user_id', $memberIds)
             ->join('quiz_questions', 'user_answers.quiz_question_id', '=', 'quiz_questions.id')
             ->select('user_id', DB::raw('COUNT(DISTINCT quiz_questions.quiz_id) as count'))
             ->groupBy('user_id')
             ->pluck('count', 'user_id');
     }
 
-    private function fetchLastQuizzes(string $memberIdsStr): array
+    private function placeholders(array $values): string
     {
+        return implode(',', array_fill(0, count($values), '?'));
+    }
+
+    private function fetchLastQuizzes(array $memberIds): array
+    {
+        $in = $this->placeholders($memberIds);
+
         return DB::select("
             WITH ranked_answers AS (
                 SELECT
@@ -192,16 +198,18 @@ class FamilyService
                 FROM user_answers ua
                 INNER JOIN quiz_questions qq ON ua.quiz_question_id = qq.id
                 INNER JOIN quizzes q ON qq.quiz_id = q.id
-                WHERE ua.user_id IN ($memberIdsStr)
+                WHERE ua.user_id IN ({$in})
             )
             SELECT user_id, name, answer_created_at
             FROM ranked_answers
             WHERE rn = 1
-        ");
+        ", $memberIds);
     }
 
-    private function fetchLastOrders(string $memberIdsStr): array
+    private function fetchLastOrders(array $memberIds): array
     {
+        $in = $this->placeholders($memberIds);
+
         return DB::select("
             WITH ranked_orders AS (
                 SELECT
@@ -211,17 +219,19 @@ class FamilyService
                     ROW_NUMBER() OVER (PARTITION BY o.user_id ORDER BY o.id DESC) as rn
                 FROM orders o
                 LEFT JOIN rewards r ON o.reward_id = r.id
-                WHERE o.user_id IN ($memberIdsStr)
+                WHERE o.user_id IN ({$in})
                   AND o.status = ?
             )
             SELECT user_id, reward_name, created_at
             FROM ranked_orders
             WHERE rn = 1
-        ", [OrderStatus::COMPLETED]);
+        ", [...$memberIds, OrderStatus::COMPLETED]);
     }
 
-    private function fetchLastBonusesAndPenalties(string $memberIdsStr): array
+    private function fetchLastBonusesAndPenalties(array $memberIds): array
     {
+        $in = $this->placeholders($memberIds);
+
         return DB::select("
             WITH ranked_bp AS (
                 SELECT
@@ -231,7 +241,7 @@ class FamilyService
                     type,
                     ROW_NUMBER() OVER (PARTITION BY user_id, type ORDER BY id DESC) as rn
                 FROM bonuses_penalties
-                WHERE user_id IN ($memberIdsStr)
+                WHERE user_id IN ({$in})
                   AND status = ?
                   AND type IN (?, ?)
             )
@@ -239,14 +249,17 @@ class FamilyService
             FROM ranked_bp
             WHERE rn = 1
         ", [
+            ...$memberIds,
             BonusPenaltyStatus::APPLIED,
             BonusPenaltyType::BONUS,
             BonusPenaltyType::PENALTY,
         ]);
     }
 
-    private function fetchLastCompetitions(string $memberIdsStr): array
+    private function fetchLastCompetitions(array $memberIds): array
     {
+        $in = $this->placeholders($memberIds);
+
         return DB::select("
             WITH ranked_comp AS (
                 SELECT
@@ -258,12 +271,12 @@ class FamilyService
                 INNER JOIN quiz_questions qq ON ua.quiz_question_id = qq.id
                 INNER JOIN quizzes q ON qq.quiz_id = q.id
                 INNER JOIN competitions c ON q.competition_id = c.id
-                WHERE ua.user_id IN ($memberIdsStr)
+                WHERE ua.user_id IN ({$in})
             )
             SELECT user_id, name, answer_created_at
             FROM ranked_comp
             WHERE rn = 1
-        ");
+        ", $memberIds);
     }
 
     /**
