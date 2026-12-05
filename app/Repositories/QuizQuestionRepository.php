@@ -31,7 +31,7 @@ class QuizQuestionRepository extends BaseRepository
     public function index($input)
     {
         $query = $this->model
-            ->with(['userAnswer'])
+            ->with(['userAnswer', 'quiz', 'answers'])
             ->when(isset($input['quiz_id']), fn ($q) => $q->where('quiz_id', $input['quiz_id']))
             ->when(isset($input['competition_id']), function ($query) use ($input) {
                 $query->whereHas('quiz', function ($query) use ($input) {

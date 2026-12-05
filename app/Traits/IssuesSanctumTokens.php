@@ -21,7 +21,7 @@ trait IssuesSanctumTokens
         $tokenResult = $user->createToken(config('app.name'));
         $token = $tokenResult->plainTextToken;
 
-        $expires = now()->addMinutes(config('sanctum.expiration') ?: 60);
+        $expires = now()->addMinutes((int) (config('sanctum.expiration') ?: 60));
         $tokenModel = $tokenResult->accessToken;
         $tokenModel->expires_at = $expires;
         $tokenModel->save();

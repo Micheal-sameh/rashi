@@ -132,7 +132,7 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
             return;
         }
 
-        if (! str_starts_with(strtolower($pictureUrl), 'https://')) {
+        if (! $this->isTrustedPictureUrl($pictureUrl)) {
             return;
         }
 
@@ -142,6 +142,33 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
             // Network hiccups or an unreachable/invalid picture URL shouldn't
             // block login — avarewase_avatar above still has the raw URL.
         }
+    }
+
+    /**
+     * Only fetch avatars over https from the SSO's own host (or a subdomain
+     * of it), so a forged or compromised `picture` claim can't make this
+     * server request arbitrary or internal URLs (SSRF).
+     */
+    protected function isTrustedPictureUrl(string $pictureUrl): bool
+    {
+        $parts = parse_url($pictureUrl);
+
+        if (! is_array($parts)
+            || strtolower($parts['scheme'] ?? '') !== 'https'
+            || isset($parts['user'])
+            || isset($parts['pass'])
+            || isset($parts['port'])) {
+            return false;
+        }
+
+        $host = strtolower($parts['host'] ?? '');
+        $ssoHost = strtolower((string) parse_url((string) config('avarewase-sso.base_url'), PHP_URL_HOST));
+
+        if ($host === '' || $ssoHost === '') {
+            return false;
+        }
+
+        return $host === $ssoHost || str_ends_with($host, '.'.$ssoHost);
     }
 
     /**
