@@ -34,6 +34,35 @@ class SsoProvisioningTest extends TestCase
         ]);
     }
 
+    public function test_avatar_urls_are_limited_to_the_sso_host_over_https(): void
+    {
+        config(['avarewase-sso.base_url' => 'https://auth.example.test']);
+
+        $provisioner = new class extends RashiAvarewaseUserProvisioner
+        {
+            public function trusted(string $url): bool
+            {
+                return $this->isTrustedPictureUrl($url);
+            }
+        };
+
+        $this->assertTrue($provisioner->trusted('https://auth.example.test/a.png'));
+        $this->assertTrue($provisioner->trusted('https://cdn.auth.example.test/a.png'));
+
+        $this->assertFalse($provisioner->trusted('http://auth.example.test/a.png'));
+        $this->assertFalse($provisioner->trusted('https://evil.test/a.png'));
+        $this->assertFalse($provisioner->trusted('https://auth.example.test.evil.test/a.png'));
+        $this->assertFalse($provisioner->trusted('https://notauth.example.test/a.png'));
+        $this->assertFalse($provisioner->trusted('https://auth.example.test@evil.test/a.png'));
+        $this->assertFalse($provisioner->trusted('https://127.0.0.1/a.png'));
+        $this->assertFalse($provisioner->trusted('https://auth.example.test:8443/a.png'));
+    }
+
+    public function test_google_drive_oauth_callback_is_not_public(): void
+    {
+        $this->get('/oauth2callback?code=abc')->assertRedirect();
+    }
+
     public function test_new_sso_user_gets_user_role(): void
     {
         $user = app(RashiAvarewaseUserProvisioner::class)->resolve($this->info());
