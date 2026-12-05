@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class AuditLogController extends Controller
@@ -17,9 +18,17 @@ class AuditLogController extends Controller
             $query->where('action', $request->action);
         }
 
-        // Filter by model type
+        // Get unique model types for filter
+        $rawModelTypes = AuditLog::select('model_type')->distinct()->pluck('model_type');
+
+        // Filter by model type: resolve the (few) distinct stored class names
+        // matching the input and use an exact IN lookup instead of LIKE '%…%'.
         if ($request->filled('model_type')) {
-            $query->where('model_type', 'like', '%'.$request->model_type.'%');
+            $needle = mb_strtolower($request->model_type);
+            $matching = $rawModelTypes
+                ->filter(fn ($type) => str_contains(mb_strtolower((string) $type), $needle))
+                ->values();
+            $query->whereIn('model_type', $matching);
         }
 
         // Filter by user
@@ -29,19 +38,16 @@ class AuditLogController extends Controller
 
         // Filter by date range
         if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
+            $query->where('created_at', '>=', Carbon::parse($request->date_from)->startOfDay());
         }
 
         if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
+            $query->where('created_at', '<=', Carbon::parse($request->date_to)->endOfDay());
         }
 
         $auditLogs = $query->paginate(50);
 
-        // Get unique model types for filter
-        $modelTypes = AuditLog::select('model_type')
-            ->distinct()
-            ->pluck('model_type')
+        $modelTypes = $rawModelTypes
             ->map(function ($type) {
                 return class_basename($type);
             })

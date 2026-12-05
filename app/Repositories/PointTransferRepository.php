@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\PointTransfer;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -126,15 +127,18 @@ class PointTransferRepository extends BaseRepository
         // Search by user name or membership_code
         if (! empty($filters['search'])) {
             $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('sender', function ($sq) use ($search) {
-                    $sq->where('name', 'like', "%{$search}%")
+            // Resolve matching user ids once (a single users scan) instead of
+            // two correlated EXISTS subqueries per transfer row.
+            $userIds = User::query()
+                ->where(function ($uq) use ($search) {
+                    $uq->where('name', 'like', "%{$search}%")
                         ->orWhere('membership_code', 'like', "%{$search}%");
                 })
-                    ->orWhereHas('receiver', function ($rq) use ($search) {
-                        $rq->where('name', 'like', "%{$search}%")
-                            ->orWhere('membership_code', 'like', "%{$search}%");
-                    });
+                ->select('id');
+
+            $query->where(function ($q) use ($userIds) {
+                $q->whereIn('sender_id', $userIds)
+                    ->orWhereIn('receiver_id', $userIds);
             });
         }
 
@@ -145,11 +149,11 @@ class PointTransferRepository extends BaseRepository
 
         // Filter by date range
         if (! empty($filters['date_from'])) {
-            $query->whereDate('created_at', '>=', $filters['date_from']);
+            $query->where('created_at', '>=', Carbon::parse($filters['date_from'])->startOfDay());
         }
 
         if (! empty($filters['date_to'])) {
-            $query->whereDate('created_at', '<=', $filters['date_to']);
+            $query->where('created_at', '<=', Carbon::parse($filters['date_to'])->endOfDay());
         }
 
         // Filter by sender
@@ -177,7 +181,7 @@ class PointTransferRepository extends BaseRepository
     public function getFamilyMembers(string $familyCode)
     {
         return User::select(['id', 'name', 'membership_code', 'points'])
-            ->where('membership_code', 'like', "%{$familyCode}%")
+            ->where('membership_code', 'like', "{$familyCode}%")
             ->orderBy('name')
             ->get();
     }
