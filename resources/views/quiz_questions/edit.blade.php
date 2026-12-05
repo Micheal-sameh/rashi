@@ -29,24 +29,7 @@
                     <!-- Hidden Quiz ID -->
                     <input type="hidden" name="quiz_id" value="{{ $question->quiz_id }}">
 
-                    <!-- Question Type Toggle -->
-                    <div class="mb-4">
-                        <label class="form-label">
-                            <i class="fa fa-image text-primary me-1"></i> {{ __('messages.question_type') }}
-                        </label>
-                        <div class="btn-group w-100" role="group">
-                            <input type="radio" class="btn-check" name="question_type" id="text_type" value="text"
-                                {{ !$question->hasMedia('question_image') ? 'checked' : '' }}>
-                            <label class="btn btn-outline-primary" for="text_type">
-                                <i class="fa fa-font me-1"></i> Text
-                            </label>
-                            <input type="radio" class="btn-check" name="question_type" id="image_type" value="image"
-                                {{ $question->hasMedia('question_image') ? 'checked' : '' }}>
-                            <label class="btn btn-outline-primary" for="image_type">
-                                <i class="fa fa-image me-1"></i> Image
-                            </label>
-                        </div>
-                    </div>
+                    @include('quiz_questions._type_toggle', ['isImage' => $question->hasMedia('question_image')])
 
                     <!-- Question Text -->
                     <div class="mb-3 {{ $question->hasMedia('question_image') ? 'd-none' : '' }}" id="text-question-container">

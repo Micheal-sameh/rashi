@@ -191,30 +191,20 @@
                                                     $canActivate = $reward->status == \App\Enums\RewardStatus::INACTIVE;
                                                 @endphp
                                                 <div class="d-flex justify-content-end gap-2">
-                                                    @if ($canAdd)
-                                                        <button
-                                                            class="btn btn-sm btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-1"
-                                                            onclick="addQuantity({{ $reward->id }})">
-                                                            <i class="fa fa-plus"></i>
-                                                            <span>{{ __('messages.add') }}</span>
-                                                        </button>
-                                                    @endif
-                                                    @if ($isActive)
-                                                        <button
-                                                            class="btn btn-sm btn-outline-danger rounded-pill px-3 d-flex align-items-center gap-1"
-                                                            onclick="cancelReward({{ $reward->id }})">
-                                                            <i class="fa fa-times"></i>
-                                                            <span>{{ __('messages.cancel') }}</span>
-                                                        </button>
-                                                    @endif
-                                                    @if ($canActivate)
-                                                        <button
-                                                            class="btn btn-sm btn-outline-success rounded-pill px-3 d-flex align-items-center gap-1"
-                                                            onclick="activateReward({{ $reward->id }})">
-                                                            <i class="fa fa-check"></i>
-                                                            <span>{{ __('messages.activate') }}</span>
-                                                        </button>
-                                                    @endif
+                                                    @foreach ([
+                                                        ['show' => $canAdd, 'class' => 'primary', 'icon' => 'plus', 'fn' => 'addQuantity', 'label' => 'add'],
+                                                        ['show' => $isActive, 'class' => 'danger', 'icon' => 'times', 'fn' => 'cancelReward', 'label' => 'cancel'],
+                                                        ['show' => $canActivate, 'class' => 'success', 'icon' => 'check', 'fn' => 'activateReward', 'label' => 'activate'],
+                                                    ] as $action)
+                                                        @if ($action['show'])
+                                                            <button
+                                                                class="btn btn-sm btn-outline-{{ $action['class'] }} rounded-pill px-3 d-flex align-items-center gap-1"
+                                                                onclick="{{ $action['fn'] }}({{ $reward->id }})">
+                                                                <i class="fa fa-{{ $action['icon'] }}"></i>
+                                                                <span>{{ __('messages.' . $action['label']) }}</span>
+                                                            </button>
+                                                        @endif
+                                                    @endforeach
                                                 </div>
                                             </td>
                                         </tr>

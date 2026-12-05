@@ -48,113 +48,74 @@
 
                         <div class="row g-4">
                             <!-- Name -->
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="form-label mb-2">
-                                        <i class="fa fa-tag me-1 text-primary"></i>
-                                        {{ __('messages.reward_name') }}
-                                        <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="text"
-                                           class="form-control"
-                                           id="name"
-                                           name="name"
-                                           value="{{ old('name') }}"
-                                           placeholder="{{ __('messages.enter_reward_name') }}"
-                                           required>
-                                    <small class="rs-label-md d-block mt-1" style="text-transform:none;">{{ __('messages.reward_name_help') }}</small>
-                                </div>
-                            </div>
+                            <x-form-field icon="fa-tag" color="primary" :label="__('messages.reward_name')" :help="__('messages.reward_name_help')" required>
+                                <input type="text"
+                                       class="form-control"
+                                       id="name"
+                                       name="name"
+                                       value="{{ old('name') }}"
+                                       placeholder="{{ __('messages.enter_reward_name') }}"
+                                       required>
+                            </x-form-field>
 
                             <!-- Points -->
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="form-label mb-2">
-                                        <i class="fa fa-star me-1 text-warning"></i>
-                                        {{ __('messages.points_required') }}
-                                        <span class="text-danger">*</span>
-                                    </label>
-                                    <input type="number"
-                                           class="form-control"
-                                           id="points"
-                                           name="points"
-                                           value="{{ old('points') }}"
-                                           min="0"
-                                           placeholder="0"
-                                           required>
-                                    <small class="rs-label-md d-block mt-1" style="text-transform:none;">{{ __('messages.points_help') }}</small>
-                                </div>
-                            </div>
+                            <x-form-field icon="fa-star" color="warning" :label="__('messages.points_required')" :help="__('messages.points_help')" required>
+                                <input type="number"
+                                       class="form-control"
+                                       id="points"
+                                       name="points"
+                                       value="{{ old('points') }}"
+                                       min="0"
+                                       placeholder="0"
+                                       required>
+                            </x-form-field>
 
                             <!-- Quantity -->
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="form-label mb-2">
-                                        <i class="fa fa-box me-1 text-success"></i>
-                                        {{ __('messages.initial_quantity') }}
-                                        <span class="text-danger">*</span>
-                                    </label>
-                                    <div class="input-group">
-                                        <input type="number"
-                                               class="form-control"
-                                               id="quantity"
-                                               name="quantity"
-                                               value="{{ old('quantity', 1) }}"
-                                               min="1"
-                                               placeholder="1"
-                                               required>
-                                        <span class="input-group-text">{{ __('messages.units') }}</span>
-                                    </div>
-                                    <small class="rs-label-md d-block mt-1" style="text-transform:none;">{{ __('messages.quantity_help') }}</small>
+                            <x-form-field icon="fa-box" color="success" :label="__('messages.initial_quantity')" :help="__('messages.quantity_help')" required>
+                                <div class="input-group">
+                                    <input type="number"
+                                           class="form-control"
+                                           id="quantity"
+                                           name="quantity"
+                                           value="{{ old('quantity', 1) }}"
+                                           min="1"
+                                           placeholder="1"
+                                           required>
+                                    <span class="input-group-text">{{ __('messages.units') }}</span>
                                 </div>
-                            </div>
+                            </x-form-field>
 
                             <!-- Status -->
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="form-label mb-2">
-                                        <i class="fa fa-circle-info me-1 text-info"></i>
-                                        {{ __('messages.status') }}
-                                        <span class="text-danger">*</span>
-                                    </label>
-                                    <select class="form-select"
-                                            id="status"
-                                            name="status"
-                                            required>
-                                        <option value="" disabled selected>{{ __('messages.select_status') }}</option>
-                                        @foreach (collect(App\Enums\RewardStatus::all())->except([3, 1]) as $enum)
-                                            <option value="{{ $enum['value'] }}"
-                                                    {{ old('status') == $enum['value'] ? 'selected' : '' }}
-                                                    data-color="{{ $enum['value'] == \App\Enums\RewardStatus::ACTIVE ? 'success' : ($enum['value'] == \App\Enums\RewardStatus::CANCELLED ? 'danger' : 'secondary') }}">
-                                                {{ $enum['name'] }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <small class="rs-label-md d-block mt-1" style="text-transform:none;">{{ __('messages.status_help') }}</small>
-                                </div>
-                            </div>
+                            <x-form-field icon="fa-circle-info" color="info" :label="__('messages.status')" :help="__('messages.status_help')" required>
+                                <select class="form-select"
+                                        id="status"
+                                        name="status"
+                                        required>
+                                    <option value="" disabled selected>{{ __('messages.select_status') }}</option>
+                                    @foreach (collect(App\Enums\RewardStatus::all())->except([3, 1]) as $enum)
+                                        <option value="{{ $enum['value'] }}"
+                                                {{ old('status') == $enum['value'] ? 'selected' : '' }}
+                                                data-color="{{ $enum['value'] == \App\Enums\RewardStatus::ACTIVE ? 'success' : ($enum['value'] == \App\Enums\RewardStatus::CANCELLED ? 'danger' : 'secondary') }}">
+                                            {{ $enum['name'] }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </x-form-field>
 
                             <!-- Group -->
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="form-label mb-2">
-                                        <i class="fa fa-users me-1 text-purple"></i>
-                                        {{ __('messages.assign_to_group') }}
-                                    </label>
-                                    <select class="form-select"
-                                            id="group_id"
-                                            name="group_id">
-                                        <option value="" selected>{{ __('messages.select_group_optional') }}</option>
-                                        @foreach ($groups as $group)
-                                            <option value="{{ $group->id }}"
-                                                    {{ old('group_id') == $group->id ? 'selected' : '' }}>
-                                                {{ $group->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <small class="rs-label-md d-block mt-1" style="text-transform:none;">{{ __('messages.group_help') }}</small>
-                                </div>
-                            </div>
+                            <x-form-field icon="fa-users" color="purple" :label="__('messages.assign_to_group')" :help="__('messages.group_help')">
+                                <select class="form-select"
+                                        id="group_id"
+                                        name="group_id">
+                                    <option value="" selected>{{ __('messages.select_group_optional') }}</option>
+                                    @foreach ($groups as $group)
+                                        <option value="{{ $group->id }}"
+                                                {{ old('group_id') == $group->id ? 'selected' : '' }}>
+                                            {{ $group->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </x-form-field>
 
                             <!-- Image Upload -->
                             <div class="col-12">

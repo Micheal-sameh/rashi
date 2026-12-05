@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Exports\Concerns\QuizSheetColumns;
 use App\Exports\Concerns\SanitizesCells;
 use App\Models\Competition;
 use Carbon\Carbon;
@@ -12,6 +13,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class CompetitionExport implements FromArray, WithHeadings, WithStyles
 {
+    use QuizSheetColumns;
     use SanitizesCells;
 
     protected $competition;
@@ -64,17 +66,7 @@ class CompetitionExport implements FromArray, WithHeadings, WithStyles
 
     public function headings(): array
     {
-        return [
-            'quiz_name',
-            'date',
-            'question',
-            'points',
-            'answer_1',
-            'answer_2',
-            'answer_3',
-            'answer_4',
-            'correct',
-        ];
+        return array_merge(['quiz_name', 'date'], $this->questionHeadings());
     }
 
     public function styles(Worksheet $sheet)

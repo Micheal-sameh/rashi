@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Exports\Concerns\QuizSheetColumns;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -10,6 +11,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class QuizExampleExport implements FromArray, WithColumnWidths, WithHeadings, WithStyles
 {
+    use QuizSheetColumns;
+
     public function array(): array
     {
         return [
@@ -66,18 +69,7 @@ class QuizExampleExport implements FromArray, WithColumnWidths, WithHeadings, Wi
 
     public function headings(): array
     {
-        return [
-            'quiz_name',
-            'date',
-            'help',
-            'question',
-            'points',
-            'answer_1',
-            'answer_2',
-            'answer_3',
-            'answer_4',
-            'correct',
-        ];
+        return array_merge(['quiz_name', 'date', 'help'], $this->questionHeadings());
     }
 
     public function styles(Worksheet $sheet)

@@ -1,0 +1,18 @@
+<!-- Question Type Toggle -->
+<div class="mb-4">
+    <label class="form-label">
+        <i class="fa fa-image text-primary me-1"></i> {{ __('messages.question_type') }}
+    </label>
+    <div class="btn-group w-100" role="group">
+        <input type="radio" class="btn-check" name="question_type" id="text_type" value="text"
+            {{ $isImage ? '' : 'checked' }}>
+        <label class="btn btn-outline-primary" for="text_type">
+            <i class="fa fa-font me-1"></i> Text
+        </label>
+        <input type="radio" class="btn-check" name="question_type" id="image_type" value="image"
+            {{ $isImage ? 'checked' : '' }}>
+        <label class="btn btn-outline-primary" for="image_type">
+            <i class="fa fa-image me-1"></i> Image
+        </label>
+    </div>
+</div>
