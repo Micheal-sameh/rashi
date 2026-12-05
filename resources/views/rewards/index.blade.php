@@ -144,30 +144,7 @@
                                                 @endif
                                             </td>
                                             <td class="py-3">
-                                                @php
-                                                    $statusConfig = [
-                                                        \App\Enums\RewardStatus::ACTIVE => [
-                                                            'class' => 'bg-success-subtle text-success',
-                                                            'icon' => 'check-circle',
-                                                        ],
-                                                        \App\Enums\RewardStatus::CANCELLED => [
-                                                            'class' => 'bg-danger-subtle text-danger',
-                                                            'icon' => 'times-circle',
-                                                        ],
-                                                        \App\Enums\RewardStatus::INACTIVE => [
-                                                            'class' => 'bg-secondary-subtle text-secondary',
-                                                            'icon' => 'pause-circle',
-                                                        ],
-                                                    ];
-                                                    $config =
-                                                        $statusConfig[$reward->status] ??
-                                                        $statusConfig[\App\Enums\RewardStatus::INACTIVE];
-                                                @endphp
-                                                <span id="status-badge-{{ $reward->id }}"
-                                                    class="badge d-inline-flex align-items-center gap-1 px-3 py-2 rounded-pill {{ $config['class'] }}">
-                                                    <i class="fa fa-{{ $config['icon'] }} fa-xs"></i>
-                                                    {{ \App\Enums\RewardStatus::getStringValue($reward->status) }}
-                                                </span>
+                                                @include('rewards._status_badge', ['reward' => $reward, 'badgeId' => 'status-badge-' . $reward->id])
                                             </td>
                                             <td class="pe-4 py-3 text-end">
                                                 @php
@@ -219,29 +196,7 @@
                                                     <small class="text-muted">#{{ $reward->id }}</small></br>
                                                     <small class="text-muted">{{ __('messages.group_label') }} {{ $reward->group->name }}</small>
                                                 </div>
-                                                @php
-                                                    $statusConfig = [
-                                                        \App\Enums\RewardStatus::ACTIVE => [
-                                                            'class' => 'bg-success-subtle text-success',
-                                                            'icon' => 'check-circle',
-                                                        ],
-                                                        \App\Enums\RewardStatus::CANCELLED => [
-                                                            'class' => 'bg-danger-subtle text-danger',
-                                                            'icon' => 'times-circle',
-                                                        ],
-                                                        \App\Enums\RewardStatus::INACTIVE => [
-                                                            'class' => 'bg-secondary-subtle text-secondary',
-                                                            'icon' => 'pause-circle',
-                                                        ],
-                                                    ];
-                                                    $config =
-                                                        $statusConfig[$reward->status] ??
-                                                        $statusConfig[\App\Enums\RewardStatus::INACTIVE];
-                                                @endphp
-                                                <span id="status-badge-mobile-{{ $reward->id }}"
-                                                    class="badge d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill {{ $config['class'] }}">
-                                                    <i class="fa fa-{{ $config['icon'] }} fa-xs"></i>
-                                                </span>
+                                                @include('rewards._status_badge', ['reward' => $reward, 'badgeId' => 'status-badge-mobile-' . $reward->id, 'compact' => true])
                                             </div>
 
                                             <div class="row g-2 mb-3">
