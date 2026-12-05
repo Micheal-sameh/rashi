@@ -220,45 +220,7 @@
                                                 </div>
                                             </div>
 
-                                            @if ($reward->status == \App\Enums\RewardStatus::ACTIVE)
-                                                <div class="d-flex gap-2">
-                                                    <button
-                                                        class="btn btn-sm btn-primary rounded-pill flex-fill d-flex align-items-center justify-content-center gap-1 py-2"
-                                                        onclick="addQuantity({{ $reward->id }})">
-                                                        <i class="fa fa-plus"></i>
-                                                        <span>{{ __('messages.add_quantity') }}</span>
-                                                    </button>
-                                                    <button
-                                                        class="btn btn-sm btn-outline-danger rounded-pill flex-fill d-flex align-items-center justify-content-center gap-1 py-2"
-                                                        onclick="cancelReward({{ $reward->id }})">
-                                                        <i class="fa fa-times"></i>
-                                                        <span>{{ __('messages.cancel') }}</span>
-                                                    </button>
-                                                </div>
-                                            @elseif($reward->status == \App\Enums\RewardStatus::CANCELLED)
-                                                <div class="d-flex gap-2">
-                                                    <button
-                                                        class="btn btn-sm btn-primary rounded-pill flex-fill d-flex align-items-center justify-content-center gap-1 py-2"
-                                                        onclick="addQuantity({{ $reward->id }})">
-                                                        <i class="fa fa-plus"></i>
-                                                        <span>{{ __('messages.add_quantity') }}</span>
-                                                    </button>
-                                                </div>
-                                            @elseif($reward->status == \App\Enums\RewardStatus::INACTIVE)
-                                                <div class="d-flex gap-2">
-                                                    <button
-                                                        class="btn btn-sm btn-success rounded-pill flex-fill d-flex align-items-center justify-content-center gap-1 py-2"
-                                                        onclick="activateReward({{ $reward->id }})">
-                                                        <i class="fa fa-check"></i>
-                                                        <span>{{ __('messages.activate') }}</span>
-                                                    </button>
-                                                </div>
-                                            @else
-                                                <div class="text-center py-2">
-                                                    <span
-                                                        class="text-muted">{{ __('messages.no_actions_available') }}</span>
-                                                </div>
-                                            @endif
+                                            @include('rewards._card_actions', ['reward' => $reward])
                                         </div>
                                     </div>
                                 </div>

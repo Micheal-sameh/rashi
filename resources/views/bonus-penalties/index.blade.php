@@ -13,52 +13,45 @@
         @include('bonus-penalties._filters', ['action' => route('bonus-penalties.index'), 'showUserFilter' => true])
 
         <!-- Desktop Table View -->
-        <div class="d-none d-md-block">
-            <div class="table-responsive rounded-4 shadow-soft">
-                <table class="table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>{{ __('messages.user_name') }}</th>
-                            <th>{{ __('messages.type') }}</th>
-                            <th>{{ __('messages.points') }}</th>
-                            <th>{{ __('messages.reason') }}</th>
-                            <th>{{ __('messages.creator') }}</th>
-                            <th>{{ __('messages.approved_by') }}</th>
-                            <th>{{ __('messages.created_at') }}</th>
-                            <th>{{ __('messages.actions') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($bonusPenalties as $bonusPenalty)
-                            <tr>
-                                <td>
-                                    @include('bonus-penalties._user_link')
-                                </td>
-                                <td>
-                                    @include('bonus-penalties._type_badge')
-                                </td>
-                                <td>{{ $bonusPenalty->points }}</td>
-                                <td>{{ $bonusPenalty->reason }}</td>
-                                <td>{{ $bonusPenalty->creator->name ?? '' }}</td>
-                                <td>{{ $bonusPenalty->approver->name ?? '-' }}</td>
-                                <td>{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</td>
-                                <td>
-                                    <a href="{{ route('bonus-penalties.show', $bonusPenalty->id) }}"
-                                        class="btn btn-info btn-sm">
-                                        <i class="fa fa-eye me-1"></i>{{ __('messages.view') }}
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="text-center text-muted">
-                                    {{ __('messages.no_bonus_penalties_found') }}</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <x-responsive-table>
+            <x-slot:head>
+                <th>{{ __('messages.user_name') }}</th>
+                <th>{{ __('messages.type') }}</th>
+                <th>{{ __('messages.points') }}</th>
+                <th>{{ __('messages.reason') }}</th>
+                <th>{{ __('messages.creator') }}</th>
+                <th>{{ __('messages.approved_by') }}</th>
+                <th>{{ __('messages.created_at') }}</th>
+                <th>{{ __('messages.actions') }}</th>
+            </x-slot:head>
+
+            @forelse($bonusPenalties as $bonusPenalty)
+                <tr>
+                    <td>
+                        @include('bonus-penalties._user_link')
+                    </td>
+                    <td>
+                        @include('bonus-penalties._type_badge')
+                    </td>
+                    <td>{{ $bonusPenalty->points }}</td>
+                    <td>{{ $bonusPenalty->reason }}</td>
+                    <td>{{ $bonusPenalty->creator->name ?? '' }}</td>
+                    <td>{{ $bonusPenalty->approver->name ?? '-' }}</td>
+                    <td>{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</td>
+                    <td>
+                        <a href="{{ route('bonus-penalties.show', $bonusPenalty->id) }}"
+                            class="btn btn-info btn-sm">
+                            <i class="fa fa-eye me-1"></i>{{ __('messages.view') }}
+                        </a>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="8" class="text-center text-muted">
+                        {{ __('messages.no_bonus_penalties_found') }}</td>
+                </tr>
+            @endforelse
+        </x-responsive-table>
 
         <!-- Mobile Card View -->
         <div class="d-md-none">
@@ -69,22 +62,7 @@
                             @include('bonus-penalties._user_link')
                             @include('bonus-penalties._type_badge')
                         </div>
-
-                        <div class="row g-2 mb-2">
-                            <div class="col-6">
-                                <small class="text-muted">{{ __('messages.points') }}</small>
-                                <div class="fw-semibold">{{ $bonusPenalty->points }}</div>
-                            </div>
-                            <div class="col-6">
-                                <small class="text-muted">{{ __('messages.creator') }}</small>
-                                <div class="fw-semibold">{{ $bonusPenalty->creator->name ?? '' }}</div>
-                            </div>
-                        </div>
-
-                        <div class="mb-2">
-                            <small class="text-muted">{{ __('messages.reason') }}</small>
-                            <div>{{ $bonusPenalty->reason }}</div>
-                        </div>
+                        @include('bonus-penalties._mobile_details', ['creatorLabel' => 'messages.creator'])
 
                         <div class="d-flex justify-content-between align-items-center">
                             <small class="text-muted">{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</small>
