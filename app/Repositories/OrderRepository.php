@@ -39,9 +39,9 @@ class OrderRepository extends BaseRepository
             ->when(! $user->can('view_all_orders'), fn ($q) => $q->where('user_id', $user->id))
             ->when(isset($user_id), fn ($q) => $q->where('user_id', $user_id))
             ->when(isset($status), fn ($q) => $q->where('status', $status))
-            ->when(isset($membership_code), fn ($q) => $q->whereHas('user', function ($query) use ($membership_code) {
-                $query->where('membership_code', 'like', '%'.$membership_code.'%');
-            }))
+            ->when(isset($membership_code), fn ($q) => $q->whereIn('user_id',
+                \App\Models\User::query()->where('membership_code', 'like', $membership_code.'%')->select('id')
+            ))
             ->orderBy('status')
             ->latest();
 

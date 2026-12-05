@@ -24,8 +24,8 @@ class UserHistoryService
         }
 
         $user = User::where(function ($q) use ($search) {
-            $q->where('name', 'like', "%{$search}%")
-                ->orWhere('membership_code', 'like', "%{$search}%");
+            $q->where('name', 'like', "{$search}%")
+                ->orWhere('membership_code', 'like', "{$search}%");
         })
             ->select('id', 'name', 'membership_code', 'points', 'score')
             ->first();

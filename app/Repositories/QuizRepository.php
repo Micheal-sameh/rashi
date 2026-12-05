@@ -35,7 +35,7 @@ class QuizRepository extends BaseRepository
             ->with('competition:id,name')
             ->when(request()->is('api/*'), fn ($q) => $q->with('isSolved')) // read by QuizResource
             ->when(isset($competition_id), fn ($q) => $q->where('competition_id', $competition_id))
-            ->when(isset($search), fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
+            ->when(isset($search), fn ($q) => $q->where('name', 'like', $search.'%'))
             ->orderByRaw('DATE(date) = CURDATE() DESC') // put today's first
             ->orderByDesc('date');
 

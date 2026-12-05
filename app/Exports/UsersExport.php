@@ -30,13 +30,14 @@ class UsersExport implements FromQuery, WithHeadings, WithMapping, WithStyles
 
         // Apply filters
         if ($this->filters->name) {
-            $query->where('name', 'like', '%'.$this->filters->name.'%');
+            $query->where('name', 'like', $this->filters->name.'%');
         }
 
         if ($this->filters->group_id) {
-            $query->whereHas('groups', function ($q) {
-                $q->where('group_id', $this->filters->group_id);
-            });
+            $query->whereIn('users.id',
+                \Illuminate\Support\Facades\DB::table('user_groups')
+                    ->where('group_id', $this->filters->group_id)
+                    ->select('user_id'));
         }
 
         // Apply sorting

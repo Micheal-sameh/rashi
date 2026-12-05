@@ -131,8 +131,8 @@ class PointTransferRepository extends BaseRepository
             // two correlated EXISTS subqueries per transfer row.
             $userIds = User::query()
                 ->where(function ($uq) use ($search) {
-                    $uq->where('name', 'like', "%{$search}%")
-                        ->orWhere('membership_code', 'like', "%{$search}%");
+                    $uq->where('name', 'like', "{$search}%")
+                        ->orWhere('membership_code', 'like', "{$search}%");
                 })
                 ->select('id');
 

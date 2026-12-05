@@ -82,7 +82,7 @@ class UserRepository extends BaseRepository
             'media:id,model_id,model_type,file_name,collection_name,disk',
         ])->when($input, function ($query) use ($input) {
             $query
-                ->when(isset($input->name), fn ($q) => $q->where('name', 'like', '%'.$input->name.'%')
+                ->when(isset($input->name), fn ($q) => $q->where('name', 'like', $input->name.'%')
                 )
                 ->when(isset($input->group_id), fn ($q) => $q->whereIn('users.id',
                     DB::table('user_groups')->where('group_id', $input->group_id)->select('user_id')
@@ -191,9 +191,9 @@ class UserRepository extends BaseRepository
         $query = $this->model->query()->role('admin')
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%")
-                        ->orWhere('membership_code', 'like', "%{$search}%");
+                    $q->where('name', 'like', "{$search}%")
+                        ->orWhere('email', 'like', "{$search}%")
+                        ->orWhere('membership_code', 'like', "{$search}%");
                 });
             })
             ->with(['media', 'groups'])
@@ -228,8 +228,8 @@ class UserRepository extends BaseRepository
     public function searchFamilies(string $search)
     {
         return $this->model->where(function ($q) use ($search) {
-            $q->where('name', 'like', "%{$search}%")
-                ->orWhere('membership_code', 'like', "%{$search}%");
+            $q->where('name', 'like', "{$search}%")
+                ->orWhere('membership_code', 'like', "{$search}%");
         })
             ->get(['membership_code']);
     }

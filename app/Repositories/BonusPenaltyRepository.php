@@ -100,10 +100,12 @@ class BonusPenaltyRepository extends BaseRepository
         // Search by user name or membership_code
         if (! empty($filters['search'])) {
             $search = $filters['search'];
-            $query->whereHas('user', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('membership_code', 'like', "%{$search}%");
-            });
+            $query->whereIn('user_id', \App\Models\User::query()
+                ->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "{$search}%")
+                        ->orWhere('membership_code', 'like', "{$search}%");
+                })
+                ->select('id'));
         }
 
         // Filter by creator
