@@ -112,7 +112,7 @@ class ProcessCompetitionLeaderboardExport implements ShouldQueue
         }
 
         // Recipients already emailed by a previous attempt of this job are skipped.
-        $cacheKey = 'leaderboard_export_sent:'.($this->job?->uuid() ?? md5($this->competitionId.'|'.$groupId.'|'.implode(',', $this->userIds)));
+        $cacheKey = 'leaderboard_export_sent:'.($this->job?->uuid() ?? hash('sha256', $this->competitionId.'|'.$groupId.'|'.implode(',', $this->userIds)));
         $sent = Cache::get($cacheKey, []);
 
         foreach ($adminEmails as $email) {

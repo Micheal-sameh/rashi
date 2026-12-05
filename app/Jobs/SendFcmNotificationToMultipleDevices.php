@@ -42,7 +42,7 @@ class SendFcmNotificationToMultipleDevices implements ShouldQueue
         $notification = Notification::create($this->title, $this->body);
 
         // Tokens already delivered by a previous attempt of this same job must not be re-sent.
-        $jobId = $this->job?->uuid() ?? md5(serialize($this->tokens).$this->title.$this->body);
+        $jobId = $this->job?->uuid() ?? hash('sha256', serialize($this->tokens).$this->title.$this->body);
         $cacheKey = 'fcm_multi_sent:'.$jobId;
         $alreadySent = Cache::get($cacheKey, []);
 
