@@ -22,9 +22,15 @@
         @foreach ($membersData as $memberData)
             <div class="card rounded-4 shadow-soft border-0 mb-4">
                 <div class="card-header d-flex align-items-center">
-                    <img src="{{ $memberData['user']->getFirstMediaUrl('profile_images') ?: asset('images/default.png') }}"
-                        alt="{{ $memberData['user']->name }}" class="rounded-circle me-3"
-                        style="width: 56px; height: 56px; object-fit: cover; border: 2px solid var(--color-outline-variant);">
+                    @if ($memberData['user']->getFirstMediaUrl('profile_images'))
+                        <img src="{{ $memberData['user']->getFirstMediaUrl('profile_images') }}"
+                            alt="{{ $memberData['user']->name }}" class="rounded-circle me-3"
+                            style="width: 56px; height: 56px; object-fit: cover; border: 2px solid var(--color-outline-variant);">
+                    @else
+                        <span class="rounded-circle me-3 d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+                            style="width: 56px; height: 56px; background: var(--color-primary); color: #fff; border: 2px solid var(--color-outline-variant);"
+                            aria-hidden="true">{{ strtoupper(mb_substr($memberData['user']->name ?: $memberData['user']->membership_code, 0, 1)) }}</span>
+                    @endif
                     <div>
                         <h4 class="rs-title-lg mb-1">{{ $memberData['user']->name ?: $memberData['user']->membership_code }}</h4>
                         <p class="mb-0 text-muted">{{ $memberData['user']->membership_code }}</p>

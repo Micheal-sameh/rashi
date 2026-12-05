@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Resources\InfoVideoResource;
-use App\Models\InfoVideo;
+use App\Services\InfoVideoService;
 
 class InfoVideoController extends BaseController
 {
@@ -36,9 +36,9 @@ class InfoVideoController extends BaseController
      *     )
      * )
      */
-    public function index()
+    public function index(InfoVideoService $infoVideoService)
     {
-        $infoVideos = InfoVideo::where('appear', 1)->orderBy('rank', 'asc')->get();
+        $infoVideos = $infoVideoService->visible();
 
         return $this->apiResponse(InfoVideoResource::collection($infoVideos));
     }

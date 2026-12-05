@@ -18,7 +18,6 @@ class Competition extends Model implements HasMedia
         'start_at',
         'end_at',
         'status',
-        'image',
     ];
 
     protected $casts = [
@@ -27,12 +26,11 @@ class Competition extends Model implements HasMedia
     ];
 
     protected $mediaAttributes = [
-        'image',
     ];
 
     public function groups()
     {
-        return $this->belongsToMany(Group::class, 'competition_groups');
+        return $this->belongsToMany(Group::class, 'competition_groups')->withTimestamps();
     }
 
     public function quizzes()

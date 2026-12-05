@@ -9,7 +9,6 @@ use App\Rules\CheckIsActiveRule;
 use App\Services\CompetitionService;
 use App\Services\QuizService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 
 class QuizController extends Controller
 {
@@ -40,7 +39,7 @@ class QuizController extends Controller
 
         $this->quizService->store($request->validated());
 
-        return redirect()->route('quizzes.index')->with('success', 'quiz created successfully');
+        return redirect()->route('quizzes.index')->with('success', __('messages.flash_quiz_created'));
 
     }
 
@@ -55,7 +54,7 @@ class QuizController extends Controller
     {
         $this->quizService->update($id, $request->validated());
 
-        return redirect()->route('quizzes.index')->with('success', 'quiz updated successfully');
+        return redirect()->route('quizzes.index')->with('success', __('messages.flash_quiz_updated'));
     }
 
     public function dropdown($id)
@@ -67,16 +66,12 @@ class QuizController extends Controller
 
     public function delete($id)
     {
-        $validator = Validator::make(['id' => $id], [
-            'id' => [new CheckIsActiveRule(new Quiz)],
-        ]);
-
-        if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator)->withInput();
+        if ($failed = $this->failedRuleResponse($id, new CheckIsActiveRule(new Quiz))) {
+            return $failed;
         }
 
         $this->quizService->delete($id);
 
-        return redirect()->route('quizzes.index')->with('success', 'quiz deleted successfully');
+        return redirect()->route('quizzes.index')->with('success', __('messages.flash_quiz_deleted'));
     }
 }

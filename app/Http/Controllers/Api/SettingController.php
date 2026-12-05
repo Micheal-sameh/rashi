@@ -2,32 +2,27 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Models\Setting;
+use App\Services\SettingService;
 
 class SettingController extends BaseController
 {
+    public function __construct(protected SettingService $settingService) {}
+
     public function getVersions()
     {
-        $iosVersion = Setting::where('name', 'ios_version')->first()?->value ?? '1.0.0';
-        $androidVersion = Setting::where('name', 'android_version')->first()?->value ?? '1.0.0';
-
         return $this->apiResponse([
-            'ios_version' => $iosVersion,
-            'android_version' => $androidVersion,
+            'ios_version' => $this->settingService->getSettingByName('ios_version')?->value ?? '1.0.0',
+            'android_version' => $this->settingService->getSettingByName('android_version')?->value ?? '1.0.0',
         ]);
     }
 
     public function aboutUs()
     {
-        $aboutUs = Setting::where('name', 'about_us')->first();
-
-        return $this->apiResponse($aboutUs?->value);
+        return $this->apiResponse($this->settingService->getSettingByName('about_us')?->value);
     }
 
     public function terms()
     {
-        $terms = Setting::where('name', 'terms')->first();
-
-        return $this->apiResponse($terms?->value);
+        return $this->apiResponse($this->settingService->getSettingByName('terms')?->value);
     }
 }

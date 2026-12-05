@@ -1,66 +1,105 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Rashi
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Rashi is a competitions and quizzes platform with a points-and-rewards economy. It has two front ends on one Laravel codebase: a Blade **admin dashboard** and a mobile **REST API** (consumed by the Flutter app).
 
-## About Laravel
+Features: competitions and quizzes (questions, answers, leaderboards), points and rewards, orders, groups/families, bonus/penalty requests with approval, point transfers between users, push and in-app notifications, info videos, social media links, and PDF/Google Drive exports.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Laravel 10, PHP 8.1+, MySQL
+- Laravel Sanctum (API tokens) plus rashi refresh tokens
+- spatie/laravel-permission (roles) and spatie/laravel-medialibrary (uploads)
+- Laravel Reverb (websockets), database queues, scheduler
+- Firebase Cloud Messaging (push notifications)
+- Google Drive (exports)
+- Avarewase SSO (OAuth2 + PKCE) for login
+- L5-Swagger for API docs
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Local setup
 
-## Learning Laravel
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# set DB_* in .env, then:
+php artisan migrate --seed
+npm install && npm run dev   # front-end assets
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+php artisan serve
+php artisan queue:work       # separate terminal
+php artisan schedule:work    # separate terminal
+php artisan reverb:start     # separate terminal (websockets)
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### Docker
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+`docker-compose.yml` defines the services `app` (php-fpm, exposed on `127.0.0.1:1601`), `queue` (`queue:work`), `scheduler` (`schedule:work`) and `reverb` (`reverb:start`, port 8080). The image is built from `docker/php/Dockerfile`; the containers join the external `central_net` network.
 
-## Laravel Sponsors
+```bash
+docker compose up -d --build
+docker exec rashi php artisan migrate --seed
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Roles
 
-### Premium Partners
+Seeded by `RolesAndPermissionSeeder`: `admin` (has `view_all_orders`) and `user`. `UserDatabaseSeeder` creates a super admin with the `admin` role; its password comes from `SEED_ADMIN_PASSWORD` (required in production, otherwise seeding of that user is skipped). The dashboard (`role:admin` routes) is admin-only; the mobile API is used by regular users.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Authentication
 
-## Contributing
+Web admin dashboard:
+- **Avarewase SSO** at `/auth/login/avarewase` (callback `/auth/login/avarewase/callback`); only admins are let in.
+- **QR login** (`POST /auth/login/qr`).
+- **Membership code + password** (`POST /auth/login`) is a dev-only fallback and returns 404 in production.
+- All login endpoints are rate limited by the `login` limiter (5 per minute per identifier and IP).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Mobile API (`routes/api.php`, prefix `/api`):
+- `POST /api/auth/login`: QR code login.
+- `POST /api/auth/sso/login`: exchange an Avarewase SSO access token for a rashi token (see [FLUTTER_SSO_INTEGRATION.md](FLUTTER_SSO_INTEGRATION.md)).
+- `POST /api/auth/refresh`: rotates the refresh token and issues a new access token.
+- `POST /api/auth/logout`: revokes the current token (Sanctum).
 
-## Code of Conduct
+A user created by first-time SSO login gets the `user` role. Admin rights must be granted manually (assign the `admin` role).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Key environment variables
 
-## Security Vulnerabilities
+See `.env.example` for the full list.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Variable | Purpose |
+|---|---|
+| `AVAREWASE_SSO_BASE_URL`, `_CLIENT_ID`, `_CLIENT_SECRET`, `_REDIRECT_URI`, `_SCOPES` | Web SSO client (`config/avarewase-sso.php`) |
+| `AVAREWASE_SSO_ALLOWED_AUDIENCES` | Comma-separated client id(s) accepted by `POST /api/auth/sso/login`; must include the mobile client id |
+| `AVAREWASE_SSO_LOGOUT_SECRET`, `AVAREWASE_SSO_LOGOUT_WEBHOOK_ENABLED` | Back-channel logout webhook |
+| `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME` | Websockets |
+| `REVERB_ALLOWED_ORIGINS`, `CORS_ALLOWED_ORIGINS` | Allowed origins |
+| `FIREBASE_CREDENTIALS` | Path to the FCM service account JSON |
+| `QUEUE_CONNECTION` | Queue driver (`database` by default) |
+| `SANCTUM_EXPIRATION` | Access token lifetime in minutes (60 default) |
+| `REFRESH_TOKEN_EXPIRATION` | Refresh token lifetime in minutes (10080 default) |
+| `SESSION_SECURE_COOKIE` | Set `true` behind HTTPS |
+| `SEED_ADMIN_PASSWORD` | Password of the seeded admin |
+| `SWAGGER_AUTH_USERNAME`, `SWAGGER_AUTH_PASSWORD` | Basic auth for `/api/swagger` (`config/l5-swagger-auth.php`) |
 
-## License
+## Testing
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Tests run against an isolated MySQL database named `rashi_testing`; `phpunit.xml` forces `DB_DATABASE=rashi_testing`, so the development database is never touched. Create that database first, then:
+
+```bash
+composer test
+```
+
+`composer lint` / `composer format` run Pint.
+
+## API docs
+
+Swagger UI is served at `/api/swagger` (behind the `swagger.auth` basic-auth middleware). Regenerate the OpenAPI spec and publish it to `public/docs/api.json` with:
+
+```bash
+php artisan docs:sync
+```
+
+## CI and deploy
+
+- `.github/workflows/ci.yml`: on pull requests and pushes to non-`main` branches, runs Pint (non-blocking) and `php artisan test` against MySQL 8 (`rashi_testing`).
+- `.github/workflows/deploy.yml`: on merge to `main`, SSHes to the server, pulls, runs `composer install --no-dev` and `php artisan migrate --force` inside the `rashi` container.
+
+Release steps: [docs/DEPLOYMENT_CHECKLIST.md](docs/DEPLOYMENT_CHECKLIST.md). Other guides live in `docs/`.

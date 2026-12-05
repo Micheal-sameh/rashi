@@ -2,19 +2,22 @@
 
 namespace App\Jobs;
 
+use App\Jobs\Concerns\UsesFirebaseMessaging;
+use App\Models\FcmToken;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Kreait\Firebase\Factory;
+use Kreait\Firebase\Exception\Messaging\NotFound;
 use Kreait\Firebase\Messaging\CloudMessage;
 use Kreait\Firebase\Messaging\Notification;
 
 class SendFcmNotificationToMultipleDevices implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, UsesFirebaseMessaging;
 
     public $tries = 3;
 
@@ -35,51 +38,77 @@ class SendFcmNotificationToMultipleDevices implements ShouldQueue
      */
     public function handle(): void
     {
-        try {
-            $factory = (new Factory)->withServiceAccount(base_path(env('FIREBASE_CREDENTIALS')));
-            $messaging = $factory->createMessaging();
+        $messaging = $this->messaging();
+        $notification = Notification::create($this->title, $this->body);
 
-            $notification = Notification::create($this->title, $this->body);
+        // Tokens already delivered by a previous attempt of this same job must not be re-sent.
+        $jobId = $this->job?->uuid() ?? md5(serialize($this->tokens).$this->title.$this->body);
+        $cacheKey = 'fcm_multi_sent:'.$jobId;
+        $alreadySent = Cache::get($cacheKey, []);
 
-            $successCount = 0;
-            foreach ($this->tokens as $token) {
-                try {
-                    $message = CloudMessage::new()
-                        ->toToken($token)
-                        ->withNotification($notification)
-                        ->withData($this->data);
+        $failed = [];
+        $lastError = null;
+        $successCount = 0;
 
-                    $result = $messaging->send($message);
-
-                    Log::info('Firebase notification sent successfully', [
-                        'message_id' => $result,
-                        'token' => $token,
-                    ]);
-
-                    $successCount++;
-                } catch (\Exception $e) {
-                    Log::error('Firebase notification failed for token', [
-                        'error' => $e->getMessage(),
-                        'token' => $token,
-                    ]);
-                    // Continue with other tokens even if one fails
-                }
+        foreach ($this->tokens as $token) {
+            if (in_array($token, $alreadySent, true)) {
+                continue;
             }
 
-            Log::info('Batch Firebase notification completed', [
-                'total_tokens' => count($this->tokens),
-                'successful' => $successCount,
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Firebase batch notification failed', [
-                'error' => $e->getMessage(),
-                'token_count' => count($this->tokens),
-            ]);
+            try {
+                $message = CloudMessage::new()
+                    ->toToken($token)
+                    ->withNotification($notification)
+                    ->withData($this->data);
 
-            // Retry the job if it fails
-            if ($this->attempts() < $this->tries) {
-                $this->release(60); // Retry after 60 seconds
+                $result = $messaging->send($message);
+
+                $alreadySent[] = $token;
+                $successCount++;
+
+                Log::info('Firebase notification sent successfully', [
+                    'message_id' => $result,
+                    'token' => $this->maskToken($token),
+                ]);
+            } catch (NotFound $e) {
+                // UNREGISTERED: remove the dead token, no retry needed.
+                FcmToken::where('token', $token)->delete();
+
+                Log::warning('Firebase token unregistered, removed', [
+                    'token' => $this->maskToken($token),
+                ]);
+            } catch (\Throwable $e) {
+                $failed[] = $token;
+                $lastError = $e;
+
+                Log::error('Firebase notification failed for token', [
+                    'error' => $e->getMessage(),
+                    'token' => $this->maskToken($token),
+                ]);
             }
         }
+
+        Cache::put($cacheKey, $alreadySent, now()->addHours(2));
+
+        Log::info('Batch Firebase notification completed', [
+            'total_tokens' => count($this->tokens),
+            'successful' => $successCount,
+            'failed' => count($failed),
+        ]);
+
+        if ($failed !== []) {
+            // On retry, tokens already sent are skipped (remembered above), so only failed ones are retried.
+            throw $lastError;
+        }
+
+        Cache::forget($cacheKey);
+    }
+
+    public function failed(\Throwable $e): void
+    {
+        Log::error('Firebase batch notification job failed permanently', [
+            'error' => $e->getMessage(),
+            'token_count' => count($this->tokens),
+        ]);
     }
 }

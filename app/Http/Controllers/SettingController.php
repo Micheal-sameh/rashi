@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DeleteAllTokensRequest;
+use App\Http\Requests\UpdateContentPageRequest;
 use App\Http\Requests\UpdateSettingRequest;
-use App\Models\RefreshToken;
 use App\Services\SettingService;
-use Illuminate\Http\Request;
+use App\Support\HtmlSanitizer;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
-use Laravel\Sanctum\PersonalAccessToken;
 
 class SettingController extends Controller
 {
@@ -26,25 +26,19 @@ class SettingController extends Controller
         $this->settingService->update($request->settings, $request?->allFiles()['settings'] ?? null);
         Cache::forget('app_logo_url');
 
-        return redirect()->back()->with('success', 'Settings updated successfully');
+        return redirect()->back()->with('success', __('messages.flash_settings_updated'));
     }
 
-    public function deleteAllTokens(Request $request)
+    public function deleteAllTokens(DeleteAllTokensRequest $request)
     {
-        $request->validate([
-            'password' => 'required|string',
-        ]);
-
         // Check if the provided password matches the authenticated user's password
         if (! Hash::check($request->password, auth()->user()->password)) {
-            return redirect()->back()->withErrors(['password' => 'The provided password is incorrect.']);
+            return redirect()->back()->withErrors(['password' => __('auth.password')]);
         }
 
-        PersonalAccessToken::query()->delete();
-        // also purge any issued refresh tokens
-        RefreshToken::query()->delete();
+        $this->settingService->deleteAllTokens();
 
-        return redirect()->back()->with('success', 'All API tokens have been deleted. All users are now logged out.');
+        return redirect()->back()->with('success', __('messages.flash_tokens_deleted'));
     }
 
     public function aboutUs()
@@ -63,16 +57,13 @@ class SettingController extends Controller
         return view('about_us.edit', compact('aboutUs'));
     }
 
-    public function updateAboutUs(Request $request)
+    public function updateAboutUs(UpdateContentPageRequest $request)
     {
         $route = request()->segment(1);
-        $request->validate([
-            'value' => 'required|string',
-        ]);
 
         $aboutUsSetting = $this->settingService->getSettingByName($route);
         $aboutUsSetting->update([
-            'value' => $request->value,
+            'value' => HtmlSanitizer::clean($request->value),
         ]);
 
         return redirect()->route('about_us.show')->with('success', __('messages.about_us_updated_successfully'));
@@ -94,18 +85,15 @@ class SettingController extends Controller
         return view('about_us.edit', compact('terms', 'route'));
     }
 
-    public function updateTerms(Request $request)
+    public function updateTerms(UpdateContentPageRequest $request)
     {
         $route = request()->segment(1);
-        $request->validate([
-            'value' => 'required|string',
-        ]);
 
         $termsSetting = $this->settingService->getSettingByName($route);
         $termsSetting->update([
-            'value' => $request->value,
+            'value' => HtmlSanitizer::clean($request->value),
         ]);
 
-        return redirect()->route("$route.show")->with('success', 'Terms updated successfully.');
+        return redirect()->route("$route.show")->with('success', __('messages.flash_terms_updated'));
     }
 }

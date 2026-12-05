@@ -158,7 +158,7 @@
     <!-- Image Modal -->
     <div id="popupModal" class="modal" onclick="closeModal()">
         <span class="close">&times;</span>
-        <img class="modal-content" id="modalImage">
+        <img class="modal-content" id="modalImage" alt="">
     </div>
 
     <style>

@@ -8,7 +8,9 @@ use InvalidArgumentException;
 class OrderStatus
 {
     public const PENDING = 1;
+
     public const COMPLETED = 2;
+
     public const CANCELLED = 3;
 
     private static array $translations = [

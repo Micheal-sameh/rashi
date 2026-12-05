@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Exports\Concerns\SanitizesCells;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -12,6 +13,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class CompetitionResultsExport implements FromArray, WithHeadings, WithStyles, WithTitle
 {
+    use SanitizesCells;
+
     protected $competition;
 
     protected $group;
@@ -94,7 +97,7 @@ class CompetitionResultsExport implements FromArray, WithHeadings, WithStyles, W
 
     public function array(): array
     {
-        return $this->data;
+        return $this->safeRows($this->data);
     }
 
     public function headings(): array

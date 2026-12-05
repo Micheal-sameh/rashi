@@ -19,7 +19,7 @@
         }
         h2 {
             text-align: center;
-            color: #3525cd;
+            color: #5a3df0;
             margin-bottom: 20px;
         }
         table {
@@ -33,7 +33,7 @@
             text-align: {{ app()->isLocale('ar') ? 'right' : 'left' }};
         }
         th {
-            background-color: #3525cd;
+            background-color: #5a3df0;
             color: #ffffff;
             font-weight: bold;
         }

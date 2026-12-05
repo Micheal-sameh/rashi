@@ -7,11 +7,15 @@ use App\Events\OrderCreated;
 use App\Events\OrderReceived;
 use App\Models\PointHistory;
 use App\Models\Returns;
+use App\Models\Reward;
 use App\Models\RewardHistory;
+use App\Models\User;
 use App\Repositories\OrderRepository;
 use App\Repositories\PointHistoryRepository;
 use App\Repositories\RewardRepository;
 use App\Repositories\UserRepository;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class OrderService
@@ -32,24 +36,88 @@ class OrderService
 
     public function store($reward_id, $quantity)
     {
-        $reward = $this->rewardRepository->findById($reward_id);
-        $order = $this->orderRepository->store($reward, $quantity);
-        $this->rewardRepository->redeemPoints($reward, $quantity);
-        $this->userRepository->redeemPoints($order->points);
+        try {
+            DB::beginTransaction();
 
-        PointHistory::addRecord($order);
+            [$reward, $user] = $this->lockRewardAndUser($reward_id, Auth::id());
 
-        event(new OrderCreated($order));
+            // Re-check stock/points sufficiency against the locked, up-to-date
+            // rows: the FormRequest's CanBuyRewardRule already checked this,
+            // but that check ran before we held any lock, so it could be
+            // stale by the time two concurrent purchases reach here.
+            if ($reward->quantity < $quantity) {
+                throw new \Exception(__('messages.quantity_not_enough'));
+            }
+
+            if ($user->points < $reward->points * $quantity) {
+                throw new \Exception(__('messages.points_not_enough'));
+            }
+
+            $order = $this->orderRepository->store($reward, $quantity);
+            $this->rewardRepository->redeemPoints($reward, $quantity);
+            $this->userRepository->redeemPoints($order->points);
+
+            PointHistory::addRecord($order);
+
+            DB::commit();
+            Cache::forget('layout.pending_orders');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        $this->dispatchEvent(new OrderCreated($order));
 
         return $order;
     }
 
+    protected function dispatchEvent(object $event): void
+    {
+        try {
+            event($event);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    /**
+     * Lock the reward and user rows for update so a stock/points check
+     * followed by a deduction can never race against a concurrent purchase.
+     * Always locked in this order (reward, then user) to avoid deadlocking
+     * against any other code path that might lock both.
+     *
+     * @return array{0: Reward, 1: User}
+     *
+     * @throws \Exception
+     */
+    protected function lockRewardAndUser(int $rewardId, int $userId): array
+    {
+        $reward = Reward::where('id', $rewardId)->lockForUpdate()->first();
+        $user = User::where('id', $userId)->lockForUpdate()->first();
+
+        if (! $reward || ! $user) {
+            throw new \Exception('Reward or user not found.');
+        }
+
+        return [$reward, $user];
+    }
+
     public function received($id)
     {
-        $order = $this->orderRepository->received($id);
-        $order->load('servant');
+        try {
+            DB::beginTransaction();
 
-        event(new OrderReceived($order));
+            $order = $this->orderRepository->received($id);
+            $order->load('servant');
+
+            DB::commit();
+            Cache::forget('layout.pending_orders');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        $this->dispatchEvent(new OrderReceived($order));
 
         return $order;
     }
@@ -71,21 +139,24 @@ class OrderService
             $order = $this->orderRepository->cancel($id);
             $order->load('servant');
             $return = Returns::addRecord($order);
-            $reward = $this->rewardRepository->findById($order->reward_id);
+
+            [$reward] = $this->lockRewardAndUser($order->reward_id, $order->user_id);
+
             $this->rewardRepository->returnRewards($reward, $order->quantity);
             $this->userRepository->returnReward($order->points, $order->user_id);
             RewardHistory::addRecord($return, $return->quantity);
             PointHistory::addRecord($return);
 
             DB::commit();
-
-            event(new OrderCancelled($order));
-
-            return $order;
+            Cache::forget('layout.pending_orders');
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
         }
+
+        $this->dispatchEvent(new OrderCancelled($order));
+
+        return $order;
     }
 
     public function getPendingOrdersCount()

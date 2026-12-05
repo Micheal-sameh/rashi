@@ -31,7 +31,7 @@ class CreateQuizRequest extends FormRequest
                 },
             ],
             'competition_id' => 'required|integer|exists:competitions,id',
-            'help' => 'nullable|url',
+            'help' => 'nullable|url:http,https',
             'questions' => 'required|array',
             'questions.*.question' => 'required|string',
             'questions.*.points' => 'required|integer',

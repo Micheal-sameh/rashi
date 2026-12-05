@@ -79,6 +79,7 @@
                                     <td style="max-width: 250px; word-wrap: break-word; white-space: normal;">
                                         @if ($question->hasMedia('question_image'))
                                             <img src="{{ $question->getFirstMediaUrl('question_image') }}"
+                                                alt="{{ \Illuminate\Support\Str::limit($question->question, 60) }}"
                                                 class="img-thumbnail" style="max-width: 100px;">
                                         @else
                                             {{ $question->question }}
@@ -133,6 +134,7 @@
                         <div class="card-body p-4">
                             @if ($question->hasMedia('question_image'))
                                 <img src="{{ $question->getFirstMediaUrl('question_image') }}"
+                                    alt="{{ \Illuminate\Support\Str::limit($question->question, 60) }}"
                                     class="img-fluid rounded mb-2" style="max-width: 100%;">
                             @else
                                 <h6 class="rs-title-lg mb-2">{{ $question->question }}</h6>
@@ -186,7 +188,7 @@
     <!-- Image Modal -->
     <div id="imageModal" class="image-modal" onclick="closeModal()">
         <span class="image-close">&times;</span>
-        <img class="image-modal-content" id="modalImage">
+        <img class="image-modal-content" id="modalImage" alt="">
     </div>
 
     <style>

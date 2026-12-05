@@ -19,7 +19,7 @@ class UpdateQuizRequest extends FormRequest
         return [
             'name' => 'required|string',
             'date' => 'date|after_or_equal:today',
-            'help' => 'nullable|url',
+            'help' => 'nullable|url:http,https',
         ];
     }
 }

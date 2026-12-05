@@ -21,13 +21,13 @@ class RefreshTokenTest extends TestCase
         $this->assertIsString($refreshString);
 
         // hitting the API without logging in should work using refresh token
-        $response = $this->postJson('/api/refresh', [
+        $response = $this->postJson('/api/auth/refresh', [
             'refresh_token' => $refreshString,
         ]);
 
         $response->assertStatus(200);
         $response->assertJsonStructure([
-            'data' => ['token', 'refresh_token', 'user'],
+            'data' => ['token', 'refresh_token'],
         ]);
 
         $newRefresh = $response->json('data.refresh_token');
@@ -40,7 +40,7 @@ class RefreshTokenTest extends TestCase
 
     public function test_refresh_fails_with_invalid_token()
     {
-        $response = $this->postJson('/api/refresh', [
+        $response = $this->postJson('/api/auth/refresh', [
             'refresh_token' => 'not-a-valid-token',
         ]);
 
@@ -61,16 +61,16 @@ class RefreshTokenTest extends TestCase
         $this->assertNotNull($service->findByPlain($tokenB));
 
         // simulate logout from device A (need authentication)
-        $this->actingAs($user, 'sanctum');
-        $response = $this->postJson('/api/logout', [
+        $accessToken = $user->createToken('test')->plainTextToken;
+        $response = $this->withToken($accessToken)->postJson('/api/auth/logout', [
             'device_type' => 'android',
             'imei' => 'imeiA',
         ]);
 
         $response->assertStatus(200);
 
-        // A revoked, B still present
-        $this->assertTrue($service->findByPlain($tokenA)->isRevoked());
+        // A removed, B still present and usable
+        $this->assertNull($service->findByPlain($tokenA));
         $this->assertFalse($service->findByPlain($tokenB)->isRevoked());
     }
 }

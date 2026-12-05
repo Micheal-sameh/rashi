@@ -15,7 +15,7 @@
             padding: 20px;
         }
         .header {
-            background-color: #3525cd;
+            background-color: #5a3df0;
             color: white;
             padding: 24px;
             text-align: center;
@@ -33,7 +33,7 @@
         }
         .info-box {
             background-color: #f2f4f6;
-            border-left: 4px solid #3525cd;
+            border-left: 4px solid #5a3df0;
             border-radius: 8px;
             padding: 15px;
             margin: 20px 0;
@@ -46,7 +46,7 @@
         }
         .download-btn {
             display: inline-block;
-            background-color: #3525cd;
+            background-color: #5a3df0;
             color: white;
             padding: 12px 30px;
             text-decoration: none;
@@ -55,7 +55,7 @@
             font-weight: 600;
         }
         .download-btn:hover {
-            background-color: #4f46e5;
+            background-color: #5a3df0;
         }
     </style>
 </head>

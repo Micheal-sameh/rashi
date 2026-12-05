@@ -10,8 +10,8 @@
             max-width: 800px;
             margin: 50px auto;
             padding: 20px;
-            background: #f7f9fb;
-            color: #191c1e;
+            background: #f7f7fb;
+            color: #2f3142;
         }
         .container {
             background: #ffffff;
@@ -20,15 +20,15 @@
             box-shadow: 0px 4px 6px -1px rgba(15, 23, 42, 0.05), 0px 2px 4px -2px rgba(15, 23, 42, 0.05);
         }
         h1 {
-            color: #191c1e;
+            color: #2f3142;
             font-size: 24px;
             font-weight: 700;
         }
         .code-box {
-            background: #f2f4f6;
+            background: #f8f9fc;
             padding: 15px;
             border-radius: 8px;
-            border-left: 4px solid #3525cd;
+            border-left: 4px solid #5a3df0;
             margin: 20px 0;
             font-family: 'Courier New', monospace;
             word-break: break-all;

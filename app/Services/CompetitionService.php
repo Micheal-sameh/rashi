@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Repositories\CompetitionRepository;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class CompetitionService
@@ -46,18 +47,12 @@ class CompetitionService
 
     public function changeStatus($id)
     {
-        DB::beginTransaction();
-        $data = $this->competitionRepository->changeStatus($id);
-        DB::commit();
-
-        return $data;
+        return DB::transaction(fn () => $this->competitionRepository->changeStatus($id));
     }
 
     public function setStatus($id, $status)
     {
-        DB::beginTransaction();
-        $this->competitionRepository->setStatus($id, $status);
-        DB::commit();
+        DB::transaction(fn () => $this->competitionRepository->setStatus($id, $status));
     }
 
     public function getUsersForCompetition($competition, $groupId = null)
@@ -213,5 +208,30 @@ class CompetitionService
             'userIds',
             'groupId'
         );
+    }
+
+    /**
+     * Quizzes of a competition ordered by date, each tagged finished / active / pending.
+     */
+    public function getQuizTimeline($competition)
+    {
+        $today = now()->toDateString();
+
+        return $competition->quizzes
+            ->map(function ($quiz) use ($today) {
+                $quizDate = Carbon::parse($quiz->date)->toDateString();
+
+                return [
+                    'id' => $quiz->id,
+                    'name' => $quiz->name,
+                    'date' => $quizDate,
+                    'status' => match (true) {
+                        $quizDate < $today => 'finished',
+                        $quizDate === $today => 'active',
+                        default => 'pending',
+                    },
+                ];
+            })
+            ->values();
     }
 }

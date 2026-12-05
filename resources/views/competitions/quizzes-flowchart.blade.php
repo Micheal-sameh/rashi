@@ -33,7 +33,7 @@
 @endsection
 
 @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const entries = @json($quizTimeline);
@@ -67,7 +67,7 @@
                 'flowchart TB',
                 'classDef finished fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#111;',
                 'classDef active fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#111;',
-                'classDef future fill:#e6e3fb,stroke:#3525cd,stroke-width:2px,color:#111;',
+                'classDef future fill:#ece8fd,stroke:#5a3df0,stroke-width:2px,color:#111;',
                 'classDef rowlink fill:transparent,stroke:transparent,color:transparent;'
             ];
 

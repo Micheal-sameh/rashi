@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Auth\RashiAvarewaseUserProvisioner;
+use App\Exceptions\SsoProvisioningException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SsoCallbackRequest;
 use App\Models\User;
 use Avarewase\SsoClient\Client\AvarewaseClient;
-use Avarewase\SsoClient\Contracts\ProvisionsAvarewaseUsers;
 use Avarewase\SsoClient\Events\AvarewaseUserAuthenticated;
 use Avarewase\SsoClient\Exceptions\AvarewaseConnectionException;
 use Avarewase\SsoClient\Exceptions\AvarewaseStateMismatchException;
@@ -29,9 +31,7 @@ class AvarewaseSsoController extends Controller
 
     protected const SESSION_VERIFIER_KEY = 'avarewase_sso.code_verifier';
 
-    public function __construct(protected AvarewaseClient $client)
-    {
-    }
+    public function __construct(protected AvarewaseClient $client) {}
 
     public function redirect(Request $request): RedirectResponse
     {
@@ -45,10 +45,8 @@ class AvarewaseSsoController extends Controller
         return redirect()->away($this->client->authorizationUrl($state, $challenge));
     }
 
-    public function callback(Request $request, ProvisionsAvarewaseUsers $provisioner): RedirectResponse
+    public function callback(SsoCallbackRequest $request, RashiAvarewaseUserProvisioner $provisioner): RedirectResponse
     {
-        $request->validate(['code' => 'required|string']);
-
         $expectedState = $request->session()->pull(self::SESSION_STATE_KEY);
         $verifier = $request->session()->pull(self::SESSION_VERIFIER_KEY);
 
@@ -71,20 +69,32 @@ class AvarewaseSsoController extends Controller
                 ->withErrors(['membership_code' => __('auth.failed')]);
         }
 
-        /** @var User $user */
-        $user = $provisioner->resolve($userInfo);
-
-        if (! $user->hasRole(['admin'])) {
+        if (! $provisioner->findLocalUser($userInfo)?->hasRole('admin')) {
             return redirect()->route('loginPage')
                 ->withErrors(['membership_code' => __('messages.unauthorized')]);
         }
 
-        Auth::guard(config('avarewase-sso.guard'))->login($user, remember: true);
+        try {
+            /** @var User $user */
+            $user = $provisioner->resolve($userInfo);
+        } catch (SsoProvisioningException $e) {
+            Log::info('Avarewase SSO web login could not be provisioned.', ['error' => $e->getMessage()]);
+
+            return redirect()->route('loginPage')
+                ->withErrors(['membership_code' => __('auth.failed')]);
+        }
+
+        if (! $user->hasRole('admin')) {
+            return redirect()->route('loginPage')
+                ->withErrors(['membership_code' => __('messages.unauthorized')]);
+        }
+
+        Auth::guard(config('avarewase-sso.guard'))->login($user);
 
         $request->session()->regenerate();
 
         AvarewaseUserAuthenticated::dispatch($user, $userInfo, $tokens);
 
-        return redirect()->intended(route('competitions.index'))->with('success', 'Welcome back, Admin!');
+        return redirect()->intended(route('competitions.index'))->with('success', __('messages.flash_welcome_admin'));
     }
 }

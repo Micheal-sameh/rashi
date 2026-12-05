@@ -3,8 +3,9 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 
-class LeaderBoardResource extends UserResource
+class LeaderBoardResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -13,8 +14,12 @@ class LeaderBoardResource extends UserResource
      */
     public function toArray(Request $request): array
     {
-        return array_merge(parent::toArray($request), [
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'score' => $this->score,
             'rank' => $this->rank ?? null,
-        ]);
+            'profile_image' => $this->whenLoaded('media', fn () => $this->getFirstMediaUrl('profile_images')),
+        ];
     }
 }

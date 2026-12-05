@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Resources\SocialMediaResource;
-use App\Models\SocialMedia;
+use App\Services\SocialMediaService;
 
 class SocialMediaController extends BaseController
 {
@@ -30,9 +30,9 @@ class SocialMediaController extends BaseController
      *     )
      * )
      */
-    public function index()
+    public function index(SocialMediaService $socialMediaService)
     {
-        $socialMedia = SocialMedia::all();
+        $socialMedia = $socialMediaService->index();
 
         return $this->apiResponse(SocialMediaResource::collection($socialMedia));
     }

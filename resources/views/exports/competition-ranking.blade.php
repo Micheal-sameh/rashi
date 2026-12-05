@@ -19,7 +19,7 @@
             margin-bottom: 10px;
         }
         h2 {
-            color: #3525cd;
+            color: #5a3df0;
             text-align: center;
             margin-bottom: 30px;
             font-size: 18px;
@@ -35,7 +35,7 @@
             margin-top: 20px;
         }
         th {
-            background-color: #3525cd;
+            background-color: #5a3df0;
             color: white;
             padding: 12px;
             text-align: right;

@@ -2,6 +2,7 @@
 
 namespace App\Auth;
 
+use App\Exceptions\SsoProvisioningException;
 use App\Models\Group;
 use App\Models\Stage;
 use App\Models\User;
@@ -9,7 +10,7 @@ use Avarewase\SsoClient\Contracts\ProvisionsAvarewaseUsers;
 use Avarewase\SsoClient\DataObjects\AvarewaseUserInfo;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Str;
-use RuntimeException;
+use Spatie\Permission\Models\Role;
 use Throwable;
 
 /**
@@ -26,17 +27,45 @@ use Throwable;
  */
 class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
 {
-    public function resolve(AvarewaseUserInfo $userInfo): Authenticatable
+    /**
+     * Finds the existing local account an SSO identity maps to, without
+     * creating or modifying anything.
+     */
+    public function findLocalUser(AvarewaseUserInfo $userInfo): ?User
     {
         $user = User::query()->where('avarewase_sub', $userInfo->sub)->first();
 
+        // Fallback matches only ever claim accounts not yet linked to an SSO
+        // identity: an already-linked account must never be re-linked to a
+        // different `sub`, or whoever controls that sub takes it over.
         if (! $user && $userInfo->membershipCode) {
-            $user = User::query()->where('membership_code', $userInfo->membershipCode)->first();
+            $user = User::query()
+                ->whereNull('avarewase_sub')
+                ->where('membership_code', $userInfo->membershipCode)
+                ->first();
         }
 
-        if (! $user && $userInfo->email) {
-            $user = User::query()->where('email', $userInfo->email)->first();
+        // Email is only trusted once the SSO has verified it, never for
+        // admin accounts, and never against a conflicting membership_code.
+        if (! $user && $userInfo->email && $userInfo->emailVerified) {
+            $candidate = User::query()
+                ->whereNull('avarewase_sub')
+                ->where('email', $userInfo->email)
+                ->first();
+
+            if ($candidate
+                && ! $candidate->hasRole('admin')
+                && (! $userInfo->membershipCode || $candidate->membership_code === $userInfo->membershipCode)) {
+                $user = $candidate;
+            }
         }
+
+        return $user;
+    }
+
+    public function resolve(AvarewaseUserInfo $userInfo): Authenticatable
+    {
+        $user = $this->findLocalUser($userInfo);
 
         $attributes = array_filter([
             'name' => $userInfo->name,
@@ -47,12 +76,23 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
             'stage_id' => $this->resolveStageId($userInfo->raw['stage'] ?? null),
         ], fn ($value) => ! is_null($value));
 
+        if (isset($attributes['email'])
+            && User::query()->where('email', $attributes['email'])->when($user, fn ($q) => $q->whereKeyNot($user->getKey()))->exists()) {
+            unset($attributes['email']);
+        }
+
         if ($user) {
             $user->forceFill($attributes)->save();
         } else {
             if (! $userInfo->membershipCode) {
-                throw new RuntimeException(
+                throw new SsoProvisioningException(
                     'Avarewase SSO login has no membership_code and no matching local account exists — cannot provision a new rashi user.'
+                );
+            }
+
+            if (User::query()->where('membership_code', $userInfo->membershipCode)->exists()) {
+                throw new SsoProvisioningException(
+                    'Avarewase SSO login\'s membership_code belongs to a rashi account already linked to a different SSO identity.'
                 );
             }
 
@@ -60,6 +100,10 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
                 'membership_code' => $userInfo->membershipCode,
                 'password' => Str::random(40),
             ]);
+        }
+
+        if ($user->roles->isEmpty()) {
+            $user->assignRole(Role::findOrCreate('user', 'web'));
         }
 
         $this->syncGroups($user, $userInfo->raw['groups'] ?? null);
@@ -85,6 +129,10 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
     protected function syncAvatarFromSso(User $user, string $pictureUrl): void
     {
         if ($user->getMedia('profile_images')->isNotEmpty()) {
+            return;
+        }
+
+        if (! str_starts_with(strtolower($pictureUrl), 'https://')) {
             return;
         }
 

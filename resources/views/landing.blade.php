@@ -7,39 +7,44 @@
     <link rel="icon" href="{{ asset('default-logo.png') }}" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous">
 <style>
   :root {
-    /* Same tokens as the app shell (Electric Indigo / Slate) */
-    --color-primary: #3525cd;
-    --color-primary-container: #4f46e5;
+    /* Same tokens as the app shell (Vivid Indigo / Teal / Amber) */
+    --font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --color-primary: #5a3df0;
+    --color-primary-container: #4730c7;
     --color-on-primary: #ffffff;
-    --color-secondary: #505f76;
-    --color-secondary-container: #d0e1fb;
-    --color-tertiary: #41485e;
-    --color-success: #11998e;
-    --color-success-container: #d4f4dd;
-    --color-on-success-container: #047857;
-    --color-warning: #b45309;
-    --color-warning-container: #fef3c7;
+    --color-secondary: #5c5f78;
+    --color-secondary-container: #e0e2fa;
+    --color-tertiary: #4b4f6b;
+    --color-accent-2: #0ea894;
+    --color-accent-2-container: #dff5f1;
+    --color-accent-3: #b4650f;
+    --color-accent-3-container: #fdeed2;
+    --color-success: #0ea894;
+    --color-success-container: #dff5f1;
+    --color-on-success-container: #0a5c52;
+    --color-warning: #b4650f;
+    --color-warning-container: #fdeed2;
 
-    --color-background: #f7f9fb;
+    --color-background: #f3f4fb;
     --color-surface: #ffffff;
-    --color-surface-container-low: #f2f4f6;
-    --color-surface-container: #eceef0;
-    --color-surface-container-high: #e6e8ea;
-    --color-on-surface: #191c1e;
-    --color-on-surface-variant: #464555;
-    --color-outline: #777587;
-    --color-outline-variant: #c7c4d8;
-    --color-border: #e2e8f0;
+    --color-surface-container-low: #f5f6fc;
+    --color-surface-container: #f8f9fd;
+    --color-surface-container-high: #e9ebf7;
+    --color-on-surface: #15162c;
+    --color-on-surface-variant: #5c5f78;
+    --color-outline: #8d90a8;
+    --color-outline-variant: #e1e3f1;
+    --color-border: #e1e3f1;
 
-    --radius-card: 16px;
-    --radius-btn: 10px;
+    --radius-card: 18px;
+    --radius-btn: 12px;
 
-    --shadow-1: 0px 4px 6px -1px rgba(15, 23, 42, 0.05), 0px 2px 4px -2px rgba(15, 23, 42, 0.05);
-    --shadow-2: 0px 10px 15px -3px rgba(15, 23, 42, 0.1);
+    --shadow-1: 0px 4px 6px -1px rgba(21, 22, 60, 0.05), 0px 2px 4px -2px rgba(21, 22, 60, 0.05);
+    --shadow-2: 0px 10px 15px -3px rgba(21, 22, 60, 0.1);
   }
 
   * { box-sizing: border-box; }
@@ -54,6 +59,7 @@
   [dir="rtl"] body { line-height: 1.75; }
 
   h1, h2, h3 {
+    font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: -0.01em;
     text-wrap: balance;
@@ -514,11 +520,11 @@
   var bar = 20, gap = 12, top = 12, leftLabel = 92, rightVal = 54;
 
   function draw(t) {
-    var primary = tok('--color-primary', '#3525cd');
-    var success = tok('--color-success', '#11998e');
-    var ink = tok('--color-on-surface', '#191c1e');
-    var inkSoft = tok('--color-on-surface-variant', '#464555');
-    var line = tok('--color-outline-variant', '#c7c4d8');
+    var primary = tok('--color-primary', '#5a3df0');
+    var success = tok('--color-success', '#0ea894');
+    var ink = tok('--color-on-surface', '#15162c');
+    var inkSoft = tok('--color-on-surface-variant', '#5c5f78');
+    var line = tok('--color-outline-variant', '#e1e3f1');
 
     ctx.clearRect(0, 0, W, H);
     var maxVal = Math.max.apply(null, members.map(function (m) { return m.target; }));

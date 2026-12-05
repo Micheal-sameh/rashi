@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Auth\AvarewaseSsoController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\Auth\AvarewaseSsoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BonusPenaltyController;
 use App\Http\Controllers\CompetitionController;
@@ -33,7 +33,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/oauth2callback', function () {
+// One-off Google Drive authorization helper — admin-only so the public
+// internet can't reach it (the admin signs in first, then Google redirects here).
+Route::middleware(['auth', 'role:admin'])->get('/oauth2callback', function () {
     $code = request('code');
     if ($code) {
         return view('google-drive-callback', ['code' => $code]);
@@ -49,6 +51,7 @@ Route::get('/', function () {
 Route::get('/manifest.webmanifest', function () {
     $logoUrl = Cache::remember('app_logo_url', 3600, function () {
         $logo = \App\Models\Setting::where('name', 'logo')->first();
+
         return $logo?->getFirstMediaUrl('app_logo') ?? asset('default-logo.png');
     });
     $absoluteLogoUrl = filter_var($logoUrl, FILTER_VALIDATE_URL) ? $logoUrl : url($logoUrl);
@@ -60,7 +63,7 @@ Route::get('/manifest.webmanifest', function () {
         'scope' => '/',
         'display' => 'standalone',
         'background_color' => '#f7f9fb',
-        'theme_color' => '#3525cd',
+        'theme_color' => '#5a3df0',
         'icons' => [
             ['src' => $absoluteLogoUrl, 'sizes' => '192x192', 'type' => 'image/png'],
             ['src' => $absoluteLogoUrl, 'sizes' => '512x512', 'type' => 'image/png'],
@@ -79,8 +82,8 @@ Route::group(['middleware' => ['setlocale']], function () {
 
     Route::prefix('auth')->group(function () {
         Route::get('/login', [AuthController::class, 'loginPage'])->name('loginPage');
-        Route::post('/login', [AuthController::class, 'login'])->name('login');
-        Route::post('/login/qr', [AuthController::class, 'loginWithQr'])->name('login.qr')->middleware('throttle:10,1');
+        Route::post('/login', [AuthController::class, 'login'])->name('login')->middleware('throttle:login');
+        Route::post('/login/qr', [AuthController::class, 'loginWithQr'])->name('login.qr')->middleware('throttle:login');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
         Route::get('/login/avarewase', [AvarewaseSsoController::class, 'redirect'])->name('avarewase.login');
@@ -88,9 +91,9 @@ Route::group(['middleware' => ['setlocale']], function () {
 
         // Password Reset Routes
         Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-        Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+        Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email')->middleware('throttle:login');
         Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
-        Route::post('/reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update');
+        Route::post('/reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update')->middleware('throttle:login');
     });
 
     Route::middleware(['auth', 'role:admin'])->group(function () {
@@ -174,25 +177,6 @@ Route::group(['middleware' => ['setlocale']], function () {
             Route::put('/received/{id}', [OrderController::class, 'received'])->name('orders.received');
             Route::put('/cancel/{id}', [OrderController::class, 'cancel'])->name('orders.cancel');
 
-            // Test route for broadcasting
-            Route::get('/test-broadcast', function () {
-                $order = \App\Models\Order::with(['user', 'reward'])->latest()->first();
-                if ($order) {
-                    event(new \App\Events\OrderCreated($order));
-
-                    return response()->json([
-                        'success' => true,
-                        'message' => 'Order event broadcast successfully',
-                        'order' => $order->id,
-                    ]);
-                }
-
-                return response()->json([
-                    'success' => false,
-                    'message' => 'No orders found',
-                ], 404);
-            })->name('orders.test-broadcast');
-
             // Route::get('/create', [RewardController::class, 'create'])->name('rewards.create');
             // Route::get('/edit/{id}', [RewardController::class, 'edit'])->name('rewards.edit');
             // Route::put('/{id}/add-quantity', [RewardController::class, 'addQuantity'])->name('rewards.addQuantity');
@@ -210,13 +194,17 @@ Route::group(['middleware' => ['setlocale']], function () {
         });
 
         Route::prefix('point-transfers')->group(function () {
-            Route::get('/', [PointTransferController::class, 'index'])->name('point-transfers.index');
-            Route::get('/create', [PointTransferController::class, 'create'])->name('point-transfers.create');
-            Route::post('/', [PointTransferController::class, 'store'])->name('point-transfers.store');
+            Route::middleware('role:admin')->group(function () {
+                Route::get('/', [PointTransferController::class, 'index'])->name('point-transfers.index');
+                Route::get('/create', [PointTransferController::class, 'create'])->name('point-transfers.create');
+                Route::post('/', [PointTransferController::class, 'store'])->name('point-transfers.store');
+                Route::post('/get-family-members', [PointTransferController::class, 'getFamilyMembers'])->name('point-transfers.getFamilyMembers');
+                Route::post('/validate', [PointTransferController::class, 'validateTransfer'])->name('point-transfers.validate');
+                Route::post('/max-transferable', [PointTransferController::class, 'getMaxTransferablePoints'])->name('point-transfers.maxTransferable');
+            });
+
+            // Admins or the users involved in the transfer (checked in the controller).
             Route::get('/{id}', [PointTransferController::class, 'show'])->name('point-transfers.show');
-            Route::post('/get-family-members', [PointTransferController::class, 'getFamilyMembers'])->name('point-transfers.getFamilyMembers');
-            Route::post('/validate', [PointTransferController::class, 'validateTransfer'])->name('point-transfers.validate');
-            Route::post('/max-transferable', [PointTransferController::class, 'getMaxTransferablePoints'])->name('point-transfers.maxTransferable');
         });
 
         Route::prefix('notifications')->group(function () {

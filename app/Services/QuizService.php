@@ -38,18 +38,17 @@ class QuizService
 
     public function store($input)
     {
-        DB::beginTransaction();
-        $quiz = $this->quizRepository->store($input);
-        foreach ($input['questions'] as $question) {
-            $question_id = $this->quizQuestionRepository->store($quiz, $question);
-            foreach ($question['answers'] as $key => $answer) {
-                $this->questionAnswerRepository->store($question_id, $answer, $question['correct'] == $key ? 1 : 0);
+        return DB::transaction(function () use ($input) {
+            $quiz = $this->quizRepository->store($input);
+            foreach ($input['questions'] as $question) {
+                $question_id = $this->quizQuestionRepository->store($quiz, $question);
+                foreach ($question['answers'] as $key => $answer) {
+                    $this->questionAnswerRepository->store($question_id, $answer, $question['correct'] == $key ? 1 : 0);
+                }
             }
-        }
 
-        DB::commit();
-
-        return $quiz;
+            return $quiz;
+        });
     }
 
     public function update($id, $input)

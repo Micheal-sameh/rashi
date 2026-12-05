@@ -10,15 +10,11 @@
     <div class="max-w-2xl w-full text-center z-10">
         <div class="mb-stack_lg flex justify-center">
             <div class="w-32 h-32 rounded-3xl bg-surface-container-lowest shadow-level-2 flex items-center justify-center border border-surface-variant relative">
-                <span class="material-symbols-outlined icon-fill text-[80px] text-primary">error</span>
-                <div class="absolute -top-2 -end-2 w-8 h-8 bg-error-container text-on-error-container rounded-full flex items-center justify-center shadow-sm">
-                    <span class="material-symbols-outlined text-sm font-bold">close</span>
-                </div>
-            </div>
+                <span class="material-symbols-outlined icon-fill text-[80px] text-primary">error</span>            </div>
         </div>
 
-        <h1 class="font-display text-display text-on-surface mb-stack_sm">404</h1>
-        <h2 class="font-headline-lg text-headline-lg text-on-surface mb-stack_md">{{ __('messages.error_404_heading') }}</h2>
+        <h1 class="font-display text-[96px] leading-none font-extrabold text-primary/90 mb-stack_md select-none">404</h1>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface mb-stack_sm">{{ __('messages.error_404_heading') }}</h2>
         <p class="font-body-lg text-body-lg text-on-surface-variant max-w-lg mx-auto mb-stack_lg">
             {{ __('messages.error_404_description') }}
         </p>
@@ -30,7 +26,7 @@
                 {{ __('messages.error_go_to_dashboard') }}
             </a>
             <a href="mailto:{{ config('mail.from.address') }}"
-                class="inline-flex items-center justify-center gap-2 bg-[#f1f5f9] text-on-surface font-title-lg text-title-lg px-8 py-3 rounded-lg shadow-level-1 hover:bg-surface-container-high transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 w-full sm:w-auto">
+                class="inline-flex items-center justify-center gap-2 bg-surface-container-lowest border border-surface-variant text-on-surface font-title-lg text-title-lg px-8 py-3 rounded-lg shadow-level-1 hover:bg-surface-container-high transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 w-full sm:w-auto">
                 <span class="material-symbols-outlined">contact_support</span>
                 {{ __('messages.error_contact_support') }}
             </a>

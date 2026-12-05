@@ -249,17 +249,32 @@
                 // Handle modal info display
                 document.querySelectorAll('.user-detail').forEach(el => {
                     el.addEventListener('click', function() {
-                        let content = '';
-                        const imageUrl = this.dataset.image || '{{ asset('images/default.png') }}';
+                        const container = document.getElementById('modalContent');
+                        if (!container) return;
 
-                        content = `<img src="${imageUrl}" alt="User Image" class="img-fluid mb-2" style="max-height: 200px;"><br>
-                                   <strong>Name:</strong> ${this.dataset.name}<br>
-                                   <strong>Membership Code:</strong> ${this.dataset.membership_code}<br>
-                                   <strong>Phone:</strong> ${this.dataset.phone}`;
+                        container.replaceChildren();
 
-                        document.getElementById('modalContent').innerHTML = content;
-                        const modal = new bootstrap.Modal(document.getElementById('infoModal'));
-                        modal.show();
+                        const img = document.createElement('img');
+                        img.src = this.dataset.image || @json(asset('images/default.png'));
+                        img.alt = this.dataset.name || '';
+                        img.className = 'img-fluid mb-2';
+                        img.style.maxHeight = '200px';
+                        container.appendChild(img);
+                        container.appendChild(document.createElement('br'));
+
+                        [
+                            [@json(__('messages.name')), this.dataset.name],
+                            [@json(__('messages.membership_code')), this.dataset.membership_code],
+                            [@json(__('messages.phone')), this.dataset.phone],
+                        ].forEach(([label, value]) => {
+                            const strong = document.createElement('strong');
+                            strong.textContent = label + ':';
+                            container.appendChild(strong);
+                            container.appendChild(document.createTextNode(' ' + (value ?? '')));
+                            container.appendChild(document.createElement('br'));
+                        });
+
+                        bootstrap.Modal.getOrCreateInstance(document.getElementById('infoModal')).show();
                     });
                 });
             });

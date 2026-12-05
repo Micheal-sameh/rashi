@@ -37,9 +37,13 @@ class CompetitionFinishedMail extends Mailable
      */
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: 'Competition Finished - '.$this->competition->name,
-        );
+        $key = 'messages.competition_finished_subject';
+        $subject = __($key, ['name' => $this->competition->name]);
+        if ($subject === $key) {
+            $subject = 'Competition Finished - '.$this->competition->name;
+        }
+
+        return new Envelope(subject: $subject);
     }
 
     /**

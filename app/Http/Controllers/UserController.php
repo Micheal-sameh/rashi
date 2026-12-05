@@ -12,6 +12,7 @@ use App\Repositories\GroupRepository;
 use App\Repositories\PointHistoryRepository;
 use App\Services\UserService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Maatwebsite\Excel\Facades\Excel;
 use Mpdf\Mpdf;
 use Spatie\Permission\Models\Role;
@@ -61,9 +62,7 @@ class UserController extends Controller
 
     public function updateGroups(UpdateUserGroupRequest $request, $id)
     {
-        $user = $this->userService->updateGroups($request->groups, $id);
-
-        $groupNames = $user->groups->pluck('name')->join(', ') ?: __('messages.not_assigned');
+        $this->userService->updateGroups($request->groups, $id);
 
         return redirect()->back()->with('message', 'sucess updated');
     }
@@ -71,6 +70,7 @@ class UserController extends Controller
     public function updateRole(UpdateUserRoleRequest $request, $id)
     {
         $this->userService->updateRole($request->role, $id);
+        Cache::forget('auth_user_'.$id);
 
         return redirect()->back()->with('message', 'sucess updated');
     }

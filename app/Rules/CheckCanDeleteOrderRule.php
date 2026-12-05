@@ -16,6 +16,10 @@ class CheckCanDeleteOrderRule implements ValidationRule
         $orderRepository = app(OrderRepository::class);
         $order = $orderRepository->findById($value);
 
+        if (! $order) {
+            return;
+        }
+
         if ($order->status == OrderStatus::COMPLETED) {
             $fail(__('messages.is_active_cannot_be_deleted'));
         }

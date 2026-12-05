@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\BonusPenaltyStatus;
-use App\Models\BonusPenalty;
+use App\Http\Requests\StoreBonusPenaltyRequest;
 use App\Services\BonusPenaltyService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class BonusPenaltyController extends Controller
 {
@@ -36,11 +34,6 @@ class BonusPenaltyController extends Controller
      */
     public function pendingList(Request $request)
     {
-        // Check if user is admin
-        if (! Auth::user()->hasRole('admin')) {
-            abort(403, 'Unauthorized action.');
-        }
-
         $filters = [
             'search' => $request->search,
             'created_by' => $request->created_by,
@@ -56,20 +49,15 @@ class BonusPenaltyController extends Controller
      */
     public function approve($id)
     {
-        // Check if user is admin
-        if (! Auth::user()->hasRole('admin')) {
-            abort(403, 'Unauthorized action.');
+        $bonusPenalty = $this->bonusPenaltyService->show($id);
+
+        try {
+            $this->bonusPenaltyService->approve($bonusPenalty);
+        } catch (\DomainException $e) {
+            return redirect()->back()->with('error', __('messages.flash_bp_already_processed'));
         }
 
-        $bonusPenalty = BonusPenalty::findOrFail($id);
-
-        if ($bonusPenalty->status == BonusPenaltyStatus::APPLIED) {
-            return redirect()->back()->with('error', 'This bonus/penalty has already been approved.');
-        }
-
-        $this->bonusPenaltyService->approve($bonusPenalty);
-
-        return redirect()->back()->with('success', 'Bonus/Penalty approved successfully.');
+        return redirect()->back()->with('success', __('messages.flash_bp_approved'));
     }
 
     /**
@@ -77,20 +65,15 @@ class BonusPenaltyController extends Controller
      */
     public function reject($id)
     {
-        // Check if user is admin
-        if (! Auth::user()->hasRole('admin')) {
-            abort(403, 'Unauthorized action.');
+        $bonusPenalty = $this->bonusPenaltyService->show($id);
+
+        try {
+            $this->bonusPenaltyService->reject($bonusPenalty);
+        } catch (\DomainException $e) {
+            return redirect()->back()->with('error', __('messages.flash_bp_cannot_reject'));
         }
 
-        $bonusPenalty = BonusPenalty::findOrFail($id);
-
-        if ($bonusPenalty->status == BonusPenaltyStatus::APPLIED) {
-            return redirect()->back()->with('error', 'This bonus/penalty has already been approved and cannot be rejected.');
-        }
-
-        $bonusPenalty->delete();
-
-        return redirect()->back()->with('success', 'Bonus/Penalty rejected and deleted successfully.');
+        return redirect()->back()->with('success', __('messages.flash_bp_rejected'));
     }
 
     /**
@@ -104,18 +87,11 @@ class BonusPenaltyController extends Controller
     /**
      * Store a new bonus/penalty
      */
-    public function store(Request $request)
+    public function store(StoreBonusPenaltyRequest $request)
     {
-        $validated = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'type' => 'required|in:1,2',
-            'points' => 'required|integer|min:1',
-            'reason' => 'required|string|max:255',
-        ]);
+        $this->bonusPenaltyService->store($request->validated());
 
-        $this->bonusPenaltyService->store($validated);
-
-        return redirect()->route('bonus-penalties.index')->with('success', 'Bonus/Penalty created successfully');
+        return redirect()->route('bonus-penalties.index')->with('success', __('messages.flash_bp_created'));
     }
 
     /**

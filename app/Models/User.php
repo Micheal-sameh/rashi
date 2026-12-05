@@ -26,15 +26,11 @@ class User extends Authenticatable implements HasMedia
         'email',
         'membership_code',
         'phone',
-        'score',
-        'points',
         'email_verified_at',
         'password',
-        'image',
     ];
 
     protected $mediaAttributes = [
-        'image',
     ];
 
     /**
@@ -59,7 +55,7 @@ class User extends Authenticatable implements HasMedia
 
     public function groups()
     {
-        return $this->belongsToMany(Group::class, 'user_groups');
+        return $this->belongsToMany(Group::class, 'user_groups')->withTimestamps();
     }
 
     public function stage()

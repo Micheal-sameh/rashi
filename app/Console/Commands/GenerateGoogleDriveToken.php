@@ -28,9 +28,9 @@ class GenerateGoogleDriveToken extends Command
     public function handle()
     {
         $client = new Client;
-        $client->setClientId(env('GOOGLE_DRIVE_CLIENT_ID'));
-        $client->setClientSecret(env('GOOGLE_DRIVE_CLIENT_SECRET'));
-        $client->setRedirectUri(env('GOOGLE_DRIVE_REDIRECT_URI', 'http://localhost'));
+        $client->setClientId(config('services.google.client_id'));
+        $client->setClientSecret(config('services.google.client_secret'));
+        $client->setRedirectUri(config('services.google.redirect_uri') ?: 'http://localhost');
         $client->setScopes([Drive::DRIVE_FILE]);
         $client->setAccessType('offline');
         $client->setPrompt('consent');

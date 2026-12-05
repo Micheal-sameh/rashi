@@ -14,6 +14,7 @@ class RewardCreateDTO extends DTO
     public int $points;
 
     public ?int $status;
+
     public int $group_id;
 
     public function __construct(

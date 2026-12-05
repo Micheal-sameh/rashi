@@ -64,7 +64,7 @@
                         </label>
                         @if ($question->hasMedia('question_image'))
                             <div class="mb-2">
-                                <img src="{{ $question->getFirstMediaUrl('question_image') }}" class="img-thumbnail" style="max-width: 300px;">
+                                <img src="{{ $question->getFirstMediaUrl('question_image') }}" alt="{{ \Illuminate\Support\Str::limit($question->question, 60) }}" class="img-thumbnail" style="max-width: 300px;">
                                 <div class="form-check mt-2">
                                     <input class="form-check-input" type="checkbox" name="remove_image" id="remove_image">
                                     <label class="form-check-label text-danger" for="remove_image">
@@ -167,7 +167,7 @@
                             if (file) {
                                 const reader = new FileReader();
                                 reader.onload = function(e) {
-                                    preview.innerHTML = `<img src="${e.target.result}" class="img-thumbnail" style="max-width: 300px;">`;
+                                    preview.innerHTML = `<img src="${e.target.result}" alt="" class="img-thumbnail" style="max-width: 300px;">`;
                                 }
                                 reader.readAsDataURL(file);
                             } else {

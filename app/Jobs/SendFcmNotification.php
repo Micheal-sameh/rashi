@@ -2,19 +2,21 @@
 
 namespace App\Jobs;
 
+use App\Jobs\Concerns\UsesFirebaseMessaging;
+use App\Models\FcmToken;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
-use Kreait\Firebase\Factory;
+use Kreait\Firebase\Exception\Messaging\NotFound;
 use Kreait\Firebase\Messaging\CloudMessage;
 use Kreait\Firebase\Messaging\Notification;
 
 class SendFcmNotification implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, UsesFirebaseMessaging;
 
     public $tries = 3;
 
@@ -36,32 +38,41 @@ class SendFcmNotification implements ShouldQueue
     public function handle(): void
     {
         try {
-            $factory = (new Factory)->withServiceAccount(base_path(env('FIREBASE_CREDENTIALS')));
-            $messaging = $factory->createMessaging();
-
-            $notification = Notification::create($this->title, $this->body);
-
             $message = CloudMessage::new()
                 ->toToken($this->token)
-                ->withNotification($notification)
+                ->withNotification(Notification::create($this->title, $this->body))
                 ->withData($this->data);
 
-            $result = $messaging->send($message);
+            $result = $this->messaging()->send($message);
 
             Log::info('Firebase notification sent successfully', [
                 'message_id' => $result,
-                'token' => $this->token,
+                'token' => $this->maskToken($this->token),
             ]);
-        } catch (\Exception $e) {
+        } catch (NotFound $e) {
+            // UNREGISTERED: the token is no longer valid, drop it and do not retry.
+            FcmToken::where('token', $this->token)->delete();
+
+            Log::warning('Firebase token unregistered, removed', [
+                'token' => $this->maskToken($this->token),
+            ]);
+        } catch (\Throwable $e) {
             Log::error('Firebase notification failed', [
                 'error' => $e->getMessage(),
-                'token' => $this->token,
+                'token' => $this->maskToken($this->token),
+                'attempt' => $this->attempts(),
             ]);
 
-            // Retry the job if it fails
-            if ($this->attempts() < $this->tries) {
-                $this->release(60); // Retry after 60 seconds
-            }
+            // Let the queue retry with backoff; after the last attempt it lands in failed_jobs.
+            throw $e;
         }
+    }
+
+    public function failed(\Throwable $e): void
+    {
+        Log::error('Firebase notification job failed permanently', [
+            'error' => $e->getMessage(),
+            'token' => $this->maskToken($this->token),
+        ]);
     }
 }

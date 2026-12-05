@@ -15,6 +15,7 @@
         "avarewase/sso-client": "^1.4",
         "barryvdh/laravel-dompdf": "^3.1",
         "darkaonline/l5-swagger": "^8.6",
+        "doctrine/dbal": "^3.8",
         "google/auth": "^1.48",
         "guzzlehttp/guzzle": "^7.2",
         "kreait/laravel-firebase": "^5.10",
@@ -52,6 +53,9 @@
         }
     },
     "scripts": {
+        "test": "@php artisan test",
+        "lint": "pint --test",
+        "format": "pint",
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

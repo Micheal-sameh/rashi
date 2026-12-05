@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
 use App\Services\PointTransferService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class PointTransferController extends Controller
 {
@@ -63,7 +65,7 @@ class PointTransferController extends Controller
     public function requestTransfer(Request $request)
     {
         $validated = $request->validate([
-            'receiver_id' => 'required|exists:users,id|different:'.Auth::id(),
+            'receiver_id' => ['required', 'exists:users,id', Rule::notIn([Auth::id()])],
             'points' => 'required|integer|min:1',
             'reason' => 'nullable|string|max:255',
         ]);
@@ -79,11 +81,18 @@ class PointTransferController extends Controller
                 'message' => 'Points transferred successfully.',
                 'data' => $transfer,
             ]);
-        } catch (\Exception $e) {
+        } catch (BusinessRuleException $e) {
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
             ], 400);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => __('messages.error_occurred'),
+            ], 500);
         }
     }
 

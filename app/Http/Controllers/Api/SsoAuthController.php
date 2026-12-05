@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Auth\AvarewaseTokenAudience;
+use App\Exceptions\SsoProvisioningException;
 use App\Http\Requests\SsoLoginRequest;
-use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\FcmTokenService;
+use App\Services\RefreshTokenService;
 use App\Traits\IssuesSanctumTokens;
 use Avarewase\SsoClient\Contracts\ProvisionsAvarewaseUsers;
 use Avarewase\SsoClient\Exceptions\AvarewaseConnectionException;
@@ -24,22 +26,36 @@ class SsoAuthController extends BaseController
 {
     use IssuesSanctumTokens;
 
-    public function __construct(protected FcmTokenService $fcmTokenService) {}
+    public function __construct(
+        protected FcmTokenService $fcmTokenService,
+        protected RefreshTokenService $refreshTokenService,
+    ) {}
 
-    public function login(SsoLoginRequest $request, ProvisionsAvarewaseUsers $provisioner)
-    {
+    public function login(
+        SsoLoginRequest $request,
+        ProvisionsAvarewaseUsers $provisioner,
+        AvarewaseTokenAudience $tokenAudience,
+    ) {
+        $accessToken = (string) $request->string('access_token');
+
         try {
-            $userInfo = AvarewaseSso::userInfo($request->string('access_token'));
+            $userInfo = AvarewaseSso::userInfo($accessToken);
         } catch (AvarewaseConnectionException $e) {
             return $this->apiErrorResponse(trans('messages.sso_unavailable'), 503);
         } catch (AvarewaseTokenException $e) {
             return $this->apiErrorResponse(trans('auth.failed'), 401);
         }
 
+        // userinfo accepts a token issued to any client on the SSO — only
+        // honour ones issued to rashi's own mobile client.
+        if (! $tokenAudience->isAllowed($accessToken)) {
+            return $this->apiErrorResponse(trans('auth.failed'), 401);
+        }
+
         try {
             /** @var User $user */
             $user = $provisioner->resolve($userInfo);
-        } catch (\RuntimeException $e) {
+        } catch (SsoProvisioningException $e) {
             return $this->apiErrorResponse($e->getMessage(), 422);
         }
 
@@ -52,20 +68,6 @@ class SsoAuthController extends BaseController
             },
         ]);
 
-        if ($request->has('fcm_token')) {
-            $this->fcmTokenService->updateOrCreate([
-                'user_id' => $user->id,
-                'token' => $request->fcm_token,
-                'device_type' => $request->device_type,
-                'imei' => $request->imei,
-            ]);
-        }
-
-        $token = $this->generateToken($user);
-
-        return $this->apiResponse([
-            'token' => $token,
-            'user' => new UserResource($user),
-        ], trans('messages.login successfuly'));
+        return $this->completeMobileLogin($request, $user);
     }
 }

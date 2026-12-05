@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Enums\BonusPenaltyType;
+use App\Exceptions\BusinessRuleException;
 use App\Jobs\SendPointTransferNotification;
 use App\Models\PointHistory;
 use App\Models\PointTransfer;
@@ -16,11 +16,10 @@ class PointTransferService
 {
     private const TRANSFER_FEE_PERCENTAGE = 0.10;
 
-    private const MAX_TRANSFER_PERCENTAGE = 0.30;
-
     public function __construct(
         protected PointTransferRepository $pointTransferRepository,
         protected UserRepository $userRepository,
+        protected PointTransferLimitCalculator $limitCalculator,
     ) {}
 
     /**
@@ -60,15 +59,14 @@ class PointTransferService
      *
      * @param  array  $data  ['sender_id', 'receiver_id', 'points', 'reason']
      *
-     * @throws \Exception
+     * @throws BusinessRuleException
      */
     public function transferPoints(array $data): PointTransfer
     {
         try {
             DB::beginTransaction();
 
-            $sender = $this->userRepository->findById($data['sender_id']);
-            $receiver = $this->userRepository->findById($data['receiver_id']);
+            [$sender, $receiver] = $this->lockSenderAndReceiver($data['sender_id'], $data['receiver_id']);
 
             $this->validateFamilyMembership($sender, $receiver);
 
@@ -110,6 +108,30 @@ class PointTransferService
     }
 
     /**
+     * Lock the sender and receiver rows for update, in a consistent order
+     * (by ascending id) so that two concurrent transfers can never read a
+     * stale balance for either user and never deadlock against each other
+     * when a transfer is also happening in the opposite direction.
+     *
+     * @return array{0: User, 1: User}
+     *
+     * @throws \Exception
+     */
+    protected function lockSenderAndReceiver(int $senderId, int $receiverId): array
+    {
+        $orderedIds = [$senderId, $receiverId];
+        sort($orderedIds);
+
+        $users = User::whereIn('id', $orderedIds)->lockForUpdate()->get()->keyBy('id');
+
+        if (! $users->has($senderId) || ! $users->has($receiverId)) {
+            throw new BusinessRuleException('Sender or receiver not found.');
+        }
+
+        return [$users->get($senderId), $users->get($receiverId)];
+    }
+
+    /**
      * Validate family membership between sender and receiver
      *
      * @throws \Exception
@@ -120,11 +142,11 @@ class PointTransferService
         $receiverFamilyCode = PointTransfer::extractFamilyCode($receiver->membership_code);
 
         if (! $senderFamilyCode || ! $receiverFamilyCode) {
-            throw new \Exception('Invalid membership code format.');
+            throw new BusinessRuleException('Invalid membership code format.');
         }
 
         if ($senderFamilyCode !== $receiverFamilyCode) {
-            throw new \Exception('Users must be from the same family to transfer points.');
+            throw new BusinessRuleException('Users must be from the same family to transfer points.');
         }
     }
 
@@ -144,7 +166,7 @@ class PointTransferService
     protected function validateSufficientPoints(User $sender, int $totalDeduction, int $points, int $fee): void
     {
         if ($sender->points < $totalDeduction) {
-            throw new \Exception("Sender does not have enough points. Transfer requires {$totalDeduction} points ({$points} transfer + {$fee} fee).");
+            throw new BusinessRuleException("Sender does not have enough points. Transfer requires {$totalDeduction} points ({$points} transfer + {$fee} fee).");
         }
     }
 
@@ -156,11 +178,11 @@ class PointTransferService
     protected function validateTransferLimit(int $senderId, int $points): void
     {
         $transferLimit = $this->getMaxTransferablePoints($senderId);
-        $transfersSentThisMonth = $this->getTransfersSentThisMonth($senderId);
+        $transfersSentThisMonth = $this->limitCalculator->getTransfersSentThisMonth($senderId);
         $totalTransferAmount = $transfersSentThisMonth + $points;
 
         if ($totalTransferAmount > $transferLimit['max_transferable']) {
-            throw new \Exception("Transfer limit exceeded. You have already sent {$transfersSentThisMonth} points this month. Maximum allowed for the month: {$transferLimit['max_transferable']} points (30% of {$transferLimit['points_gained_last_month']} points gained last month).");
+            throw new BusinessRuleException("Transfer limit exceeded. You have already sent {$transfersSentThisMonth} points this month. Maximum allowed for the month: {$transferLimit['max_transferable']} points (30% of {$transferLimit['points_gained_last_month']} points gained last month).");
         }
     }
 
@@ -172,7 +194,7 @@ class PointTransferService
     protected function validateNotSelfTransfer(int $senderId, int $receiverId): void
     {
         if ($senderId === $receiverId) {
-            throw new \Exception('Cannot transfer points to yourself.');
+            throw new BusinessRuleException('Cannot transfer points to yourself.');
         }
     }
 
@@ -196,8 +218,8 @@ class PointTransferService
      */
     protected function updateUserPoints(User $sender, User $receiver, int $points, int $totalDeduction): void
     {
-        $sender->update(['points' => $sender->points - $totalDeduction]);
-        $receiver->update(['points' => $receiver->points + $points]);
+        $sender->decrement('points', $totalDeduction);
+        $receiver->increment('points', $points);
     }
 
     /**
@@ -254,130 +276,11 @@ class PointTransferService
     }
 
     /**
-     * Calculate points gained by user in the last month
-     */
-    protected function getPointsGainedLastMonth(int $userId): int
-    {
-        [$startDate, $endDate] = $this->getLastMonthDateRange();
-
-        $quizPoints = $this->calculateQuizPoints($userId, $startDate, $endDate);
-        $bonusPoints = $this->calculateBonusPoints($userId, $startDate, $endDate);
-        $transfersReceived = $this->calculateTransfersReceived($userId, $startDate, $endDate);
-        $penaltyPoints = $this->calculatePenaltyPoints($userId, $startDate, $endDate);
-        $transfersSent = $this->calculateTransfersSent($userId, $startDate, $endDate);
-
-        return (int) max(0, $quizPoints + $bonusPoints + $transfersReceived - $penaltyPoints - $transfersSent);
-    }
-
-    /**
-     * Get last month date range
-     */
-    protected function getLastMonthDateRange(): array
-    {
-        return [
-            now()->subMonth()->startOfMonth(),
-            now()->subMonth()->endOfMonth(),
-        ];
-    }
-
-    /**
-     * Calculate quiz points for user
-     */
-    protected function calculateQuizPoints(int $userId, $startDate, $endDate): int
-    {
-        return PointHistory::where('user_id', $userId)
-            ->whereBetween('created_at', [$startDate, $endDate])
-            ->where('subject_type', 'App\\Models\\Quiz')
-            ->where('amount', '>', 0)
-            ->sum('amount');
-    }
-
-    /**
-     * Calculate bonus points (excluding penalties)
-     */
-    protected function calculateBonusPoints(int $userId, $startDate, $endDate): int
-    {
-        return PointHistory::where('point_histories.user_id', $userId)
-            ->whereBetween('point_histories.created_at', [$startDate, $endDate])
-            ->where('point_histories.subject_type', 'App\\Models\\BonusPenalty')
-            ->join('bonuses_penalties', 'point_histories.subject_id', '=', 'bonuses_penalties.id')
-            ->whereIn('bonuses_penalties.type', [BonusPenaltyType::BONUS, BonusPenaltyType::WELCOME_BONUS])
-            ->sum('point_histories.amount');
-    }
-
-    /**
-     * Calculate penalty points
-     */
-    protected function calculatePenaltyPoints(int $userId, $startDate, $endDate): int
-    {
-        return PointHistory::where('point_histories.user_id', $userId)
-            ->whereBetween('point_histories.created_at', [$startDate, $endDate])
-            ->where('point_histories.subject_type', 'App\\Models\\BonusPenalty')
-            ->join('bonuses_penalties', 'point_histories.subject_id', '=', 'bonuses_penalties.id')
-            ->where('bonuses_penalties.type', BonusPenaltyType::PENALTY)
-            ->sum('point_histories.amount');
-    }
-
-    /**
-     * Calculate transfers received by user
-     */
-    protected function calculateTransfersReceived(int $userId, $startDate, $endDate): int
-    {
-        return PointHistory::where('point_histories.user_id', $userId)
-            ->where('point_histories.subject_type', PointTransfer::class)
-            ->whereBetween('point_histories.created_at', [$startDate, $endDate])
-            ->join('point_transfers', function ($join) use ($userId) {
-                $join->on('point_histories.subject_id', '=', 'point_transfers.id')
-                    ->where('point_transfers.receiver_id', '=', $userId);
-            })
-            ->sum('point_histories.amount');
-    }
-
-    /**
-     * Calculate transfers sent by user (including fees)
-     */
-    protected function calculateTransfersSent(int $userId, $startDate, $endDate): int
-    {
-        return PointHistory::where('point_histories.user_id', $userId)
-            ->where('point_histories.subject_type', PointTransfer::class)
-            ->whereBetween('point_histories.created_at', [$startDate, $endDate])
-            ->join('point_transfers', function ($join) use ($userId) {
-                $join->on('point_histories.subject_id', '=', 'point_transfers.id')
-                    ->where('point_transfers.sender_id', '=', $userId);
-            })
-            ->sum('point_histories.amount');
-    }
-
-    /**
-     * Get transfers sent by user in current month
-     */
-    protected function getTransfersSentThisMonth(int $userId): int
-    {
-        $startOfMonth = now()->startOfMonth();
-        $now = now();
-
-        return PointHistory::where('point_histories.user_id', $userId)
-            ->where('point_histories.subject_type', PointTransfer::class)
-            ->whereBetween('point_histories.created_at', [$startOfMonth, $now])
-            ->join('point_transfers', function ($join) use ($userId) {
-                $join->on('point_histories.subject_id', '=', 'point_transfers.id')
-                    ->where('point_transfers.sender_id', '=', $userId);
-            })
-            ->sum('point_histories.amount');
-    }
-
-    /**
      * Calculate maximum transferable points (30% of last month's gains)
      */
     public function getMaxTransferablePoints(int $userId): array
     {
-        $pointsGainedLastMonth = $this->getPointsGainedLastMonth($userId);
-        $maxTransferable = (int) floor($pointsGainedLastMonth * self::MAX_TRANSFER_PERCENTAGE);
-
-        return [
-            'points_gained_last_month' => $pointsGainedLastMonth,
-            'max_transferable' => $maxTransferable,
-        ];
+        return $this->limitCalculator->getMaxTransferablePoints($userId);
     }
 
     /**
@@ -403,10 +306,17 @@ class PointTransferService
                 'receiver' => $receiver,
                 'transfer_limit' => $transferLimit,
             ];
-        } catch (\Exception $e) {
+        } catch (BusinessRuleException $e) {
             return [
                 'valid' => false,
                 'errors' => [$e->getMessage()],
+            ];
+        } catch (\Exception $e) {
+            report($e);
+
+            return [
+                'valid' => false,
+                'errors' => [__('messages.error_occurred')],
             ];
         }
     }
@@ -444,7 +354,7 @@ class PointTransferService
         }
 
         $transferLimit = $this->getMaxTransferablePoints($senderId);
-        $transfersSentThisMonth = $this->getTransfersSentThisMonth($senderId);
+        $transfersSentThisMonth = $this->limitCalculator->getTransfersSentThisMonth($senderId);
         $totalTransferAmount = $transfersSentThisMonth + $points;
 
         if ($totalTransferAmount > $transferLimit['max_transferable']) {

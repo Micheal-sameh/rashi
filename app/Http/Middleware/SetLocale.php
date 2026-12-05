@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\App;
 
 class SetLocale
 {
+    private const SUPPORTED_LOCALES = ['en', 'ar'];
+
     public function handle(Request $request, Closure $next)
     {
         // Default locale
@@ -18,14 +20,18 @@ class SetLocale
         if ($request->is('api/*')) {
             $acceptLang = $request->header('Accept-Language');
             if ($acceptLang) {
-                $locale = substr(explode(',', $acceptLang)[0], 0, 2); // Normalize
+                $locale = strtolower(substr(explode(',', $acceptLang)[0], 0, 2)); // Normalize
             }
         } else {
             // For web requests, use route parameter or session fallback.
             // Request::route() ignores its $default argument whenever no route has
             // been resolved yet (e.g. during global middleware, or on a 404), so the
             // fallback must be applied with ?? instead of passed as the 2nd argument.
-            $locale = $request->route('lang') ?? session('lang', $defaultLocale);
+            $locale = (string) ($request->route('lang') ?? session('lang', $defaultLocale));
+        }
+
+        if (! in_array($locale, self::SUPPORTED_LOCALES, true)) {
+            $locale = $defaultLocale;
         }
 
         // Apply locale and store in session

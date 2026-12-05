@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\BonusPenaltyStatus;
 use App\Enums\BonusPenaltyType;
 use App\Events\BonusPenaltyCreated;
+use App\Models\BonusPenalty;
 use App\Models\PointHistory;
 use App\Repositories\BonusPenaltyRepository;
 use App\Repositories\UserRepository;
@@ -64,6 +65,8 @@ class BonusPenaltyService
                 $this->processPoints($bonusPenalty);
             }
 
+            $this->forgetPendingCount();
+
             DB::commit();
 
             return $bonusPenalty;
@@ -86,35 +89,52 @@ class BonusPenaltyService
      */
     public function approve($bonusPenalty)
     {
-        try {
-            DB::beginTransaction();
+        return DB::transaction(function () use ($bonusPenalty) {
+            $bonusPenalty = $this->lockPending($bonusPenalty);
 
             $bonusPenalty->status = BonusPenaltyStatus::APPLIED;
             $bonusPenalty->approved_by = auth()->id();
             $bonusPenalty->save();
 
-            // Process points
             $this->processPoints($bonusPenalty);
-
-            DB::commit();
+            $this->forgetPendingCount();
 
             return $bonusPenalty;
-        } catch (\Exception $e) {
-            DB::rollBack();
-            throw $e;
-        }
+        });
     }
 
     /**
-     * Reject a bonus/penalty
+     * Reject (delete) a pending bonus/penalty
      */
     public function reject($bonusPenalty)
     {
-        $bonusPenalty->status = BonusPenaltyStatus::REJECTED;
-        $bonusPenalty->approved_by = auth()->id();
-        $bonusPenalty->save();
+        return DB::transaction(function () use ($bonusPenalty) {
+            $bonusPenalty = $this->lockPending($bonusPenalty);
 
-        return $bonusPenalty;
+            $bonusPenalty->delete();
+            $this->forgetPendingCount();
+
+            return $bonusPenalty;
+        });
+    }
+
+    /**
+     * Re-load the row under a write lock and ensure it is still pending
+     */
+    protected function lockPending($bonusPenalty): BonusPenalty
+    {
+        $locked = BonusPenalty::whereKey($bonusPenalty->getKey())->lockForUpdate()->firstOrFail();
+
+        if ($locked->status != BonusPenaltyStatus::PENDING_APPROVAL) {
+            throw new \DomainException('This bonus/penalty has already been processed.');
+        }
+
+        return $locked;
+    }
+
+    protected function forgetPendingCount(): void
+    {
+        DB::afterCommit(fn () => Cache::forget('layout.pending_approvals'));
     }
 
     /**
@@ -150,14 +170,20 @@ class BonusPenaltyService
      */
     protected function processPoints($bonusPenalty)
     {
-        // Add to point history
-        PointHistory::addRecord($bonusPenalty);
-
         // Update user points
         $this->userRepository->bonusAndPenalty($bonusPenalty);
 
-        // Fire event to send notification (async)
-        event(new BonusPenaltyCreated($bonusPenalty));
+        // Add to point history (snapshots the post-change balance)
+        PointHistory::addRecord($bonusPenalty);
+
+        // Notify only once the surrounding transaction has committed
+        DB::afterCommit(function () use ($bonusPenalty) {
+            try {
+                event(new BonusPenaltyCreated($bonusPenalty));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
     }
 
     /**

@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AdminLoginRequest;
 use App\Http\Requests\AdminQrLoginRequest;
-use App\Models\User;
+use App\Services\AdminAuthService;
 use App\Services\QrCodeCredentialsService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 
@@ -18,6 +19,11 @@ class AuthController extends Controller
 
     public function login(AdminLoginRequest $request)
     {
+        // The password-login form is only rendered outside production
+        // (resources/views/auth/login.blade.php); enforce the same rule
+        // server-side so the endpoint can't be reached directly in prod.
+        abort_unless(! app()->isProduction(), 404);
+
         $credentials = $request->only('membership_code', 'password');
         $remember = $request->boolean('remember');
 
@@ -43,7 +49,7 @@ class AuthController extends Controller
             ->withErrors(['membership_code' => __('auth.failed')]);
     }
 
-    public function loginWithQr(AdminQrLoginRequest $request, QrCodeCredentialsService $qrCodeCredentialsService)
+    public function loginWithQr(AdminQrLoginRequest $request, QrCodeCredentialsService $qrCodeCredentialsService, AdminAuthService $adminAuthService)
     {
         try {
             $credentials = $qrCodeCredentialsService->decode($request->qr_code);
@@ -51,9 +57,9 @@ class AuthController extends Controller
             return redirect()->back()->withErrors(['qr_code' => __('messages.invalid_qr_code')]);
         }
 
-        $user = User::where('membership_code', $credentials['membership_code'])->first();
+        $user = $adminAuthService->findAdminByMembershipCode($credentials['membership_code']);
 
-        if (! $user || ! $user->hasRole(['admin'])) {
+        if (! $user) {
             return redirect()->back()->withErrors(['qr_code' => __('messages.unauthorized')]);
         }
 
@@ -65,9 +71,11 @@ class AuthController extends Controller
             ->with('show_install_prompt', true);
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
         Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect()->route('loginPage');
     }

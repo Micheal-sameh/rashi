@@ -44,11 +44,11 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 // Route::group(['middleware' => 'setlocale'], function () {
 Route::group(['prefix' => 'auth'], function () {
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::post('/refresh', [AuthController::class, 'refresh']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:login');
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
-    Route::post('/sso/login', [SsoAuthController::class, 'login']);
+    Route::post('/sso/login', [SsoAuthController::class, 'login'])->middleware('throttle:login');
 });
 
 Route::group(['middleware' => ['auth:sanctum', 'check.competition', 'cache.auth.user']], function () {
@@ -83,12 +83,12 @@ Route::group(['middleware' => ['auth:sanctum', 'check.competition', 'cache.auth.
     Route::group(['prefix' => 'orders'], function () {
         Route::get('/', [OrderController::class, 'index']);
         Route::get('/my-orders', [OrderController::class, 'myOrders']);
-        Route::post('/', [OrderController::class, 'create']);
+        Route::post('/', [OrderController::class, 'create'])->middleware('throttle:20,1');
     });
 
     Route::group(['prefix' => 'bonus-penalties'], function () {
         Route::get('/', [BonusPenaltyController::class, 'index']);
-        Route::post('/', [BonusPenaltyController::class, 'store']);
+        Route::post('/', [BonusPenaltyController::class, 'store'])->middleware('throttle:20,1');
         Route::get('/{id}', [BonusPenaltyController::class, 'show']);
     });
 
@@ -96,8 +96,8 @@ Route::group(['middleware' => ['auth:sanctum', 'check.competition', 'cache.auth.
         Route::get('/my-transfers', [PointTransferController::class, 'myTransfers']);
         Route::get('/family-members', [PointTransferController::class, 'getFamilyMembers']);
         Route::get('/max-transferable', [PointTransferController::class, 'getMaxTransferablePoints']);
-        Route::post('/request', [PointTransferController::class, 'requestTransfer']);
-        Route::post('/validate', [PointTransferController::class, 'validateTransfer']);
+        Route::post('/request', [PointTransferController::class, 'requestTransfer'])->middleware('throttle:10,1');
+        Route::post('/validate', [PointTransferController::class, 'validateTransfer'])->middleware('throttle:30,1');
         Route::get('/{id}', [PointTransferController::class, 'show']);
     });
 
@@ -119,7 +119,7 @@ Route::group(['middleware' => ['auth:sanctum', 'check.competition', 'cache.auth.
     Route::get('/info-videos', [InfoVideoController::class, 'index']);
 });
 
-Route::get('/quizzes/dropdown/{id}', [QuizController::class, 'dropdown']);
+Route::get('/quizzes/dropdown/{id}', [QuizController::class, 'dropdown'])->middleware('auth:sanctum');
 Route::get('/versions', [SettingController::class, 'getVersions']);
 
 // });

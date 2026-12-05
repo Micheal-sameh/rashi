@@ -13,6 +13,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Excel as ExcelWriter;
@@ -23,86 +24,119 @@ class ProcessCompetitionLeaderboardExport implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public $tries = 3;
+
+    // Must stay below the queue connection's retry_after (600).
+    public $timeout = 540;
+
     public function __construct(
         protected int $competitionId,
         protected array $userIds = [],
         protected $groupId = null
     ) {}
 
+    public function backoff(): array
+    {
+        return [60, 300, 600];
+    }
+
+    public function failed(\Throwable $exception): void
+    {
+        Log::error('Queued leaderboard export failed permanently: '.$exception->getMessage(), [
+            'competition_id' => $this->competitionId,
+            'group_id' => $this->groupId,
+        ]);
+    }
+
     public function handle(CompetitionService $competitionService): void
     {
-        try {
-            $leaderboardData = $competitionService->getLeaderboardExportData(
-                $this->competitionId,
-                $this->userIds,
-                $this->groupId
-            );
 
-            $competition = $leaderboardData['competition'];
-            $userStats = $leaderboardData['userStats'];
-            $groupRankings = $leaderboardData['groupRankings'];
-            $selectedGroupName = $leaderboardData['selectedGroupName'];
-            $baseFileName = $leaderboardData['baseFileName'];
-            $groupId = $leaderboardData['groupId'];
+        $leaderboardData = $competitionService->getLeaderboardExportData(
+            $this->competitionId,
+            $this->userIds,
+            $this->groupId
+        );
 
-            $pdfFileName = $baseFileName.' - leaderboard.pdf';
-            $excelFileName = $baseFileName.' - leaderboard.xlsx';
+        $competition = $leaderboardData['competition'];
+        $userStats = $leaderboardData['userStats'];
+        $groupRankings = $leaderboardData['groupRankings'];
+        $selectedGroupName = $leaderboardData['selectedGroupName'];
+        $baseFileName = $leaderboardData['baseFileName'];
+        $groupId = $leaderboardData['groupId'];
 
-            $logo = Setting::where('name', 'logo')->first();
+        $pdfFileName = $baseFileName.' - leaderboard.pdf';
+        $excelFileName = $baseFileName.' - leaderboard.xlsx';
 
-            $mpdf = new Mpdf([
-                'mode' => 'utf-8',
-                'format' => 'A4',
-                'default_font' => 'arial',
-            ]);
+        $logo = Setting::where('name', 'logo')->first();
 
-            $html = view('competitions.leaderboard_pdf', compact('competition', 'userStats', 'groupRankings', 'logo'))->render();
-            $mpdf->WriteHTML($html);
+        $mpdf = new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4',
+            'default_font' => 'arial',
+        ]);
 
-            $pdfContent = $mpdf->Output('', \Mpdf\Output\Destination::STRING_RETURN);
-            $excelContent = Excel::raw(
-                new CompetitionLeaderboardExport($competition, $userStats, $groupRankings),
-                ExcelWriter::XLSX
-            );
+        $html = view('competitions.leaderboard_pdf', compact('competition', 'userStats', 'groupRankings', 'logo'))->render();
+        $mpdf->WriteHTML($html);
 
-            $googleDrive = new GoogleDriveService;
-            $pdfDriveLink = $googleDrive->uploadFile($pdfContent, $pdfFileName, 'application/pdf')['link'] ?? null;
-            $excelDriveLink = $googleDrive->uploadFile(
-                $excelContent,
-                $excelFileName,
-                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-            )['link'] ?? null;
+        $pdfContent = $mpdf->Output('', \Mpdf\Output\Destination::STRING_RETURN);
+        $excelContent = Excel::raw(
+            new CompetitionLeaderboardExport($competition, $userStats, $groupRankings),
+            ExcelWriter::XLSX
+        );
 
-            $adminQuery = User::query()->role('admin');
-            if ($groupId) {
-                $adminQuery->whereHas('groups', function ($query) use ($groupId) {
-                    $query->where('groups.id', $groupId);
-                });
-            }
+        $googleDrive = new GoogleDriveService;
+        $pdfDriveLink = $googleDrive->uploadFile($pdfContent, $pdfFileName, 'application/pdf')['link'] ?? null;
+        $excelDriveLink = $googleDrive->uploadFile(
+            $excelContent,
+            $excelFileName,
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )['link'] ?? null;
 
-            $adminEmails = $adminQuery->pluck('email')->filter()->unique()->values();
-
-            if ($adminEmails->isEmpty()) {
-                $adminEmails = User::query()->role('admin')->pluck('email')->filter()->unique()->values();
-            }
-
-            foreach ($adminEmails as $email) {
-                Mail::to($email)->send(new CompetitionLeaderboardExportMail(
-                    $competition,
-                    $selectedGroupName,
-                    $pdfDriveLink,
-                    $excelDriveLink,
-                    $pdfContent,
-                    $excelContent,
-                    $pdfFileName,
-                    $excelFileName
-                ));
-            }
-        } catch (\Throwable $exception) {
-            Log::error('Queued leaderboard export upload/email failed: '.$exception->getMessage(), [
-                'competition_id' => $this->competitionId,
-                'group_id' => $this->groupId,
-            ]);
+        $adminQuery = User::query()->role('admin');
+        if ($groupId) {
+            $adminQuery->whereHas('groups', function ($query) use ($groupId) {
+                $query->where('groups.id', $groupId);
+            });
         }
+
+        $adminEmails = $adminQuery->pluck('email')->filter()->unique()->values();
+
+        if ($adminEmails->isEmpty()) {
+            // Never fall back to all admins: that could leak one group's leaderboard to unrelated admins.
+            Log::warning('Leaderboard export has no admin recipients, skipping email.', [
+                'competition_id' => $this->competitionId,
+                'group_id' => $groupId,
+            ]);
+
+            return;
+        }
+
+        // Recipients already emailed by a previous attempt of this job are skipped.
+        $cacheKey = 'leaderboard_export_sent:'.($this->job?->uuid() ?? md5($this->competitionId.'|'.$groupId.'|'.implode(',', $this->userIds)));
+        $sent = Cache::get($cacheKey, []);
+
+        foreach ($adminEmails as $email) {
+            if (in_array($email, $sent, true)) {
+                continue;
+            }
+
+            // Sent synchronously: attachments are in-memory data, so queueing would bloat the payload.
+            Mail::to($email)->send(new CompetitionLeaderboardExportMail(
+                $competition,
+                $selectedGroupName,
+                $pdfDriveLink,
+                $excelDriveLink,
+                $pdfContent,
+                $excelContent,
+                $pdfFileName,
+                $excelFileName
+            ));
+
+            $sent[] = $email;
+            Cache::put($cacheKey, $sent, now()->addHours(2));
+        }
+
+        Cache::forget($cacheKey);
+
     }
 }

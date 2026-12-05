@@ -1,13 +1,23 @@
+x-php-image: &php-image
+  image: rashi-php:latest
+  build:
+    args:
+      user: rashi
+      uid: 1001
+    context: ./docker/php
+    dockerfile: Dockerfile
+
 services:
   app:
-    build:
-      args:
-        user: rashi
-        uid: 1001
-      context: ./docker/php
-      dockerfile: Dockerfile
+    <<: *php-image
     container_name: rashi
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'exit(@fsockopen(\"127.0.0.1\", 9000) ? 0 : 1);'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     working_dir: /var/www/rashi
     ports:
       - 127.0.0.1:1601:9000
@@ -19,16 +29,40 @@ services:
       - central_net
 
   queue:
-    build:
-      args:
-        user: rashi
-        uid: 1001
-      context: ./docker/php
-      dockerfile: Dockerfile
+    <<: *php-image
     container_name: rashi-queue
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qa queue[:]work /proc/[0-9]*/cmdline"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     working_dir: /var/www/rashi
     command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+    stop_grace_period: 60s
+    volumes:
+      - ./:/var/www/rashi
+      - ./docker/php/custom.ini:/usr/local/etc/php/conf.d/custom.ini
+    networks:
+      - rashi
+      - central_net
+    depends_on:
+      - app
+
+  scheduler:
+    <<: *php-image
+    container_name: rashi-scheduler
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qa schedule[:]work /proc/[0-9]*/cmdline"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    working_dir: /var/www/rashi
+    command: php artisan schedule:work
+    stop_grace_period: 60s
     volumes:
       - ./:/var/www/rashi
       - ./docker/php/custom.ini:/usr/local/etc/php/conf.d/custom.ini
@@ -39,14 +73,15 @@ services:
       - app
 
   reverb:
-    build:
-      args:
-        user: rashi
-        uid: 1001
-      context: ./docker/php
-      dockerfile: Dockerfile
+    <<: *php-image
     container_name: rashi-reverb
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'exit(@fsockopen(\"127.0.0.1\", 8080) ? 0 : 1);'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     working_dir: /var/www/rashi
     command: php artisan reverb:start --host=0.0.0.0 --port=8080
     ports:

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -34,7 +35,7 @@ class QuizQuestion extends Model implements HasMedia
 
     public function userAnswer()
     {
-        return $this->belongsTo(UserAnswer::class, 'id', 'quiz_question_id');
+        return $this->hasOne(UserAnswer::class)->where('user_id', Auth::id());
     }
 
     public function userAnswers()

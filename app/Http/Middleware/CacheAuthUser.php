@@ -20,7 +20,9 @@ class CacheAuthUser
         if ($user) {
             $cacheKey = 'auth_user_'.$user->id;
             if (! Cache::has($cacheKey)) {
-                Cache::put($cacheKey, $user->load(['groups']), now()->addMinutes(10));
+                $cached = clone $user->load(['groups']);
+                unset($cached->password, $cached->remember_token);
+                Cache::put($cacheKey, $cached, now()->addMinutes(10));
             }
         }
 

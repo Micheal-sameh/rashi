@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SendNotificationRequest;
-use App\Models\Group;
+use App\Repositories\GroupRepository;
 use App\Repositories\NotificationRepository;
 use App\Repositories\UserRepository;
 
@@ -11,7 +11,8 @@ class NotificationController extends Controller
 {
     public function __construct(
         protected NotificationRepository $notificationRepository,
-        protected UserRepository $userRepository
+        protected UserRepository $userRepository,
+        protected GroupRepository $groupRepository
     ) {}
 
     public function index()
@@ -24,7 +25,7 @@ class NotificationController extends Controller
     public function create()
     {
         $users = $this->userRepository->dropdown();
-        $groups = Group::select('id', 'name')->get();
+        $groups = $this->groupRepository->dropdown();
 
         return view('notifications.create', compact('users', 'groups'));
     }
@@ -36,8 +37,7 @@ class NotificationController extends Controller
         if ($request->target_type === 'user') {
             $userIds = [$request->user_id];
         } elseif ($request->target_type === 'group') {
-            $group = Group::findOrFail($request->group_id);
-            $userIds = $group->users->pluck('id')->toArray();
+            $userIds = $this->groupRepository->findOrFail($request->group_id)->users->pluck('id')->toArray();
         }
 
         $this->notificationRepository->createNotificationForUsers($userIds, __('messages.manual_notification_prefix').' '.$request->message);
