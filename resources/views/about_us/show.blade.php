@@ -14,7 +14,7 @@
     <div class="card">
         <div class="card-body">
             <!-- Show the saved HTML as a real rendered page -->
-            {!! \App\Support\HtmlSanitizer::clean((string) $aboutUs->value) !!}
+            {{ \App\Support\HtmlSanitizer::render($aboutUs->value) }}
         </div>
     </div>
 

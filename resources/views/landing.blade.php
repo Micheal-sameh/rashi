@@ -269,13 +269,9 @@
     <div>
       <span class="eyebrow">{{ __('messages.app_tagline') }}</span>
       @php
-        $headline = str_replace(
-            [':points', ':prizes'],
-            ['<em>'.e(__('messages.landing_hero_points')).'</em>', '<em>'.e(__('messages.landing_hero_prizes')).'</em>'],
-            e(__('messages.landing_hero_headline'))
-        );
+        $headlineParts = preg_split('/(:points|:prizes)/', __('messages.landing_hero_headline'), -1, PREG_SPLIT_DELIM_CAPTURE);
       @endphp
-      <h1>{!! $headline !!}</h1>
+      <h1>@foreach ($headlineParts as $part)@if ($part === ':points')<em>{{ __('messages.landing_hero_points') }}</em>@elseif ($part === ':prizes')<em>{{ __('messages.landing_hero_prizes') }}</em>@else{{ $part }}@endif@endforeach</h1>
       <p class="lead">{{ str_replace(':app', config('app.name', 'Rashi'), __('messages.landing_hero_lead')) }}</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="{{ route('loginPage') }}">{{ __('messages.login') }} →</a>

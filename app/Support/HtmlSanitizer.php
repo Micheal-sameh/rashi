@@ -4,6 +4,7 @@ namespace App\Support;
 
 use HTMLPurifier;
 use HTMLPurifier_Config;
+use Illuminate\Support\HtmlString;
 
 class HtmlSanitizer
 {
@@ -18,6 +19,14 @@ class HtmlSanitizer
     public static function clean(string $html): string
     {
         return static::purifier()->purify($html);
+    }
+
+    /**
+     * Sanitize and wrap as HtmlString so views can output it with {{ }}.
+     */
+    public static function render(?string $html): HtmlString
+    {
+        return new HtmlString(static::clean((string) $html));
     }
 
     private static function purifier(): HTMLPurifier
