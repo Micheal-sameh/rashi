@@ -138,16 +138,51 @@ class FamilyService
      */
     private function getAggregatedMemberData(string $memberIdsStr): array
     {
-        // Quiz statistics
-        $quizStats = DB::table('user_answers')
+        $bonusPenaltyData = collect($this->fetchLastBonusesAndPenalties($memberIdsStr));
+
+        return [
+            'quizzes_solved' => $this->fetchQuizStats($memberIdsStr),
+            'last_quiz' => $this->indexByUser($this->fetchLastQuizzes($memberIdsStr), fn ($q) => [
+                'name' => $q->name ?? 'N/A',
+                'date' => $q->answer_created_at ?? null,
+            ]),
+            'last_order' => $this->indexByUser($this->fetchLastOrders($memberIdsStr), fn ($o) => [
+                'reward' => $o->reward_name ?? 'N/A',
+                'date' => $o->created_at,
+            ]),
+            'last_bonus' => $this->indexByUser(
+                $bonusPenaltyData->where('type', BonusPenaltyType::BONUS),
+                fn ($b) => ['value' => $b->points, 'date' => $b->created_at]
+            ),
+            'last_penalty' => $this->indexByUser(
+                $bonusPenaltyData->where('type', BonusPenaltyType::PENALTY),
+                fn ($p) => ['value' => $p->points, 'date' => $p->created_at]
+            ),
+            'last_competition' => $this->indexByUser($this->fetchLastCompetitions($memberIdsStr), fn ($c) => [
+                'name' => $c->name ?? 'N/A',
+                'date' => $c->answer_created_at ?? null,
+            ]),
+        ];
+    }
+
+    private function indexByUser($rows, callable $format)
+    {
+        return collect($rows)->mapWithKeys(fn ($row) => [$row->user_id => $format($row)]);
+    }
+
+    private function fetchQuizStats(string $memberIdsStr)
+    {
+        return DB::table('user_answers')
             ->whereRaw("user_id IN ($memberIdsStr)")
             ->join('quiz_questions', 'user_answers.quiz_question_id', '=', 'quiz_questions.id')
             ->select('user_id', DB::raw('COUNT(DISTINCT quiz_questions.quiz_id) as count'))
             ->groupBy('user_id')
             ->pluck('count', 'user_id');
+    }
 
-        // Last quiz for each user (optimized with window function)
-        $lastQuizzes = DB::select("
+    private function fetchLastQuizzes(string $memberIdsStr): array
+    {
+        return DB::select("
             WITH ranked_answers AS (
                 SELECT
                     ua.user_id,
@@ -163,9 +198,11 @@ class FamilyService
             FROM ranked_answers
             WHERE rn = 1
         ");
+    }
 
-        // Last order for each user
-        $lastOrders = DB::select("
+    private function fetchLastOrders(string $memberIdsStr): array
+    {
+        return DB::select("
             WITH ranked_orders AS (
                 SELECT
                     o.user_id,
@@ -181,9 +218,11 @@ class FamilyService
             FROM ranked_orders
             WHERE rn = 1
         ", [OrderStatus::COMPLETED]);
+    }
 
-        // Last bonus and penalty (combined query)
-        $bonusPenaltyData = DB::select("
+    private function fetchLastBonusesAndPenalties(string $memberIdsStr): array
+    {
+        return DB::select("
             WITH ranked_bp AS (
                 SELECT
                     user_id,
@@ -204,9 +243,11 @@ class FamilyService
             BonusPenaltyType::BONUS,
             BonusPenaltyType::PENALTY,
         ]);
+    }
 
-        // Last competition for each user
-        $lastCompetitions = DB::select("
+    private function fetchLastCompetitions(string $memberIdsStr): array
+    {
+        return DB::select("
             WITH ranked_comp AS (
                 SELECT
                     ua.user_id,
@@ -223,45 +264,6 @@ class FamilyService
             FROM ranked_comp
             WHERE rn = 1
         ");
-
-        // Format results
-        return [
-            'quizzes_solved' => $quizStats,
-            'last_quiz' => collect($lastQuizzes)->mapWithKeys(fn ($q) => [
-                $q->user_id => [
-                    'name' => $q->name ?? 'N/A',
-                    'date' => $q->answer_created_at ?? null,
-                ],
-            ]),
-            'last_order' => collect($lastOrders)->mapWithKeys(fn ($o) => [
-                $o->user_id => [
-                    'reward' => $o->reward_name ?? 'N/A',
-                    'date' => $o->created_at,
-                ],
-            ]),
-            'last_bonus' => collect($bonusPenaltyData)
-                ->where('type', BonusPenaltyType::BONUS)
-                ->mapWithKeys(fn ($b) => [
-                    $b->user_id => [
-                        'value' => $b->points,
-                        'date' => $b->created_at,
-                    ],
-                ]),
-            'last_penalty' => collect($bonusPenaltyData)
-                ->where('type', BonusPenaltyType::PENALTY)
-                ->mapWithKeys(fn ($p) => [
-                    $p->user_id => [
-                        'value' => $p->points,
-                        'date' => $p->created_at,
-                    ],
-                ]),
-            'last_competition' => collect($lastCompetitions)->mapWithKeys(fn ($c) => [
-                $c->user_id => [
-                    'name' => $c->name ?? 'N/A',
-                    'date' => $c->answer_created_at ?? null,
-                ],
-            ]),
-        ];
     }
 
     /**

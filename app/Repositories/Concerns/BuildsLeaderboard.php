@@ -2,9 +2,6 @@
 
 namespace App\Repositories\Concerns;
 
-use App\Models\Group;
-use App\Models\User;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -12,159 +9,137 @@ use Illuminate\Support\Facades\DB;
  */
 trait BuildsLeaderboard
 {
+    private const LEADERBOARD_USER_COLUMNS = 'u.id, u.name, u.email, u.score, u.points, u.membership_code, u.phone';
+
     public function leaderboard($groupId = null)
     {
-        $userGroupIds = auth()->user()->groups->pluck('id')->toArray();
-        $isApi = request()->is('api/*');
-        $authUserId = auth()->id();
-
-        // Build the WHERE clause based on mode and group
-        $whereClause = '';
-        $bindings = [];
-
-        if ($isApi) {
-            if (isset($groupId)) {
-                // API + specific group
-                $whereClause = 'WHERE ug.group_id = ?';
-                $bindings[] = $groupId;
-            } else {
-                // API + user groups except 1
-                if (empty($userGroupIds)) {
-                    return collect();
-                }
-                $placeholders = implode(',', array_fill(0, count($userGroupIds), '?'));
-                $whereClause = "WHERE ug.group_id != 1 AND ug.group_id IN ($placeholders)";
-                $bindings = $userGroupIds;
-            }
-        } else {
-            if (isset($groupId)) {
-                // Web + specific group
-                $whereClause = 'WHERE ug.group_id = ?';
-                $bindings[] = $groupId;
-            } else {
-                // Web + no group → group 1 only
-                $whereClause = 'WHERE ug.group_id = 1';
-            }
+        if (! request()->is('api/*')) {
+            return $this->webLeaderboard($groupId);
         }
 
-        if ($isApi) {
-            // For API mode, get top 10 users + auth user if not in top 10
-            $usersTable = 'users';
-            $groupsTable = 'user_groups';
+        [$whereClause, $bindings] = $this->apiLeaderboardFilter($groupId);
 
-            // Get top 10 users with their rank
-            $top10Query = "
-            SELECT DISTINCT
-                u.id,
-                u.name,
-                u.email,
-                u.score,
-                u.points,
-                u.membership_code,
-                u.phone
-            FROM {$usersTable} u
-            INNER JOIN {$groupsTable} ug ON u.id = ug.user_id
+        if ($whereClause === null) {
+            return collect();
+        }
+
+        return $this->apiLeaderboard($whereClause, $bindings);
+    }
+
+    /**
+     * Build the WHERE clause and bindings for API mode.
+     * Returns [null, []] when the user has no groups to rank in.
+     */
+    private function apiLeaderboardFilter($groupId): array
+    {
+        if (isset($groupId)) {
+            return ['WHERE ug.group_id = ?', [$groupId]];
+        }
+
+        $userGroupIds = auth()->user()->groups->pluck('id')->toArray();
+
+        if (empty($userGroupIds)) {
+            return [null, []];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($userGroupIds), '?'));
+
+        return ["WHERE ug.group_id != 1 AND ug.group_id IN ($placeholders)", $userGroupIds];
+    }
+
+    /**
+     * API mode: top 10 users plus the authenticated user (if outside the top 10), each with their rank.
+     */
+    private function apiLeaderboard(string $whereClause, array $bindings)
+    {
+        $results = $this->topUsersWithAuthUser($whereClause, $bindings);
+        $ranks = $this->rankUsersByScore($whereClause, $bindings);
+
+        $userIds = collect($results)->pluck('id')->toArray();
+
+        $users = $this->model->whereIn('id', $userIds)
+            ->with('media')
+            ->get()
+            ->keyBy('id');
+
+        // Return users in the same order as the results, with ranks
+        return collect($userIds)->map(function ($id) use ($users, $ranks) {
+            $user = $users->get($id);
+            if ($user) {
+                $user->rank = $ranks[$id] ?? null;
+            }
+
+            return $user;
+        })->filter();
+    }
+
+    private function topUsersWithAuthUser(string $whereClause, array $bindings): array
+    {
+        $columns = self::LEADERBOARD_USER_COLUMNS;
+
+        $top10 = DB::select("
+            SELECT DISTINCT {$columns}
+            FROM users u
+            INNER JOIN user_groups ug ON u.id = ug.user_id
             {$whereClause}
             ORDER BY u.score DESC
             LIMIT 10
-        ";
+        ", $bindings);
 
-            $top10 = DB::select($top10Query, $bindings);
-            $top10Ids = collect($top10)->pluck('id')->toArray();
+        $authUserId = auth()->id();
 
-            // Check if auth user is in top 10
-            if (! in_array($authUserId, $top10Ids)) {
-                // Get auth user data
-                $authUserQuery = "
-                SELECT DISTINCT
-                    u.id,
-                    u.name,
-                    u.email,
-                    u.score,
-                    u.points,
-                    u.membership_code,
-                    u.phone
-                FROM {$usersTable} u
-                INNER JOIN {$groupsTable} ug ON u.id = ug.user_id
-                {$whereClause}
-                AND u.id = ?
-            ";
-
-                $authBindings = array_merge($bindings, [$authUserId]);
-                $authUser = DB::select($authUserQuery, $authBindings);
-
-                if (! empty($authUser)) {
-                    $results = array_merge($top10, $authUser);
-                } else {
-                    $results = $top10;
-                }
-            } else {
-                $results = $top10;
-            }
-
-            // Calculate ranks for all users in the group
-            $allUsersQuery = "
-            SELECT DISTINCT
-                u.id,
-                u.score
-            FROM {$usersTable} u
-            INNER JOIN {$groupsTable} ug ON u.id = ug.user_id
-            {$whereClause}
-            ORDER BY u.score DESC
-        ";
-
-            $allUsers = DB::select($allUsersQuery, $bindings);
-            $ranks = [];
-            foreach ($allUsers as $index => $user) {
-                $ranks[$user->id] = $index + 1;
-            }
-
-            // Convert to actual User models with relationships
-            $userIds = collect($results)->pluck('id')->toArray();
-
-            // Load actual User models with media relationship
-            $users = $this->model->whereIn('id', $userIds)
-                ->with('media')
-                ->get()
-                ->keyBy('id');
-
-            // Return users in the same order as the results with ranks
-            $orderedUsers = collect($userIds)->map(function ($id) use ($users, $ranks) {
-                $user = $users->get($id);
-                if ($user) {
-                    $user->rank = $ranks[$id] ?? null;
-                }
-
-                return $user;
-            })->filter();
-
-            return $orderedUsers;
+        if (in_array($authUserId, collect($top10)->pluck('id')->toArray())) {
+            return $top10;
         }
 
-        // Web mode: use your existing execute method
+        $authUser = DB::select("
+            SELECT DISTINCT {$columns}
+            FROM users u
+            INNER JOIN user_groups ug ON u.id = ug.user_id
+            {$whereClause}
+            AND u.id = ?
+        ", array_merge($bindings, [$authUserId]));
+
+        return array_merge($top10, $authUser);
+    }
+
+    /**
+     * Rank (1-based) of every user in the filtered group(s), keyed by user id.
+     */
+    private function rankUsersByScore(string $whereClause, array $bindings): array
+    {
+        $allUsers = DB::select("
+            SELECT DISTINCT u.id, u.score
+            FROM users u
+            INNER JOIN user_groups ug ON u.id = ug.user_id
+            {$whereClause}
+            ORDER BY u.score DESC
+        ", $bindings);
+
+        $ranks = [];
+        foreach ($allUsers as $index => $user) {
+            $ranks[$user->id] = $index + 1;
+        }
+
+        return $ranks;
+    }
+
+    private function webLeaderboard($groupId)
+    {
+        $targetGroupId = $groupId ?? 1;
+
         $query = $this->model->query()
             ->with('media')
             ->select('id', 'name', 'email', 'membership_code', 'score', 'points')
-            ->when(isset($groupId), function ($q) use ($groupId) {
-                $q->whereHas('groups', function ($g) use ($groupId) {
-                    $g->where('group_id', $groupId);
-                });
-            })
-            ->when(! isset($groupId), function ($q) {
-                $q->whereHas('groups', function ($g) {
-                    $g->where('group_id', '=', 1);
-                });
-            })
+            ->whereHas('groups', fn ($g) => $g->where('group_id', $targetGroupId))
             ->orderBy('score', 'desc');
 
         $users = $this->execute($query);
 
-        // Add rank to each user
         $users->each(function ($user, $index) {
             $user->rank = $index + 1;
         });
 
         return $users;
-
     }
 }

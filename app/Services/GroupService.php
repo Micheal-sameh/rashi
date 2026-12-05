@@ -58,14 +58,41 @@ class GroupService
     {
         $stages = $competitions->groupBy(fn ($competition) => optional($competition->start_at)->format('Y-m-d'))->values();
 
-        $nodeWidth = 270;
-        $nodeHeight = 88;
-        $gapX = 110;
-        $gapY = 20;
-        $rowGap = 90;
-        $paddingX = 30;
-        $paddingY = 50;
-        $maxStagesPerRow = 4;
+        $layout = [
+            'nodeWidth' => 270,
+            'nodeHeight' => 88,
+            'gapX' => 110,
+            'gapY' => 20,
+            'rowGap' => 90,
+            'paddingX' => 30,
+            'paddingY' => 50,
+            'maxStagesPerRow' => 4,
+        ];
+
+        $dimensions = $this->calculateChartDimensions($stages, $layout);
+        [$nodes, $stageAnchors] = $this->buildChartNodes($stages, $layout, $dimensions);
+        $edges = $this->buildChartEdges($nodes, $stageAnchors, $layout);
+
+        return [
+            'stagesCount' => $dimensions['stagesCount'],
+            'rowsCount' => $dimensions['rowsCount'],
+            'maxStagesPerRow' => $layout['maxStagesPerRow'],
+            'nodeWidth' => $layout['nodeWidth'],
+            'nodeHeight' => $layout['nodeHeight'],
+            'paddingX' => $layout['paddingX'],
+            'gapX' => $layout['gapX'],
+            'chartWidth' => $dimensions['chartWidth'],
+            'chartHeight' => $dimensions['chartHeight'],
+            'nodes' => $nodes,
+            'edges' => $edges,
+        ];
+    }
+
+    private function calculateChartDimensions($stages, array $layout): array
+    {
+        ['nodeWidth' => $nodeWidth, 'nodeHeight' => $nodeHeight, 'gapX' => $gapX, 'gapY' => $gapY,
+            'rowGap' => $rowGap, 'paddingX' => $paddingX, 'paddingY' => $paddingY,
+            'maxStagesPerRow' => $maxStagesPerRow] = $layout;
 
         $stagesCount = count($stages);
         $rowsCount = max((int) ceil($stagesCount / $maxStagesPerRow), 1);
@@ -77,8 +104,17 @@ class GroupService
         $chartWidth = max((int) (($longestRowStages * $nodeWidth) + (max($longestRowStages - 1, 0) * $gapX) + ($paddingX * 2)), 1000);
         $chartHeight = max((int) (($rowsCount * $maxStageHeight) + (max($rowsCount - 1, 0) * $rowGap) + ($paddingY * 2)), 340);
 
+        return compact('stagesCount', 'rowsCount', 'stageHeights', 'maxStageHeight', 'chartWidth', 'chartHeight');
+    }
+
+    private function buildChartNodes($stages, array $layout, array $dimensions): array
+    {
+        ['nodeWidth' => $nodeWidth, 'nodeHeight' => $nodeHeight, 'gapX' => $gapX, 'gapY' => $gapY,
+            'rowGap' => $rowGap, 'paddingX' => $paddingX, 'paddingY' => $paddingY,
+            'maxStagesPerRow' => $maxStagesPerRow] = $layout;
+        $maxStageHeight = $dimensions['maxStageHeight'];
+
         $nodes = [];
-        $edges = [];
         $stageAnchors = [];
 
         foreach ($stages as $stageIndex => $stage) {
@@ -87,7 +123,7 @@ class GroupService
             $isReverseRow = $rowIndex % 2 === 1;
             $colIndex = $isReverseRow ? ($maxStagesPerRow - 1 - $offsetInRow) : $offsetInRow;
 
-            $stageHeight = $stageHeights[$stageIndex];
+            $stageHeight = $dimensions['stageHeights'][$stageIndex];
             $rowTop = $paddingY + ($rowIndex * ($maxStageHeight + $rowGap));
             $startY = (int) ($rowTop + (($maxStageHeight - $stageHeight) / 2));
             $x = (int) ($paddingX + ($colIndex * ($nodeWidth + $gapX)));
@@ -100,94 +136,93 @@ class GroupService
 
             foreach ($stage->values() as $nodeIndex => $competition) {
                 $y = (int) ($startY + ($nodeIndex * ($nodeHeight + $gapY)));
-                $styles = $this->statusStyle($competition->status);
-                [$lineOne, $lineTwo] = $this->splitNameLines($competition->name);
-
-                $nodes[$stageIndex][] = [
-                    'id' => $competition->id,
-                    'x' => $x,
-                    'y' => $y,
-                    'fill' => $styles['fill'],
-                    'stroke' => $styles['stroke'],
-                    'hdr' => $styles['hdr'],
-                    'txt' => $styles['txt'],
-                    'statusLabel' => $styles['label'],
-                    'lineOne' => $lineOne,
-                    'lineTwo' => $lineTwo,
-                    'dateText' => optional($competition->start_at)->format('Y-m-d').' → '.optional($competition->end_at)->format('Y-m-d'),
-                ];
+                $nodes[$stageIndex][] = $this->buildChartNode($competition, $x, $y);
             }
         }
 
+        return [$nodes, $stageAnchors];
+    }
+
+    private function buildChartNode($competition, int $x, int $y): array
+    {
+        $styles = $this->statusStyle($competition->status);
+        [$lineOne, $lineTwo] = $this->splitNameLines($competition->name);
+
+        return [
+            'id' => $competition->id,
+            'x' => $x,
+            'y' => $y,
+            'fill' => $styles['fill'],
+            'stroke' => $styles['stroke'],
+            'hdr' => $styles['hdr'],
+            'txt' => $styles['txt'],
+            'statusLabel' => $styles['label'],
+            'lineOne' => $lineOne,
+            'lineTwo' => $lineTwo,
+            'dateText' => optional($competition->start_at)->format('Y-m-d').' → '.optional($competition->end_at)->format('Y-m-d'),
+        ];
+    }
+
+    private function buildChartEdges(array $nodes, array $stageAnchors, array $layout): array
+    {
+        $edges = [];
+
         for ($stageIndex = 1; $stageIndex < count($nodes); $stageIndex++) {
-            $fromAnchor = $stageAnchors[$stageIndex - 1];
-            $toAnchor = $stageAnchors[$stageIndex];
-            $sameRow = $fromAnchor['row'] === $toAnchor['row'];
+            $sameRow = $stageAnchors[$stageIndex - 1]['row'] === $stageAnchors[$stageIndex]['row'];
 
             foreach (($nodes[$stageIndex - 1] ?? []) as $from) {
                 foreach (($nodes[$stageIndex] ?? []) as $to) {
-                    if ($sameRow) {
-                        $fromToRight = $to['x'] >= $from['x'];
-                        $fromX = $fromToRight ? ($from['x'] + $nodeWidth) : $from['x'];
-                        $toX = $fromToRight ? $to['x'] : ($to['x'] + $nodeWidth);
-                        $fromY = $from['y'] + ($nodeHeight / 2);
-                        $toY = $to['y'] + ($nodeHeight / 2);
-                        $curveOffset = 42;
-
-                        $edges[] = [
-                            'd' => sprintf(
-                                'M%s,%s C%s,%s %s,%s %s,%s',
-                                $fromX,
-                                $fromY,
-                                $fromToRight ? $fromX + $curveOffset : $fromX - $curveOffset,
-                                $fromY,
-                                $fromToRight ? $toX - $curveOffset : $toX + $curveOffset,
-                                $toY,
-                                $toX,
-                                $toY
-                            ),
-                        ];
-
-                        continue;
-                    }
-
-                    $fromX = $from['x'] + ($nodeWidth / 2);
-                    $fromY = $from['y'] + $nodeHeight;
-                    $toX = $to['x'] + ($nodeWidth / 2);
-                    $toY = $to['y'];
-                    $midYUp = $fromY + 28;
-                    $midYDown = $toY - 28;
-
-                    $edges[] = [
-                        'd' => sprintf(
-                            'M%s,%s C%s,%s %s,%s %s,%s',
-                            $fromX,
-                            $fromY,
-                            $fromX,
-                            $midYUp,
-                            $toX,
-                            $midYDown,
-                            $toX,
-                            $toY
-                        ),
-                    ];
+                    $edges[] = ['d' => $sameRow
+                        ? $this->sameRowEdgePath($from, $to, $layout)
+                        : $this->crossRowEdgePath($from, $to, $layout)];
                 }
             }
         }
 
-        return [
-            'stagesCount' => $stagesCount,
-            'rowsCount' => $rowsCount,
-            'maxStagesPerRow' => $maxStagesPerRow,
-            'nodeWidth' => $nodeWidth,
-            'nodeHeight' => $nodeHeight,
-            'paddingX' => $paddingX,
-            'gapX' => $gapX,
-            'chartWidth' => $chartWidth,
-            'chartHeight' => $chartHeight,
-            'nodes' => $nodes,
-            'edges' => $edges,
-        ];
+        return $edges;
+    }
+
+    private function sameRowEdgePath(array $from, array $to, array $layout): string
+    {
+        $curveOffset = 42;
+
+        $fromToRight = $to['x'] >= $from['x'];
+        $fromX = $fromToRight ? ($from['x'] + $layout['nodeWidth']) : $from['x'];
+        $toX = $fromToRight ? $to['x'] : ($to['x'] + $layout['nodeWidth']);
+        $fromY = $from['y'] + ($layout['nodeHeight'] / 2);
+        $toY = $to['y'] + ($layout['nodeHeight'] / 2);
+
+        return sprintf(
+            'M%s,%s C%s,%s %s,%s %s,%s',
+            $fromX,
+            $fromY,
+            $fromToRight ? $fromX + $curveOffset : $fromX - $curveOffset,
+            $fromY,
+            $fromToRight ? $toX - $curveOffset : $toX + $curveOffset,
+            $toY,
+            $toX,
+            $toY
+        );
+    }
+
+    private function crossRowEdgePath(array $from, array $to, array $layout): string
+    {
+        $fromX = $from['x'] + ($layout['nodeWidth'] / 2);
+        $fromY = $from['y'] + $layout['nodeHeight'];
+        $toX = $to['x'] + ($layout['nodeWidth'] / 2);
+        $toY = $to['y'];
+
+        return sprintf(
+            'M%s,%s C%s,%s %s,%s %s,%s',
+            $fromX,
+            $fromY,
+            $fromX,
+            $fromY + 28,
+            $toX,
+            $toY - 28,
+            $toX,
+            $toY
+        );
     }
 
     private function statusStyle(int $status): array
