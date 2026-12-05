@@ -104,22 +104,7 @@
                                             <td class="ps-4 py-3">
                                                 <div class="d-flex align-items-center gap-3">
                                                     <div class="position-relative">
-                                                        @if ($reward->hasMedia('rewards_images'))
-                                                            <img src="{{ $reward->getFirstMediaUrl('rewards_images') }}"
-                                                                alt="{{ $reward->name }}" class="rounded-3 shadow-sm"
-                                                                width="60" height="60"
-                                                                style="object-fit: cover; cursor: pointer;"
-                                                                onclick="openImageModal({{ $reward->id }})">
-                                                            <div class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-1"
-                                                                style="width: 24px; height: 24px;">
-                                                                <i class="fa fa-eye fa-xs"></i>
-                                                            </div>
-                                                        @else
-                                                            <div class="bg-gradient-primary rounded-3 d-flex align-items-center justify-content-center text-white"
-                                                                style="width: 60px; height: 60px;">
-                                                                <i class="fa fa-gift fa-lg"></i>
-                                                            </div>
-                                                        @endif
+                                                        @include('rewards._image', ['reward' => $reward, 'size' => 60])
                                                     </div>
                                                     <div>
                                                         <h6 class="fw-semibold mb-1">{{ $reward->name }}</h6>
@@ -225,21 +210,7 @@
                                 <div class="card-body p-0">
                                     <div class="d-flex align-items-start p-4">
                                         <div class="position-relative me-3">
-                                            @if ($reward->hasMedia('rewards_images'))
-                                                <img src="{{ $reward->getFirstMediaUrl('rewards_images') }}"
-                                                    alt="{{ $reward->name }}" class="rounded-3 shadow-sm" width="80"
-                                                    height="80" style="object-fit: cover; cursor: pointer;"
-                                                    onclick="openImageModal({{ $reward->id }})">
-                                                <div class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-1"
-                                                    style="width: 20px; height: 20px;">
-                                                    <i class="fa fa-eye fa-2xs"></i>
-                                                </div>
-                                            @else
-                                                <div class="bg-gradient-primary rounded-3 d-flex align-items-center justify-content-center text-white"
-                                                    style="width: 80px; height: 80px;">
-                                                    <i class="fa fa-gift fa-lg"></i>
-                                                </div>
-                                            @endif
+                                            @include('rewards._image', ['reward' => $reward, 'size' => 80])
                                         </div>
                                         <div class="flex-grow-1">
                                             <div class="d-flex justify-content-between align-items-start mb-2">

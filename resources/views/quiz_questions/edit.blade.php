@@ -63,13 +63,7 @@
                     </div>
 
                     <!-- Points -->
-                    <div class="mb-4">
-                        <label for="points" class="form-label">
-                            <i class="fa fa-star text-warning me-1"></i> {{ __('messages.points') }}
-                        </label>
-                        <input type="number" name="points" id="points" class="form-control"
-                            value="{{ old('points', $question->points) }}" min="1" required>
-                    </div>
+                    @include('quiz_questions._points_field', ['value' => old('points', $question->points)])
 
                     <!-- Answers -->
                     <div class="card rounded-4 bg-light border-0 mb-4">
@@ -82,31 +76,7 @@
                             <div id="answersContainer">
                                 @foreach ($question?->answers as $index => $answer)
                                     @php $i = $index + 1; @endphp
-                                    <div class="answer-row row align-items-center mb-3">
-                                        <div class="col-7">
-                                            <input type="text" name="answers[{{ $i }}]"
-                                                class="form-control answer-input"
-                                                placeholder="{{ __('messages.answer') }} {{ $i }}"
-                                                value="{{ old("answers.$i", $answer->answer) }}" required>
-                                        </div>
-                                        <div class="col-3 text-end">
-                                            <div class="form-check form-check-inline">
-                                                <input class="form-check-input" type="radio" name="correct"
-                                                    value="{{ $i }}"
-                                                    {{ old('correct', $answer->is_correct) == 1 ? 'checked' : '' }} required>
-                                                <label class="form-check-label fw-bold text-success">
-                                                    <i class="fa fa-check-circle me-1"></i> {{ __('messages.correct') }}
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div class="col-2 text-end">
-                                            @if ($i > 2)
-                                                <button type="button" class="btn btn-sm btn-outline-danger remove-answer">
-                                                    <i class="fa fa-trash"></i>
-                                                </button>
-                                            @endif
-                                        </div>
-                                    </div>
+                                    @include('quiz_questions._answer_row', ['i' => $i, 'value' => old("answers.$i", $answer->answer), 'checked' => old('correct', $answer->is_correct) == 1])
                                 @endforeach
                             </div>
 

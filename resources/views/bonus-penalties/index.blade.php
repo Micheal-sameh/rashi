@@ -32,18 +32,10 @@
                         @forelse($bonusPenalties as $bonusPenalty)
                             <tr>
                                 <td>
-                                    <span class="text-gradient fw-semibold user-detail" style="cursor:pointer;"
-                                        data-name="{{ $bonusPenalty->user->name ?? '' }}"
-                                        data-membership_code="{{ $bonusPenalty->user->membership_code ?? '' }}"
-                                        data-phone="{{ $bonusPenalty->user->phone ?? '' }}">
-                                        {{ $bonusPenalty->user->name ?? '' }}
-                                    </span>
+                                    @include('bonus-penalties._user_link')
                                 </td>
                                 <td>
-                                    <span
-                                        class="badge {{ $bonusPenalty->type == \App\Enums\BonusPenaltyType::BONUS ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
-                                        {{ \App\Enums\BonusPenaltyType::getStringValue($bonusPenalty->type) }}
-                                    </span>
+                                    @include('bonus-penalties._type_badge')
                                 </td>
                                 <td>{{ $bonusPenalty->points }}</td>
                                 <td>{{ $bonusPenalty->reason }}</td>
@@ -74,16 +66,8 @@
                 <div class="card rounded-4 shadow-soft mb-3">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start mb-2">
-                            <span class="text-gradient user-detail fw-semibold" style="cursor:pointer;"
-                                data-name="{{ $bonusPenalty->user->name ?? '' }}"
-                                data-membership_code="{{ $bonusPenalty->user->membership_code ?? '' }}"
-                                data-phone="{{ $bonusPenalty->user->phone ?? '' }}">
-                                {{ $bonusPenalty->user->name ?? '' }}
-                            </span>
-                            <span
-                                class="badge {{ $bonusPenalty->type == \App\Enums\BonusPenaltyType::BONUS ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
-                                {{ \App\Enums\BonusPenaltyType::getStringValue($bonusPenalty->type) }}
-                            </span>
+                            @include('bonus-penalties._user_link')
+                            @include('bonus-penalties._type_badge')
                         </div>
 
                         <div class="row g-2 mb-2">

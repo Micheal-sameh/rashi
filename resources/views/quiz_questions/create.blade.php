@@ -56,13 +56,7 @@
                     </div>
 
                     <!-- Points -->
-                    <div class="mb-4">
-                        <label for="points" class="form-label">
-                            <i class="fa fa-star text-warning me-1"></i> {{ __('messages.points') }}
-                        </label>
-                        <input type="number" name="points" id="points" class="form-control" value="{{ old('points') }}"
-                            min="1" required>
-                    </div>
+                    @include('quiz_questions._points_field', ['value' => old('points')])
 
                     <!-- Answers -->
                     <div class="card rounded-4 bg-light border-0 mb-4">
@@ -74,31 +68,7 @@
 
                             <div id="answersContainer">
                                 @for ($i = 1; $i <= 2; $i++)
-                                    <div class="answer-row row align-items-center mb-3">
-                                        <div class="col-7">
-                                            <input type="text" name="answers[{{ $i }}]"
-                                                class="form-control answer-input"
-                                                placeholder="{{ __('messages.answer') }} {{ $i }}"
-                                                value="{{ old("answers.$i") }}" required>
-                                        </div>
-                                        <div class="col-3 text-end">
-                                            <div class="form-check form-check-inline">
-                                                <input class="form-check-input" type="radio" name="correct"
-                                                    value="{{ $i }}"
-                                                    {{ old('correct') == $i ? 'checked' : ($i == 1 ? 'checked' : '') }} required>
-                                                <label class="form-check-label fw-bold text-success">
-                                                    <i class="fa fa-check-circle me-1"></i> {{ __('messages.correct') }}
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div class="col-2 text-end">
-                                            @if ($i > 2)
-                                                <button type="button" class="btn btn-sm btn-outline-danger remove-answer">
-                                                    <i class="fa fa-trash"></i>
-                                                </button>
-                                            @endif
-                                        </div>
-                                    </div>
+                                    @include('quiz_questions._answer_row', ['i' => $i, 'value' => old("answers.$i"), 'checked' => old('correct') == $i || ($i == 1 && !old('correct'))])
                                 @endfor
                             </div>
 
