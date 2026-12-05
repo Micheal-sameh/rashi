@@ -271,8 +271,8 @@
       @php
         $headline = str_replace(
             [':points', ':prizes'],
-            ['<em>'.__('messages.landing_hero_points').'</em>', '<em>'.__('messages.landing_hero_prizes').'</em>'],
-            __('messages.landing_hero_headline')
+            ['<em>'.e(__('messages.landing_hero_points')).'</em>', '<em>'.e(__('messages.landing_hero_prizes')).'</em>'],
+            e(__('messages.landing_hero_headline'))
         );
       @endphp
       <h1>{!! $headline !!}</h1>
