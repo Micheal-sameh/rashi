@@ -22,7 +22,7 @@ class AuditLogController extends Controller
         $rawModelTypes = AuditLog::select('model_type')->distinct()->pluck('model_type');
 
         // Filter by model type: resolve the (few) distinct stored class names
-        // matching the input and use an exact IN lookup instead of LIKE '%…%'.
+        // matching the input and use an exact IN lookup on the indexed model_type column.
         if ($request->filled('model_type')) {
             $needle = mb_strtolower($request->model_type);
             $matching = $rawModelTypes
