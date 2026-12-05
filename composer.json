@@ -32,6 +32,7 @@
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.16",
         "fakerphp/faker": "^1.9.1",
+        "larastan/larastan": "^3.16",
         "laravel/pint": "~1.22.0",
         "laravel/sail": "^1.18",
         "mockery/mockery": "^1.4.4",
@@ -68,7 +69,8 @@
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
-        ]
+        ],
+        "analyse": "phpstan analyse --memory-limit=1G"
     },
     "extra": {
         "laravel": {

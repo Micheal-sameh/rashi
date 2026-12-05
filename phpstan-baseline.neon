@@ -1,0 +1,1123 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Argument of an invalid type Illuminate\\Routing\\RouteCollectionInterface supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Console/Commands/AnalyzeN1Queries.php
+
+		-
+			message: '#^Parameter \#1 \$value of function count expects array\|Countable, Illuminate\\Routing\\RouteCollectionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Console/Commands/AnalyzeN1Queries.php
+
+		-
+			message: '#^Parameter \#2 \$arguments of method Illuminate\\Console\\Command\:\:call\(\) expects array, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Console/Commands/AnalyzeN1Queries.php
+
+		-
+			message: '#^Part \$issues \(non\-empty\-list\<array\{route\: mixed, query_count\: int\<0, max\>\}\>\) of encapsed string cannot be cast to string\.$#'
+			identifier: encapsedStringPart.nonString
+			count: 1
+			path: app/Console/Commands/AnalyzeN1Queries.php
+
+		-
+			message: '#^Match arm comparison between ''array''\|''boolean''\|''double''\|''NULL''\|''object''\|''resource''\|''resource \(closed\)''\|''string''\|''unknown type'' and ''float'' is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/DTOs/DTO.php
+
+		-
+			message: '#^Instanceof between Illuminate\\Http\\Request and Illuminate\\Http\\Request will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 2
+			path: app/Exceptions/Handler.php
+
+		-
+			message: '#^Instanceof between Throwable and Illuminate\\Database\\QueryException will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Exceptions/Handler.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Exceptions/Handler.php
+
+		-
+			message: '#^Method App\\Exports\\UsersExport\:\:query\(\) has invalid return type Laravel\\Scout\\Builder\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Exports/UsersExport.php
+
+		-
+			message: '#^Relation ''groups'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Exports/UsersExport.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Collection\:\:load\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Helpers/QueryOptimizer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Api/SettingController.php
+
+		-
+			message: '#^Relation ''groups'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/SsoAuthController.php
+
+		-
+			message: '#^Relation ''stage'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Api/SsoAuthController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\AuditLog model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/AuditLogController.php
+
+		-
+			message: '#^Undefined variable\: \$request$#'
+			identifier: variable.undefined
+			count: 2
+			path: app/Http/Controllers/ForgotPasswordController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/GroupController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/GroupController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$users\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/NotificationController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/OrderController.php
+
+		-
+			message: '#^Parameter \#1 \$view of function view expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/PointTransferController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type App\\Http\\Requests\\UpdateSettingRequest\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/SettingController.php
+
+		-
+			message: '#^Relation ''groups'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Middleware/CacheAuthUser.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AnswerResource\:\:\$answer\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AnswerResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AnswerResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\AnswerResource\:\:isUserAnswer\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/AnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BonusPenaltyResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BonusPenaltyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BonusPenaltyResource\:\:\$creator\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BonusPenaltyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BonusPenaltyResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BonusPenaltyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BonusPenaltyResource\:\:\$points\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BonusPenaltyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BonusPenaltyResource\:\:\$reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BonusPenaltyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BonusPenaltyResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BonusPenaltyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BonusPenaltyResource\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BonusPenaltyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompetitionResource\:\:\$end_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompetitionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompetitionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompetitionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompetitionResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompetitionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompetitionResource\:\:\$start_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompetitionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompetitionResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompetitionResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\CompetitionResource\:\:getFirstMediaUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/CompetitionResource.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(\\Illuminate\\Http\\Request\)\: Unexpected token "\\n     \* ", expected variable at offset 95 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: app/Http/Resources/EnumResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\InfoVideoResource\:\:\$appear\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/InfoVideoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\InfoVideoResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/InfoVideoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\InfoVideoResource\:\:\$link\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/InfoVideoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\InfoVideoResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/InfoVideoResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LeaderBoardResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LeaderBoardResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LeaderBoardResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LeaderBoardResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LeaderBoardResource\:\:\$score\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LeaderBoardResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\LeaderBoardResource\:\:getFirstMediaUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/LeaderBoardResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ModelAnswerResource\:\:\$is_correct\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ModelAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OrderResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OrderResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OrderResource\:\:\$points\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OrderResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OrderResource\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OrderResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OrderResource\:\:\$reward\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OrderResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OrderResource\:\:\$servant\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OrderResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\OrderResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/OrderResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuizQuestionResource\:\:\$answers\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/QuizQuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuizQuestionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuizQuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuizQuestionResource\:\:\$points\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuizQuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuizQuestionResource\:\:\$question\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuizQuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuizQuestionResource\:\:\$quiz\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/QuizQuestionResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\QuizQuestionResource\:\:getFirstMediaUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/QuizQuestionResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\QuizQuestionResource\:\:hasMedia\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/QuizQuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuizResource\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuizResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuizResource\:\:\$date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuizResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuizResource\:\:\$help\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuizResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuizResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuizResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuizResource\:\:\$isSolved\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuizResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuizResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuizResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RewardResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RewardResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RewardResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RewardResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RewardResource\:\:\$points\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RewardResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\RewardResource\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/RewardResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\RewardResource\:\:getFirstMediaUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/RewardResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SocialMediaResource\:\:\$icon\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SocialMediaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SocialMediaResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SocialMediaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SocialMediaResource\:\:\$link\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SocialMediaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SocialMediaResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SocialMediaResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserNotificationResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserNotificationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserNotificationResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserNotificationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserNotificationResource\:\:\$is_read\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserNotificationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserNotificationResource\:\:\$notification\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Http/Resources/UserNotificationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserNotificationResource\:\:\$read_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserNotificationResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$groups\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$membership_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$points\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$roles\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$score\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$stage\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\UserResource\:\:getFirstMediaUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserSummaryResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserSummaryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserSummaryResource\:\:\$membership_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserSummaryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserSummaryResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserSummaryResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\UserSummaryResource\:\:getFirstMediaUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/UserSummaryResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\:\:\$groups\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/CheckCompetitionsJob.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\:\:\$quizzes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/CheckCompetitionsJob.php
+
+		-
+			message: '#^Relation ''groups'' is not found in App\\Models\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Jobs/CheckCompetitionsJob.php
+
+		-
+			message: '#^Relation ''quizzes'' is not found in App\\Models\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Jobs/CheckCompetitionsJob.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/CheckTodaysQuizAnswersJob.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\:\:\$questions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/CheckTodaysQuizAnswersJob.php
+
+		-
+			message: '#^Relation ''competition'' is not found in App\\Models\\Quiz model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Jobs/CheckTodaysQuizAnswersJob.php
+
+		-
+			message: '#^Relation ''questions'' is not found in App\\Models\\Quiz model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Jobs/CheckTodaysQuizAnswersJob.php
+
+		-
+			message: '#^Relation ''groups'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Jobs/ProcessCompetitionLeaderboardExport.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Competition\>\:\:\$groups\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Jobs/SendCompetitionFinishedReports.php
+
+		-
+			message: '#^Relation ''groups'' is not found in App\\Models\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Jobs/SendCompetitionFinishedReports.php
+
+		-
+			message: '#^Relation ''quizzes'' is not found in App\\Models\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Jobs/SendCompetitionFinishedReports.php
+
+		-
+			message: '#^Left side of \|\| is always true\.$#'
+			identifier: booleanOr.leftAlwaysTrue
+			count: 1
+			path: app/Listeners/SendBonusPenaltyNotification.php
+
+		-
+			message: '#^Match expression does not handle remaining values\: int\<min, 0\>\|int\<4, max\>$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Listeners/SendBonusPenaltyNotification.php
+
+		-
+			message: '#^Right side of \|\| is always true\.$#'
+			identifier: booleanOr.rightAlwaysTrue
+			count: 1
+			path: app/Listeners/SendBonusPenaltyNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PointHistory\:\:\$subject\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/PointHistory.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Order\:\:\$reward\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/RewardHistory.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Returns\:\:\$reward\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/RewardHistory.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\User\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Repositories/CompetitionRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Repositories/CompetitionRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:withApiRelations\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/CompetitionRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:addMedia\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Repositories/CompetitionRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:clearMediaCollection\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/CompetitionRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:groups\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Repositories/CompetitionRepository.php
+
+		-
+			message: '#^Parameter \#1 \$competition of class App\\Events\\CompetitionStatusUpdated constructor expects App\\Models\\Competition, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Repositories/CompetitionRepository.php
+
+		-
+			message: '#^Parameter \#1 \$competition of class App\\Events\\CompetitionStatusUpdated constructor expects App\\Models\\Competition, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Repositories/CompetitionRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$users\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/GroupRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:users\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Repositories/GroupRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\InfoVideoRepository\:\:store\(\) should return App\\Models\\InfoVideo but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/InfoVideoRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\InfoVideoRepository\:\:update\(\) should return App\\Models\\InfoVideo but returns Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/InfoVideoRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\NotificationRepository\:\:createNotification\(\) should return App\\Models\\Notification but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/NotificationRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:withApiRelations\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Repositories/OrderRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\OrderRepository\:\:lockPending\(\) should return App\\Models\\Order but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/OrderRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$total_credit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/PointHistoryRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$total_debit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/PointHistoryRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/QuestionAnswerRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$answers\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/QuizQuestionRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/QuizQuestionRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$questions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/QuizRepository.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$groups\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Repositories/RewardRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/RewardRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:addMedia\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/RewardRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/SettingRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:addMedia\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/SettingRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:getFirstMediaUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/SettingRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:getMedia\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/SettingRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\SocialMediaRepository\:\:updateLink\(\) should return App\\Models\\SocialMedia but returns Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/SocialMediaRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:markAsRead\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/UserNotificationRepository.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$groups\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$membership_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rank\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$roles\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:role\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:addMedia\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:assignRole\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:groups\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:syncRoles\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\UserRepository\:\:updateOrCreate\(\) should return App\\Models\\User but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/UserRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$points\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Rules/CanBuyRewardRule.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$quantity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Rules/CanBuyRewardRule.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Rules/CanBuyRewardRule.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Rules/CanSolveQuizRule.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$isSolved\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Rules/CanSolveQuizRule.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Rules/CheckCanDeleteOrderRule.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Rules/CheckIsActiveRule.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuizQuestion\:\:\$quiz\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Rules/CheckIsActiveRule.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Rules/SettingValidatorRule.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Rules/SettingValidatorRule.php
+
+		-
+			message: '#^Relation ''groups'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/CompetitionService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/CompetitionService.php
+
+		-
+			message: '#^Parameter \#1 \$sender of method App\\Services\\PointTransferService\:\:validateFamilyCodesForValidation\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/PointTransferService.php
+
+		-
+			message: '#^Parameter \#1 \$sender of method App\\Services\\PointTransferService\:\:validatePointsForValidation\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/PointTransferService.php
+
+		-
+			message: '#^Parameter \#2 \$receiver of method App\\Services\\PointTransferService\:\:validateFamilyCodesForValidation\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/PointTransferService.php
+
+		-
+			message: '#^Relation ''creator'' is not found in App\\Models\\PointTransfer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/PointTransferService.php
+
+		-
+			message: '#^Relation ''receiver'' is not found in App\\Models\\PointTransfer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/PointTransferService.php
+
+		-
+			message: '#^Relation ''sender'' is not found in App\\Models\\PointTransfer model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/PointTransferService.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/QrCodeCredentialsService.php
+
+		-
+			message: '#^Method App\\Repositories\\QuizQuestionRepository\:\:store\(\) invoked with 1 parameter, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Services/QuizQuestionService.php
+
+		-
+			message: '#^Cannot call method load\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Services/QuizService.php
+
+		-
+			message: '#^Method App\\Services\\RefreshTokenService\:\:rotateByPlain\(\) should return array\{string, App\\Models\\User\} but returns array\{mixed, Illuminate\\Database\\Eloquent\\Model\|null\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/RefreshTokenService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\RewardRepository\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/RewardService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuizQuestion\:\:\$answers\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/UserAnswerService.php
+
+		-
+			message: '#^Relation ''answers'' is not found in App\\Models\\QuizQuestion model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/UserAnswerService.php
+
+		-
+			message: '#^Relation ''groups'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: '#^Unsafe access to private property App\\Support\\HtmlSanitizer\:\:\$purifier through static\:\:\.$#'
+			identifier: staticClassAccess.privateProperty
+			count: 3
+			path: app/Support/HtmlSanitizer.php
+
+		-
+			message: '#^Unsafe call to private method App\\Support\\HtmlSanitizer\:\:purifier\(\) through static\:\:\.$#'
+			identifier: staticClassAccess.privateMethod
+			count: 1
+			path: app/Support/HtmlSanitizer.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Traits/Auditable.php
+
+		-
+			message: '#^Trait App\\Traits\\HasEagerLoadScopes is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: app/Traits/HasEagerLoadScopes.php
