@@ -37,21 +37,23 @@ class SettingRepository extends BaseRepository
 
     public function update($settings, $files)
     {
-        foreach ($settings as $key => $setting) {
-            $mainSetting = $this->findById($key);
-            if ($mainSetting->type == 'file' && $files) {
-                $newFile = $files[$key]['value'];
-                $existingMedia = $mainSetting->getFirstMedia('app_logo');
-                if ($existingMedia) {
+        $models = $this->model->newQuery()
+            ->with('media')
+            ->whereIn('id', array_keys($settings))
+            ->get()
+            ->keyBy('id');
 
-                    $existingMedia->delete();
-                }
-                $mainSetting->addMedia($newFile)
+        foreach ($settings as $key => $setting) {
+            $mainSetting = $models->get($key);
+            abort_if($mainSetting === null, 404);
+
+            if ($mainSetting->type == 'file' && $files) {
+                $mainSetting->getMedia('app_logo')->each->delete();
+                $mainSetting->addMedia($files[$key]['value'])
                     ->toMediaCollection('app_logo');
             } else {
-                $mainSetting->update([
-                    'value' => $setting['value'] ?? null,
-                ]);
+                // save() only hits the database when the value actually changed
+                $mainSetting->fill(['value' => $setting['value'] ?? null])->save();
             }
         }
     }
