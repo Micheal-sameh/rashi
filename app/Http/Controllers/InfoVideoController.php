@@ -21,7 +21,7 @@ class InfoVideoController extends Controller
 
     public function create()
     {
-        $appearanceStatuses = AppearanceStatus::all();
+        $appearanceStatuses = AppearanceStatus::options();
 
         return view('info-videos.create', compact('appearanceStatuses'));
     }
@@ -36,7 +36,7 @@ class InfoVideoController extends Controller
     public function edit($id)
     {
         $infoVideo = $this->infoVideoService->show($id);
-        $appearanceStatuses = AppearanceStatus::all();
+        $appearanceStatuses = AppearanceStatus::options();
 
         return view('info-videos.edit', compact('infoVideo', 'appearanceStatuses'));
     }

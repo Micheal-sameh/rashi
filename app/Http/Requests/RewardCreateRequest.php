@@ -13,7 +13,7 @@ class RewardCreateRequest extends FormRequest
             'name' => 'required|string',
             'quantity' => 'required|integer|gt:0',
             'points' => 'required|integer|gt:0',
-            'status' => 'required|in:'.implode(',', array_column(RewardStatus::all(), 'value')),
+            'status' => 'required|in:'.implode(',', array_column(RewardStatus::options(), 'value')),
             'image' => 'required|image|mimes:png,jpg,jpeg,jpg',
         ];
     }

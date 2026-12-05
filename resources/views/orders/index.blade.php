@@ -24,7 +24,7 @@
                         <label for="status" class="form-label">{{ __('messages.status') }}</label>
                         <select name="status" id="status" class="form-select">
                             <option value="">{{ __('messages.status') }}</option>
-                            @foreach (App\Enums\OrderStatus::all() as $value)
+                            @foreach (App\Enums\OrderStatus::options() as $value)
                                 <option value="{{ $value['value'] }}" {{ request('status') == $value['value'] ? 'selected' : '' }}>
                                     {{ $value['name'] }}
                                 </option>

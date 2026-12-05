@@ -39,7 +39,7 @@
                                     <label for="type" class="form-label">{{ __('messages.type') }} <span class="text-danger">*</span></label>
                                     <select name="type" id="type" class="form-select @error('type') is-invalid @enderror" required>
                                         <option value="">{{ __('messages.select_type') }}</option>
-                                        @foreach (App\Enums\BonusPenaltyType::all() as $value)
+                                        @foreach (App\Enums\BonusPenaltyType::options() as $value)
                                             <option value="{{ $value['value'] }}" {{ old('type') == $value['value'] ? 'selected' : '' }}>
                                                 {{ $value['name'] }}
                                             </option>

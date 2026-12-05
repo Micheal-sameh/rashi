@@ -22,7 +22,7 @@ class AppearanceStatus
         ],
     ];
 
-    public static function all(): array
+    public static function options(): array
     {
         $locale = App::isLocale('ar') ? 'ar' : 'en';
 

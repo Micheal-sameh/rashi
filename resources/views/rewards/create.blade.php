@@ -92,7 +92,7 @@
                                         name="status"
                                         required>
                                     <option value="" disabled selected>{{ __('messages.select_status') }}</option>
-                                    @foreach (collect(App\Enums\RewardStatus::all())->except([3, 1]) as $enum)
+                                    @foreach (collect(App\Enums\RewardStatus::options())->except([3, 1]) as $enum)
                                         <option value="{{ $enum['value'] }}"
                                                 {{ old('status') == $enum['value'] ? 'selected' : '' }}
                                                 data-color="{{ $enum['value'] == \App\Enums\RewardStatus::ACTIVE ? 'success' : ($enum['value'] == \App\Enums\RewardStatus::CANCELLED ? 'danger' : 'secondary') }}">
