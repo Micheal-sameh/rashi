@@ -2,7 +2,6 @@
 
 namespace App\Imports;
 
-use App\Models\Question;
 use App\Models\QuestionAnswer;
 use App\Models\Quiz;
 use App\Models\QuizQuestion;
@@ -23,105 +22,112 @@ class QuizImport implements ToCollection, WithHeadingRow, WithValidation
 
     public function collection(Collection $rows)
     {
-        DB::beginTransaction();
-
-        try {
+        DB::transaction(function () use ($rows) {
             $currentQuiz = null;
             $currentQuizName = null;
 
             foreach ($rows as $row) {
-                // Get quiz name from row
                 $quizName = trim($row['quiz_name']);
-                $quizDate = isset($row['date']) ? $row['date'] : null;
-                $helpUrl = isset($row['help']) ? trim($row['help']) : null;
 
-                // If quiz name changed or first row, handle quiz creation/retrieval
+                // Quiz name changed (or first row): fetch or create the quiz
                 if ($quizName !== $currentQuizName && ! empty($quizName)) {
-                    // Check if quiz already exists for this competition
-                    $currentQuiz = Quiz::where('name', $quizName)
-                        ->where('competition_id', $this->competitionId)
-                        ->first();
-
-                    // If quiz doesn't exist, create it
-                    if (! $currentQuiz) {
-                        // Parse the date
-                        $parsedDate = now();
-                        if ($quizDate) {
-                            try {
-                                // Check if it's an Excel serial date number
-                                if (is_numeric($quizDate)) {
-                                    $parsedDate = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($quizDate);
-                                } else {
-                                    $parsedDate = \Carbon\Carbon::parse($quizDate);
-                                }
-                            } catch (\Exception $e) {
-                                // If parsing fails, use current date
-                                $parsedDate = now();
-                            }
-                        }
-
-                        $currentQuiz = Quiz::create([
-                            'name' => $quizName,
-                            'date' => $parsedDate,
-                            'competition_id' => $this->competitionId,
-                            'help' => $helpUrl,
-                        ]);
-                    }
-
+                    $currentQuiz = $this->findOrCreateQuiz($quizName, $row);
                     $currentQuizName = $quizName;
                 }
 
-                // Skip if no valid quiz or no question
-                if (! $currentQuiz || empty(trim($row['question']))) {
-                    continue;
-                }
-
-                $questionText = (string) trim($row['question']);
-
-                // Check if question already exists for this quiz
-                $existingQuestion = QuizQuestion::where('quiz_id', $currentQuiz->id)
-                    ->where('question', $questionText)
-                    ->first();
-
-                // Skip if question already exists
-                if ($existingQuestion) {
-                    continue;
-                }
-
-                // Create the question
-                $question = QuizQuestion::create([
-                    'quiz_id' => $currentQuiz->id,
-                    'points' => (int) trim($row['points']),
-                    'question' => $questionText,
-                ]);
-
-                // Create answers (4 answers expected)
-                $answers = [];
-                $correctAnswer = (int) trim($row['correct']);
-
-                for ($i = 1; $i <= 4; $i++) {
-                    $answerKey = 'answer_'.$i;
-                    if (isset($row[$answerKey]) && $row[$answerKey] !== null && trim($row[$answerKey]) !== '') {
-                        $answers[] = [
-                            'quiz_question_id' => $question->id,
-                            'answer' => (string) trim($row[$answerKey]),
-                            'is_correct' => ($i === $correctAnswer) ? 1 : 0,
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ];
-                    }
-                }
-
-                if (! empty($answers)) {
-                    QuestionAnswer::insert($answers);
+                if ($currentQuiz) {
+                    $this->importQuestion($currentQuiz, $row);
                 }
             }
+        });
+    }
 
-            DB::commit();
-        } catch (\Exception $e) {
-            DB::rollBack();
-            throw $e;
+    protected function findOrCreateQuiz(string $quizName, $row): Quiz
+    {
+        $quiz = Quiz::where('name', $quizName)
+            ->where('competition_id', $this->competitionId)
+            ->first();
+
+        if ($quiz) {
+            return $quiz;
         }
+
+        return Quiz::create([
+            'name' => $quizName,
+            'date' => $this->parseDate($row['date'] ?? null),
+            'competition_id' => $this->competitionId,
+            'help' => isset($row['help']) ? trim($row['help']) : null,
+        ]);
+    }
+
+    protected function parseDate($quizDate)
+    {
+        if (! $quizDate) {
+            return now();
+        }
+
+        try {
+            if (is_numeric($quizDate)) {
+                return \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($quizDate);
+            }
+
+            return \Carbon\Carbon::parse($quizDate);
+        } catch (\Exception $e) {
+            return now();
+        }
+    }
+
+    protected function importQuestion(Quiz $quiz, $row): void
+    {
+        if (empty(trim($row['question']))) {
+            return;
+        }
+
+        $questionText = (string) trim($row['question']);
+
+        $exists = QuizQuestion::where('quiz_id', $quiz->id)
+            ->where('question', $questionText)
+            ->exists();
+
+        if ($exists) {
+            return;
+        }
+
+        $question = QuizQuestion::create([
+            'quiz_id' => $quiz->id,
+            'points' => (int) trim($row['points']),
+            'question' => $questionText,
+        ]);
+
+        $answers = $this->buildAnswers($question, $row);
+
+        if (! empty($answers)) {
+            QuestionAnswer::insert($answers);
+        }
+    }
+
+    protected function buildAnswers(QuizQuestion $question, $row): array
+    {
+        $answers = [];
+        $correctAnswer = (int) trim($row['correct']);
+
+        for ($i = 1; $i <= 4; $i++) {
+            $text = $row['answer_'.$i] ?? null;
+
+            if ($text === null || trim($text) === '') {
+                continue;
+            }
+
+            $answers[] = [
+                'quiz_question_id' => $question->id,
+                'answer' => (string) trim($text),
+                'is_correct' => ($i === $correctAnswer) ? 1 : 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+
+        return $answers;
     }
 
     public function rules(): array
