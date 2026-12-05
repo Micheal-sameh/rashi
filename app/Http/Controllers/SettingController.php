@@ -54,7 +54,7 @@ class SettingController extends Controller
         $route = request()->segment(1);
         $aboutUs = $this->settingService->getSettingByName($route);
 
-        return view('about_us.edit', compact('aboutUs'));
+        return view('about_us.edit', compact('aboutUs', 'route'));
     }
 
     public function updateAboutUs(UpdateContentPageRequest $request)
@@ -80,9 +80,9 @@ class SettingController extends Controller
     public function editTerms()
     {
         $route = request()->segment(1);
-        $terms = $this->settingService->getSettingByName($route);
+        $aboutUs = $this->settingService->getSettingByName($route);
 
-        return view('about_us.edit', compact('terms', 'route'));
+        return view('about_us.edit', compact('aboutUs', 'route'));
     }
 
     public function updateTerms(UpdateContentPageRequest $request)
