@@ -21,6 +21,14 @@
                 }
             } catch (e) {}
         })();
+
+        // Escape text (e.g. server messages, user-entered names) before it goes into innerHTML.
+        // Blade-translated strings are already escaped and must not go through this again.
+        window.escapeHtml = function (value) {
+            var div = document.createElement('div');
+            div.textContent = value == null ? '' : String(value);
+            return div.innerHTML;
+        };
     </script>
     <title>@yield('title', config('app.name'))</title>
 

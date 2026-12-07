@@ -436,7 +436,7 @@
                     const successModal = new bootstrap.Modal(document.getElementById('successModal'));
                     successModal.show();
                 } else {
-                    showToast(data.message || '{{ __("messages.failed_to_create_reward") }}', 'danger');
+                    showToast(data.message ? escapeHtml(data.message) : '{{ __("messages.failed_to_create_reward") }}', 'danger');
                 }
             })
             .catch(error => {
