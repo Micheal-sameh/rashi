@@ -89,6 +89,7 @@ return [
     'select_type' => 'Select Type',
     'unauthorized' => 'Unauthorized',
     'sso_unavailable' => 'The login service is temporarily unavailable. Please try again shortly.',
+    'sso_session_expired' => 'Your login session expired. Please try again.',
     'login_with_sso' => 'Login with Avarewase SSO',
     'wrong credentials' => 'Wrong credentials',
     'failed' => 'Failed',

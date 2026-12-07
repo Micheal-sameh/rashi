@@ -90,6 +90,7 @@ return [
     'select_type' => 'اختر النوع',
     'unauthorized' => 'ليس لديك صلاحيات',
     'sso_unavailable' => 'خدمة تسجيل الدخول غير متاحة حاليًا، يرجى المحاولة لاحقًا.',
+    'sso_session_expired' => 'انتهت صلاحية جلسة تسجيل الدخول، يرجى المحاولة مرة أخرى.',
     'login_with_sso' => 'تسجيل الدخول عبر Avarewase SSO',
     'wrong credentials' => 'بيانات الدخول غير صحيحة',
     'failed' => 'فشل',

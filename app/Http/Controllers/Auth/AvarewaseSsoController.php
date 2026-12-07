@@ -10,7 +10,6 @@ use App\Models\User;
 use Avarewase\SsoClient\Client\AvarewaseClient;
 use Avarewase\SsoClient\Events\AvarewaseUserAuthenticated;
 use Avarewase\SsoClient\Exceptions\AvarewaseConnectionException;
-use Avarewase\SsoClient\Exceptions\AvarewaseStateMismatchException;
 use Avarewase\SsoClient\Exceptions\AvarewaseTokenException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,8 +49,15 @@ class AvarewaseSsoController extends Controller
         $expectedState = $request->session()->pull(self::SESSION_STATE_KEY);
         $verifier = $request->session()->pull(self::SESSION_VERIFIER_KEY);
 
+        // A missing or mismatched state is usually benign (session expired,
+        // back button, callback opened in another tab) but may be a forged
+        // callback: either way, refuse it and send the user back to retry
+        // rather than surfacing an error page.
         if (! $expectedState || ! hash_equals($expectedState, (string) $request->query('state'))) {
-            throw new AvarewaseStateMismatchException('The Avarewase login state did not match.');
+            Log::info('Avarewase SSO login callback state mismatch.');
+
+            return redirect()->route('loginPage')
+                ->withErrors(['membership_code' => __('messages.sso_session_expired')]);
         }
 
         try {

@@ -29,7 +29,7 @@ return [
     |--------------------------------------------------------------------------
     | Accepted access-token audiences (mobile login)
     |--------------------------------------------------------------------------
-    | OAuth client IDs whose access tokens POST /api/sso/login will accept
+    | OAuth client IDs whose access tokens POST /api/auth/sso/login will accept
     | (checked against the token's `aud` claim by App\Auth\AvarewaseTokenAudience).
     | Defaults to the rashi mobile app's client ID — public anyway, it ships in
     | the app binary. Comma-separated to allow several (e.g. during a client
