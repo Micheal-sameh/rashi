@@ -13,20 +13,6 @@
 
     <div class="row justify-content-center">
         <div class="col-xl-8 col-lg-10">
-            <!-- Validation Errors -->
-            @if ($errors->any())
-                <div class="alert alert-danger rounded-4 mb-4">
-                    <div class="d-flex align-items-center gap-2 mb-3">
-                        <i class="fa fa-exclamation-triangle fa-lg"></i>
-                        <h5 class="mb-0 fw-bold">{{ __('messages.validation_errors') }}</h5>
-                    </div>
-                    <ul class="mb-0 ps-3">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
 
             <!-- Form Card -->
             <div class="card rounded-4 shadow-soft">
@@ -535,15 +521,6 @@
                 pointsInput.value = calculatedPoints;
             }
         });
-
-        // Session messages
-        @if (session('success'))
-            showToast('{{ session('success') }}', 'success');
-        @endif
-
-        @if (session('error'))
-            showToast('{{ session('error') }}', 'danger');
-        @endif
     });
 </script>
 @endsection

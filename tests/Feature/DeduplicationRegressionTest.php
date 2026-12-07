@@ -18,6 +18,7 @@ use App\Services\FirebaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
 use Mockery;
+use Tests\Concerns\CreatesRoleUsers;
 use Tests\TestCase;
 
 /**
@@ -25,7 +26,7 @@ use Tests\TestCase;
  */
 class DeduplicationRegressionTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreatesRoleUsers, RefreshDatabase;
 
     public function test_enum_helpers_return_locale_labels(): void
     {
@@ -36,6 +37,33 @@ class DeduplicationRegressionTest extends TestCase
 
         app()->setLocale('ar');
         $this->assertSame('مكافأة', BonusPenaltyType::getStringValue(BonusPenaltyType::BONUS));
+    }
+
+    public function test_order_pending_label_has_no_stray_whitespace(): void
+    {
+        app()->setLocale('en');
+
+        $this->assertSame('Pending', OrderStatus::getStringValue(OrderStatus::PENDING));
+    }
+
+    public function test_reward_pages_show_flash_messages_once(): void
+    {
+        $this->withoutVite();
+        $admin = $this->makeAdmin();
+
+        foreach (['rewards.index', 'rewards.create'] as $route) {
+            foreach (['success', 'error'] as $type) {
+                $message = "Flash-{$type}-on-{$route}";
+
+                $html = $this->actingAs($admin)
+                    ->withSession([$type => $message])
+                    ->get(route($route))
+                    ->assertOk()
+                    ->getContent();
+
+                $this->assertSame(1, substr_count($html, $message), "{$type} message on {$route} should render once");
+            }
+        }
     }
 
     public function test_enum_rejects_unknown_value_with_its_own_name(): void

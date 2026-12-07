@@ -22,7 +22,7 @@ class OrderStatus
                 'ar' => 'مكتمل',
             ],
             self::PENDING => [
-                'en' => ' Pending',
+                'en' => 'Pending',
                 'ar' => 'قيد الانتظار',
             ],
             self::CANCELLED => [
