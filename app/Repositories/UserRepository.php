@@ -38,6 +38,14 @@ class UserRepository extends BaseRepository
         return $this->pagination ? $query->paginate($this->perPage) : $query->get();
     }
 
+    public function isLinkedToSso(string $membershipCode): bool
+    {
+        return $this->model->newQuery()
+            ->where('membership_code', $membershipCode)
+            ->whereNotNull('avarewase_sub')
+            ->exists();
+    }
+
     public function updateOrCreate(UserLoginDTO $input): User
     {
         $attributes = [

@@ -12,6 +12,16 @@ class UserService
         protected BonusPenaltyService $bonusPenaltyService
     ) {}
 
+    /**
+     * Whether this membership's account is linked to an Avarewase SSO
+     * identity. Such accounts may only log in through the SSO, which can
+     * revoke them; a QR-code login would bypass that revocation.
+     */
+    public function requiresSsoLogin(string $membershipCode): bool
+    {
+        return $this->userRepository->isLinkedToSso($membershipCode);
+    }
+
     public function updateOrcreate($input)
     {
         return DB::transaction(function () use ($input) {

@@ -29,6 +29,11 @@ class AuthController extends BaseController
         try {
             $credentials = collect($this->qrCodeCredentialsService->decode($request->qr_code));
 
+            // SSO-linked accounts must use /api/auth/sso/login instead.
+            if ($this->userService->requiresSsoLogin((string) $credentials->get('membership_code'))) {
+                return $this->apiErrorResponse(trans('messages.sso_login_required'), 403);
+            }
+
             $input = new UserLoginDTO(...$credentials->only(
                 'membership_code',
                 'name',

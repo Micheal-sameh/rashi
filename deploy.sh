@@ -68,6 +68,11 @@ fi
 echo "==> Caching config, routes, views"
 docker compose exec -T app php artisan optimize
 
+echo "==> Checking SSO logout configuration"
+if ! docker compose exec -T app php artisan sso:check-config; then
+    echo "    WARNING: revoked SSO users may stay logged in until the above is fixed in .env"
+fi
+
 echo "==> Restarting background workers"
 # Workers finish their current job, then exit; `restart: unless-stopped` brings them back with new code
 docker compose exec -T app php artisan queue:restart

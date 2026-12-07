@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Auth\AvarewaseSsoController;
 use App\Http\Requests\AdminLoginRequest;
 use App\Http\Requests\AdminQrLoginRequest;
 use App\Services\AdminAuthService;
@@ -51,6 +52,11 @@ class AuthController extends Controller
 
     public function loginWithQr(AdminQrLoginRequest $request, QrCodeCredentialsService $qrCodeCredentialsService, AdminAuthService $adminAuthService)
     {
+        // Like password login, QR login is a dev-only fallback: in production
+        // the dashboard is SSO-only, so that revoking an admin on the SSO
+        // can't be sidestepped by scanning a membership QR code instead.
+        abort_unless(! app()->isProduction(), 404);
+
         try {
             $credentials = $qrCodeCredentialsService->decode($request->qr_code);
         } catch (InvalidArgumentException) {
@@ -76,6 +82,8 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        AvarewaseSsoController::requireFreshSsoLogin($request);
 
         return redirect()->route('loginPage');
     }

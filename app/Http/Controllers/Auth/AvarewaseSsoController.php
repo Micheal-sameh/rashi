@@ -30,6 +30,8 @@ class AvarewaseSsoController extends Controller
 
     protected const SESSION_VERIFIER_KEY = 'avarewase_sso.code_verifier';
 
+    protected const SESSION_FORCE_LOGIN_KEY = 'avarewase_sso.force_login';
+
     public function __construct(protected AvarewaseClient $client) {}
 
     public function redirect(Request $request): RedirectResponse
@@ -41,13 +43,41 @@ class AvarewaseSsoController extends Controller
         $request->session()->put(self::SESSION_STATE_KEY, $state);
         $request->session()->put(self::SESSION_VERIFIER_KEY, $verifier);
 
-        return redirect()->away($this->client->authorizationUrl($state, $challenge));
+        $url = $this->client->authorizationUrl($state, $challenge);
+
+        // After a local logout, make the SSO ask for credentials again
+        // (OIDC prompt=login) instead of silently reusing its own session,
+        // so logging out here actually stops the next person at this
+        // browser from being signed straight back in.
+        if ($request->session()->pull(self::SESSION_FORCE_LOGIN_KEY)) {
+            $url .= '&'.http_build_query(['prompt' => 'login']);
+        }
+
+        return redirect()->away($url);
+    }
+
+    /**
+     * Called by the local logout flow, on the fresh post-logout session.
+     */
+    public static function requireFreshSsoLogin(Request $request): void
+    {
+        $request->session()->put(self::SESSION_FORCE_LOGIN_KEY, true);
     }
 
     public function callback(SsoCallbackRequest $request, RashiAvarewaseUserProvisioner $provisioner): RedirectResponse
     {
         $expectedState = $request->session()->pull(self::SESSION_STATE_KEY);
         $verifier = $request->session()->pull(self::SESSION_VERIFIER_KEY);
+
+        // The SSO reports a refused or failed authorization with `error`
+        // instead of `code`; access_denied means the user cancelled.
+        if ($request->filled('error')) {
+            Log::info('Avarewase SSO login callback returned an error.', ['error' => $request->query('error')]);
+
+            return redirect()->route('loginPage')->withErrors(['membership_code' => $request->query('error') === 'access_denied'
+                ? __('messages.sso_login_cancelled')
+                : __('auth.failed')]);
+        }
 
         // A missing or mismatched state is usually benign (session expired,
         // back button, callback opened in another tab) but may be a forged

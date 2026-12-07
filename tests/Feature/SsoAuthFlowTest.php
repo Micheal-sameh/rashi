@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\User;
+use App\Services\QrCodeCredentialsService;
 use App\Services\RefreshTokenService;
 use Avarewase\SsoClient\Client\AvarewaseClient;
 use Avarewase\SsoClient\DataObjects\AvarewaseTokens;
@@ -317,5 +319,84 @@ class SsoAuthFlowTest extends TestCase
         $this->postWebhook(['sub' => 'revoked-sub'], 'sha256=forged')->assertStatus(401);
 
         $this->assertDatabaseHas('refresh_tokens', ['user_id' => $user->id]);
+    }
+
+    // ---------------------------------------------------------------
+    // Gap fixes: callback errors, logout, QR bypass, config check
+    // ---------------------------------------------------------------
+
+    public function test_callback_where_the_user_cancelled_redirects_to_login(): void
+    {
+        $this->mock(AvarewaseClient::class, fn (MockInterface $mock) => $mock->shouldNotReceive('exchangeCodeForTokens'));
+
+        $this->withSession(['avarewase_sso.state' => 'the-state', 'avarewase_sso.code_verifier' => 'the-verifier'])
+            ->get(route('avarewase.callback', ['error' => 'access_denied', 'state' => 'the-state']))
+            ->assertRedirect(route('loginPage'))
+            ->assertSessionHasErrors(['membership_code' => __('messages.sso_login_cancelled')])
+            ->assertSessionMissing('avarewase_sso.state');
+
+        $this->assertGuest();
+    }
+
+    public function test_callback_with_another_sso_error_redirects_to_login(): void
+    {
+        $this->mock(AvarewaseClient::class, fn (MockInterface $mock) => $mock->shouldNotReceive('exchangeCodeForTokens'));
+
+        $this->get(route('avarewase.callback', ['error' => 'server_error', 'state' => 'x']))
+            ->assertRedirect(route('loginPage'))
+            ->assertSessionHasErrors(['membership_code' => __('auth.failed')]);
+    }
+
+    public function test_callback_with_neither_code_nor_error_redirects_to_login(): void
+    {
+        $this->get(route('avarewase.callback', ['state' => 'x']))
+            ->assertRedirect(route('loginPage'))
+            ->assertSessionHasErrors('code');
+    }
+
+    public function test_logout_makes_the_next_sso_login_prompt_for_credentials(): void
+    {
+        $this->actingAs($this->makeAdmin())->post(route('logout'))->assertRedirect(route('loginPage'));
+        $this->assertGuest();
+
+        $first = $this->get(route('avarewase.login'))->headers->get('Location');
+        parse_str((string) parse_url($first, PHP_URL_QUERY), $query);
+        $this->assertSame('login', $query['prompt'] ?? null);
+
+        // Only the first login after a logout is forced.
+        $second = $this->get(route('avarewase.login'))->headers->get('Location');
+        parse_str((string) parse_url($second, PHP_URL_QUERY), $query);
+        $this->assertArrayNotHasKey('prompt', $query);
+    }
+
+    public function test_web_qr_login_is_unavailable_in_production(): void
+    {
+        $this->app['env'] = 'production';
+
+        // CSRF checks re-engage outside the testing env; skip them to reach the controller.
+        $this->withoutMiddleware(VerifyCsrfToken::class)
+            ->post(route('login.qr'), ['qr_code' => 'anything'])->assertNotFound();
+    }
+
+    public function test_mobile_qr_login_is_refused_for_an_sso_linked_account(): void
+    {
+        $user = $this->makeUser(['avarewase_sub' => 'linked-sub']);
+        $this->mock(QrCodeCredentialsService::class, fn (MockInterface $mock) => $mock->shouldReceive('decode')
+            ->andReturn(['membership_code' => $user->membership_code, 'name' => 'Someone', 'groups' => []]));
+
+        $this->postJson('/api/auth/login', ['qr_code' => 'scanned'])
+            ->assertStatus(403)
+            ->assertJsonMissingPath('data.token');
+
+        $this->assertDatabaseMissing('refresh_tokens', ['user_id' => $user->id]);
+    }
+
+    public function test_check_config_flags_a_missing_webhook_secret_and_non_database_sessions(): void
+    {
+        config(['avarewase-sso.logout_webhook.secret' => null, 'session.driver' => 'file']);
+        $this->artisan('sso:check-config')->assertFailed();
+
+        config(['avarewase-sso.logout_webhook.secret' => 'secret', 'session.driver' => 'database']);
+        $this->artisan('sso:check-config')->assertSuccessful();
     }
 }
