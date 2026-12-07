@@ -114,21 +114,7 @@
                             <td>{{ $order->created_at->format('d-m-Y') }}</td>
                             <td>
                                 @if ($order->status !== \App\Enums\OrderStatus::COMPLETED && $order->status !== \App\Enums\OrderStatus::CANCELLED)
-                                    <!-- Receive Form -->
-                                    <form action="{{ route('orders.received', $order->id) }}" method="POST"
-                                        class="d-inline receive-order-form">
-                                        @csrf
-                                        @method('PUT')
-                                        <button type="submit" class="btn btn-success btn-sm">
-                                            <i class="fa fa-check me-1"></i>{{ __('messages.received') }}
-                                        </button>
-                                    </form>
-
-                                    <!-- Cancel Button -->
-                                    <button type="button" class="btn btn-danger btn-sm cancel-order"
-                                        data-id="{{ $order->id }}" data-url="{{ route('orders.cancel', $order->id) }}">
-                                        <i class="fa fa-times me-1"></i>{{ __('messages.cancel') }}
-                                    </button>
+                                    @include('orders.partials._actions')
                                 @endif
                             </td>
 
@@ -206,21 +192,7 @@
                         @if ($order->status !== \App\Enums\OrderStatus::COMPLETED && $order->status !== \App\Enums\OrderStatus::CANCELLED)
                             <div class="row mt-3">
                                 <div class="col-12">
-                                    <!-- Receive Form -->
-                                    <form action="{{ route('orders.received', $order->id) }}" method="POST"
-                                        class="d-inline receive-order-form">
-                                        @csrf
-                                        @method('PUT')
-                                        <button type="submit" class="btn btn-success btn-sm">
-                                            <i class="fa fa-check me-1"></i>{{ __('messages.received') }}
-                                        </button>
-                                    </form>
-
-                                    <!-- Cancel Button -->
-                                    <button type="button" class="btn btn-danger btn-sm cancel-order"
-                                        data-id="{{ $order->id }}" data-url="{{ route('orders.cancel', $order->id) }}">
-                                        <i class="fa fa-times me-1"></i>{{ __('messages.cancel') }}
-                                    </button>
+                                    @include('orders.partials._actions')
                                 </div>
                             </div>
                         @endif

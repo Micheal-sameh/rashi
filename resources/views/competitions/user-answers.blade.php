@@ -13,13 +13,6 @@
             </x-slot>
         </x-page-header>
 
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="fa fa-check-circle me-2"></i> {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
         <!-- Filter Form -->
         <div class="card mb-4">
             <div class="card-body">

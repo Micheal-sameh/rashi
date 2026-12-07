@@ -883,12 +883,6 @@ parameters:
 			path: app/Repositories/UserRepository.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$membership_code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Repositories/UserRepository.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rank\.$#'
 			identifier: property.notFound
 			count: 2

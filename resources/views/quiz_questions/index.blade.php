@@ -50,14 +50,6 @@
             </div>
         </div>
 
-        {{-- Alerts --}}
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show">
-                <i class="fa fa-check-circle me-2"></i> {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
         @if ($questions->count())
             {{-- Desktop Table --}}
             <div class="card rounded-4 shadow-soft d-none d-md-block">
@@ -102,20 +94,7 @@
                                         </td>
                                     @endfor
                                     <td class="text-center">
-                                        <a href="{{ route('questions.edit', $question->id) }}"
-                                            class="btn btn-sm btn-outline-primary">
-                                            <i class="fa fa-edit"></i>
-                                        </a>
-                                        <form action="{{ route('questions.delete', $question->id) }}" method="POST"
-                                            class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                data-bs-toggle="delete-modal"
-                                                data-message="{{ __('messages.confirm_delete_question') }}">
-                                                <i class="fa fa-trash"></i>
-                                            </button>
-                                        </form>
+                                        @include('quiz_questions.partials._actions')
                                     </td>
                                 </tr>
                             @endforeach
@@ -155,20 +134,7 @@
                                 @endforeach
                             </ul>
                             <div class="d-flex justify-content-end gap-2">
-                                <a href="{{ route('questions.edit', $question->id) }}"
-                                    class="btn btn-sm btn-outline-primary">
-                                    <i class="fa fa-edit"></i>
-                                </a>
-                                <form action="{{ route('questions.delete', $question->id) }}" method="POST"
-                                    class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger"
-                                        data-bs-toggle="delete-modal"
-                                        data-message="{{ __('messages.confirm_delete_question') }}">
-                                        <i class="fa fa-trash"></i>
-                                    </button>
-                                </form>
+                                @include('quiz_questions.partials._actions')
                             </div>
                         </div>
                     </div>

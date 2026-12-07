@@ -45,7 +45,6 @@ return [
     'icon_cannot_be_edited' => 'لا يمكن تعديل الأيقونة',
     'link' => 'الرابط',
     'icon' => 'الأيقونة',
-    'manage_social_media_links' => 'إدارة روابط وسائل التواصل',
     'no_social_media_found' => 'لا توجد وسائل تواصل',
     'no_social_media_configured' => 'لم يتم تكوين أي منصات وسائل تواصل',
     'manage_social_media_links' => 'إدارة روابط وسائل التواصل الاجتماعي',
@@ -69,14 +68,12 @@ return [
     'visible' => 'ظاهر',
     'hidden' => 'مخفي',
     'files' => 'ملفات',
-    'confirm_delete' => 'هل أنت متأكد من حذف هذا العنصر؟',
     'media' => 'الوسائط',
     'id' => 'الرقم',
     'appear' => 'الظهور',
     'rank' => 'الترتيب',
     'confirm_cancellation' => 'تأكيد الإلغاء',
     'are_you_sure_cancel_order' => 'هل أنت متأكد من إلغاء هذا الطلب؟',
-    'no' => 'لا',
     'yes_cancel' => 'نعم، ألغي',
     'group_label' => 'المجموعة:',
     'units' => 'وحدات',
@@ -127,7 +124,6 @@ return [
     'upload_image' => 'رفع صورة',
     'drag_drop_or_click' => 'اسحب وأفلت أو انقر للرفع',
     'max_size_5mb' => 'الحد الأقصى: 5 ميجابايت',
-    'reset' => 'إعادة تعيين',
     'tips_for_great_rewards' => 'نصائح لجوائز رائعة',
     'use_clear_images' => 'استخدم صورًا واضحة',
     'image_tip' => 'الصور عالية الجودة تجذب المزيد من الاستردادات',
@@ -176,7 +172,6 @@ return [
     'already_cancelled_cannot_be_cancelled_again' => 'تم الإلغاء بالفعل ولا يمكن إلغاؤه مرة أخرى',
 
     // Bonus Penalty Approval
-    'pending_approvals' => 'الموافقات المعلقة',
     'approved_by' => 'تمت الموافقة بواسطة',
     'created_by' => 'أنشئ بواسطة',
     'approve' => 'موافقة',
@@ -207,7 +202,6 @@ return [
 
     // User History
     'user_history' => 'سجل المستخدم',
-    'current_points' => 'النقاط الحالية',
     'total_credit' => 'إجمالي الإضافات',
     'total_debit' => 'إجمالي الخصومات',
     'net_balance' => 'الرصيد الصافي',

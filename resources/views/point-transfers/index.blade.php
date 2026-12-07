@@ -10,20 +10,6 @@
             </x-slot>
         </x-page-header>
 
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show shadow-soft" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show shadow-soft" role="alert">
-                {{ session('error') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
         <!-- Search Filter Form -->
         <div class="card rounded-4 shadow-soft mb-4">
             <div class="card-body">

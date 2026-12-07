@@ -4,15 +4,7 @@
     <meta charset="utf-8">
     <title>{{ __('messages.leaderboard') }}</title>
     <style>
-        @font-face {
-            font-family: 'ArabicFont';
-            src: url('{{ public_path('fonts/arial.ttf') }}') format('truetype');
-        }
-        body {
-            font-family: 'ArabicFont', Arial, sans-serif;
-            margin: 20px;
-            direction: {{ app()->isLocale('ar') ? 'rtl' : 'ltr' }};
-        }
+@include('partials.pdf-base-styles')
         h1 {
             text-align: center;
             color: #333;

@@ -118,7 +118,7 @@
 @endsection
 
 @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+    @include('partials.staged-flowchart-script')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const STATUS = {
@@ -128,51 +128,13 @@
                 cancelled: {{ App\Enums\CompetitionStatus::CANCELLED }},
             };
 
-            mermaid.initialize({
-                startOnLoad: false,
-                securityLevel: 'loose',
-            });
+            const statusClass = {
+                [STATUS.finished]: 'finished',
+                [STATUS.active]: 'active',
+                [STATUS.cancelled]: 'cancelled',
+            };
 
             const charts = document.querySelectorAll('.group-flowchart');
-            const safeLabel = (value) => String(value ?? '')
-                .replace(/[\[\]{}()<>|#`]/g, ' ')
-                .replace(/"/g, "'")
-                .replace(/\n|\r/g, ' ')
-                .replace(/\s+/g, ' ')
-                .trim();
-
-            const wrapText = (value, maxCharsPerLine = 26, maxLines = 4) => {
-                const clean = safeLabel(value);
-                if (!clean) return '';
-
-                const words = clean.split(' ');
-                const lines = [];
-                let currentLine = '';
-
-                words.forEach((word) => {
-                    const candidate = currentLine ? `${currentLine} ${word}` : word;
-                    if (candidate.length <= maxCharsPerLine) {
-                        currentLine = candidate;
-                    } else {
-                        if (currentLine) {
-                            lines.push(currentLine);
-                        }
-                        currentLine = word;
-                    }
-                });
-
-                if (currentLine) {
-                    lines.push(currentLine);
-                }
-
-                if (lines.length > maxLines) {
-                    const visible = lines.slice(0, maxLines);
-                    visible[maxLines - 1] = `${visible[maxLines - 1]}...`;
-                    return visible.join('<br/>');
-                }
-
-                return lines.join('<br/>');
-            };
 
             charts.forEach((chartEl, chartIndex) => {
                 const competitions = JSON.parse(chartEl.dataset.competitions || '[]');
@@ -181,93 +143,22 @@
                     return;
                 }
 
-                const byDate = competitions.reduce((acc, item) => {
-                    if (!acc[item.start_at]) {
-                        acc[item.start_at] = [];
-                    }
-                    acc[item.start_at].push(item);
-                    return acc;
-                }, {});
-
-                const dates = Object.keys(byDate);
-                const groupedCompetitions = dates.map((date) => byDate[date]);
-                const stagesPerRow = 4;
-                const chunkedRows = [];
-                for (let i = 0; i < groupedCompetitions.length; i += stagesPerRow) {
-                    chunkedRows.push(groupedCompetitions.slice(i, i + stagesPerRow));
-                }
-
-                const lines = [
-                    'flowchart TB',
-                    'classDef finished fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#111;',
-                    'classDef active fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#111;',
-                    'classDef cancelled fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#111;',
-                    'classDef future fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#111;',
-                    'classDef rowlink fill:transparent,stroke:transparent,color:transparent;'
-                ];
-
-                const rowBridgePoints = [];
-
-                chunkedRows.forEach((rowStages, rowIndex) => {
-                    lines.push(`subgraph ROW_${chartIndex}_${rowIndex}[" "]`);
-                    lines.push('direction LR');
-
-                    const rowStageNodeGroups = [];
-
-                    rowStages.forEach((stage) => {
-                        const stageNodes = [];
-
-                        stage.forEach((competition) => {
-                            const competitionNode = `GC${chartIndex}_${competition.id}`;
-                            const wrappedName = wrapText(competition.name, 24, 3);
-                            const dateText = safeLabel(`${competition.start_at} → ${competition.end_at}`);
-                            const label = `${wrappedName}<br/>${dateText}`;
-
-                            stageNodes.push(competitionNode);
-                            lines.push(`${competitionNode}["${label}"]`);
-
-                            if (competition.status === STATUS.finished) {
-                                lines.push(`class ${competitionNode} finished`);
-                            } else if (competition.status === STATUS.active) {
-                                lines.push(`class ${competitionNode} active`);
-                            } else if (competition.status === STATUS.cancelled) {
-                                lines.push(`class ${competitionNode} cancelled`);
-                            } else {
-                                lines.push(`class ${competitionNode} future`);
-                            }
-                        });
-
-                        rowStageNodeGroups.push(stageNodes);
-                    });
-
-                    for (let i = 1; i < rowStageNodeGroups.length; i++) {
-                        const previousStage = rowStageNodeGroups[i - 1];
-                        const currentStage = rowStageNodeGroups[i];
-                        previousStage.forEach((fromNode) => {
-                            currentStage.forEach((toNode) => {
-                                lines.push(`${fromNode} --> ${toNode}`);
-                            });
-                        });
-                    }
-
-                    lines.push('end');
-
-                    if (rowStageNodeGroups.length) {
-                        rowBridgePoints.push({
-                            rowEnd: rowStageNodeGroups[rowStageNodeGroups.length - 1][0],
-                            rowStart: rowStageNodeGroups[0][0],
-                        });
-                    }
+                chartEl.textContent = window.StagedFlowchart.build({
+                    items: competitions,
+                    stageKey: (competition) => competition.start_at,
+                    nodeId: (competition) => `GC${chartIndex}_${competition.id}`,
+                    title: (competition) => competition.name,
+                    subtitle: (competition) => `${competition.start_at} → ${competition.end_at}`,
+                    cssClass: (competition) => statusClass[competition.status] || 'future',
+                    classDefs: [
+                        'classDef finished fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#111;',
+                        'classDef active fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#111;',
+                        'classDef cancelled fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#111;',
+                        'classDef future fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#111;',
+                    ],
+                    rowPrefix: `ROW_${chartIndex}_`,
+                    turnPrefix: `TURN_${chartIndex}_`,
                 });
-
-                for (let i = 1; i < rowBridgePoints.length; i++) {
-                    const turnNode = `TURN_${chartIndex}_${i}`;
-                    lines.push(`${turnNode}(( ))`);
-                    lines.push(`class ${turnNode} rowlink`);
-                    lines.push(`${rowBridgePoints[i - 1].rowEnd} --> ${turnNode} --> ${rowBridgePoints[i].rowStart}`);
-                }
-
-                chartEl.textContent = lines.join('\n');
             });
 
             mermaid.run({

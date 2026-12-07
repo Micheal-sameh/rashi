@@ -33,7 +33,7 @@
 @endsection
 
 @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+    @include('partials.staged-flowchart-script')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const entries = @json($quizTimeline);
@@ -47,129 +47,22 @@
                 pending: 'future',
             };
 
-            const byDate = entries.reduce((acc, entry) => {
-                if (!acc[entry.date]) {
-                    acc[entry.date] = [];
-                }
-                acc[entry.date].push(entry);
-                return acc;
-            }, {});
-
-            const dates = Object.keys(byDate);
-            const groupedQuizzes = dates.map((date) => byDate[date]);
-            const stagesPerRow = 4;
-            const chunkedRows = [];
-            for (let i = 0; i < groupedQuizzes.length; i += stagesPerRow) {
-                chunkedRows.push(groupedQuizzes.slice(i, i + stagesPerRow));
-            }
-
-            const lines = [
-                'flowchart TB',
-                'classDef finished fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#111;',
-                'classDef active fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#111;',
-                'classDef future fill:#ece8fd,stroke:#5a3df0,stroke-width:2px,color:#111;',
-                'classDef rowlink fill:transparent,stroke:transparent,color:transparent;'
-            ];
-
-            const safeLabel = (value) => String(value ?? '')
-                .replace(/[\[\]{}()<>|#`]/g, ' ')
-                .replace(/"/g, "'")
-                .replace(/\n|\r/g, ' ')
-                .replace(/\s+/g, ' ')
-                .trim();
-
-            const wrapText = (value, maxCharsPerLine = 26, maxLines = 4) => {
-                const clean = safeLabel(value);
-                if (!clean) return '';
-
-                const words = clean.split(' ');
-                const lines = [];
-                let currentLine = '';
-
-                words.forEach((word) => {
-                    const candidate = currentLine ? `${currentLine} ${word}` : word;
-                    if (candidate.length <= maxCharsPerLine) {
-                        currentLine = candidate;
-                    } else {
-                        if (currentLine) {
-                            lines.push(currentLine);
-                        }
-                        currentLine = word;
-                    }
-                });
-
-                if (currentLine) {
-                    lines.push(currentLine);
-                }
-
-                if (lines.length > maxLines) {
-                    const visible = lines.slice(0, maxLines);
-                    visible[maxLines - 1] = `${visible[maxLines - 1]}...`;
-                    return visible.join('<br/>');
-                }
-
-                return lines.join('<br/>');
-            };
-
-            const rowBridgePoints = [];
-
-            chunkedRows.forEach((rowStages, rowIndex) => {
-                lines.push(`subgraph QROW_${rowIndex}[" "]`);
-                lines.push('direction LR');
-
-                const rowStageNodeGroups = [];
-
-                rowStages.forEach((stage) => {
-                    const stageNodes = [];
-
-                    stage.forEach((quiz) => {
-                        const quizNode = `Q${quiz.id}`;
-                        const wrappedName = wrapText(quiz.name, 24, 3);
-                        const dateText = safeLabel(quiz.date);
-                        const label = `${wrappedName}<br/>${dateText}`;
-
-                        stageNodes.push(quizNode);
-                        lines.push(`${quizNode}["${label}"]`);
-                        lines.push(`class ${quizNode} ${statusClass[quiz.status] || 'future'}`);
-                    });
-
-                    rowStageNodeGroups.push(stageNodes);
-                });
-
-                for (let i = 1; i < rowStageNodeGroups.length; i++) {
-                    const previousStage = rowStageNodeGroups[i - 1];
-                    const currentStage = rowStageNodeGroups[i];
-                    previousStage.forEach((fromNode) => {
-                        currentStage.forEach((toNode) => {
-                            lines.push(`${fromNode} --> ${toNode}`);
-                        });
-                    });
-                }
-
-                lines.push('end');
-
-                if (rowStageNodeGroups.length) {
-                    rowBridgePoints.push({
-                        rowEnd: rowStageNodeGroups[rowStageNodeGroups.length - 1][0],
-                        rowStart: rowStageNodeGroups[0][0],
-                    });
-                }
-            });
-
-            for (let i = 1; i < rowBridgePoints.length; i++) {
-                const turnNode = `QTURN_${i}`;
-                lines.push(`${turnNode}(( ))`);
-                lines.push(`class ${turnNode} rowlink`);
-                lines.push(`${rowBridgePoints[i - 1].rowEnd} --> ${turnNode} --> ${rowBridgePoints[i].rowStart}`);
-            });
-
-            mermaid.initialize({
-                startOnLoad: false,
-                securityLevel: 'loose',
-            });
-
             const chart = document.getElementById('competitionQuizFlowchart');
-            chart.textContent = lines.join('\n');
+            chart.textContent = window.StagedFlowchart.build({
+                items: entries,
+                stageKey: (quiz) => quiz.date,
+                nodeId: (quiz) => `Q${quiz.id}`,
+                title: (quiz) => quiz.name,
+                subtitle: (quiz) => quiz.date,
+                cssClass: (quiz) => statusClass[quiz.status] || 'future',
+                classDefs: [
+                    'classDef finished fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#111;',
+                    'classDef active fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#111;',
+                    'classDef future fill:#ece8fd,stroke:#5a3df0,stroke-width:2px,color:#111;',
+                ],
+                rowPrefix: 'QROW_',
+                turnPrefix: 'QTURN_',
+            });
             mermaid.run({ nodes: [chart] });
         });
     </script>

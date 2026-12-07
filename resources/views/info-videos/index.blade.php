@@ -12,13 +12,6 @@
             </x-slot>
         </x-page-header>
 
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
         @if ($infoVideos->isEmpty())
             <!-- Empty State -->
             <div class="text-center py-5">
@@ -87,7 +80,7 @@
                                                 </a>
                                                 <form method="POST" action="{{ route('info-videos.destroy', $video->id) }}"
                                                       style="display: inline-block;"
-                                                      onsubmit="return confirm('{{ __('messages.confirm_delete') }}');">
+                                                      onsubmit="return confirm('{{ __('messages.confirm_delete_message') }}');">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-danger">

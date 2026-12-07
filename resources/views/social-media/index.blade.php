@@ -5,13 +5,6 @@
         <!-- Header Section -->
         <x-page-header icon="fa-share-alt" :title="__('messages.social_media')" :subtitle="__('messages.manage_social_media_links')" />
 
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
         @if ($socialMedia->isEmpty())
             <!-- Empty State -->
             <div class="text-center py-5">

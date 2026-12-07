@@ -209,20 +209,12 @@ class UserRepository extends BaseRepository
 
     public function getTotalFamilies()
     {
-        $users = $this->model->query()->get(['membership_code']);
-
-        $familyCodes = $users->map(function ($user) {
-            if (preg_match('/^(E\d+C\d+F\d+)/', $user->membership_code, $matches)) {
-                return $matches[1];
-            }
-
-            return null;
-        })
+        return $this->model->query()
+            ->pluck('membership_code')
+            ->map(fn ($code) => User::familyCodeFrom($code))
             ->filter()
             ->unique()
-            ->values();
-
-        return count($familyCodes);
+            ->count();
     }
 
     public function searchFamilies(string $search)

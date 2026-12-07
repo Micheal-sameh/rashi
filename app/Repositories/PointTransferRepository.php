@@ -35,7 +35,39 @@ class PointTransferRepository extends BaseRepository
      */
     public function index(array $filters = [])
     {
-        $query = $this->model
+        return $this->paginateFiltered($this->listQuery(), $filters);
+    }
+
+    /**
+     * Get transfers for a specific user (sent or received)
+     */
+    public function getUserTransfers(int $userId, array $filters = [])
+    {
+        $query = $this->listQuery()
+            ->where(function ($q) use ($userId) {
+                $q->where('sender_id', $userId)
+                    ->orWhere('receiver_id', $userId);
+            });
+
+        return $this->paginateFiltered($query, $filters);
+    }
+
+    /**
+     * Get transfers for a specific family
+     */
+    public function getFamilyTransfers(string $familyCode, array $filters = [])
+    {
+        $query = $this->listQuery()->where('family_code', $familyCode);
+
+        return $this->paginateFiltered($query, $filters);
+    }
+
+    /**
+     * Base query for transfer listings: list columns plus the slim relations they display.
+     */
+    protected function listQuery(): Builder
+    {
+        return $this->model->newQuery()
             ->select([
                 'id',
                 'sender_id',
@@ -52,68 +84,13 @@ class PointTransferRepository extends BaseRepository
                 'receiver:id,name,membership_code',
                 'creator:id,name',
             ]);
-
-        $this->applyFilters($query, $filters);
-
-        return $query->orderBy('created_at', 'desc')->paginate($this->perPage);
     }
 
     /**
-     * Get transfers for a specific user (sent or received)
+     * Apply the listing filters, newest first, and paginate.
      */
-    public function getUserTransfers(int $userId, array $filters = [])
+    protected function paginateFiltered(Builder $query, array $filters): LengthAwarePaginator
     {
-        $query = $this->model
-            ->select([
-                'id',
-                'sender_id',
-                'receiver_id',
-                'points',
-                'family_code',
-                'reason',
-                'created_by',
-                'created_at',
-                'updated_at',
-            ])
-            ->with([
-                'sender:id,name,membership_code',
-                'receiver:id,name,membership_code',
-                'creator:id,name',
-            ])
-            ->where(function ($q) use ($userId) {
-                $q->where('sender_id', $userId)
-                    ->orWhere('receiver_id', $userId);
-            });
-
-        $this->applyFilters($query, $filters);
-
-        return $query->orderBy('created_at', 'desc')->paginate($this->perPage);
-    }
-
-    /**
-     * Get transfers for a specific family
-     */
-    public function getFamilyTransfers(string $familyCode, array $filters = [])
-    {
-        $query = $this->model
-            ->select([
-                'id',
-                'sender_id',
-                'receiver_id',
-                'points',
-                'family_code',
-                'reason',
-                'created_by',
-                'created_at',
-                'updated_at',
-            ])
-            ->with([
-                'sender:id,name,membership_code',
-                'receiver:id,name,membership_code',
-                'creator:id,name',
-            ])
-            ->where('family_code', $familyCode);
-
         $this->applyFilters($query, $filters);
 
         return $query->orderBy('created_at', 'desc')->paginate($this->perPage);

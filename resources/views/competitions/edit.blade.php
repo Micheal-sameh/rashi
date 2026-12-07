@@ -7,16 +7,6 @@
         <div class="col-12 col-xl-10">
     <div class="card shadow-soft border-0 rounded-4">
         <div class="card-body">
-                <!-- Validation Errors -->
-                @if ($errors->any())
-                    <div class="alert alert-danger rounded-3 shadow-sm">
-                        <ul class="mb-0">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
 
                 <!-- Edit Form -->
                 <form action="{{ route('competitions.update', $competition->id) }}" method="POST"
@@ -122,7 +112,6 @@
             form.addEventListener('submit', function(e) {
                 const startDateInput = document.querySelector('input[name="start_at"]');
                 const endDateInput = document.querySelector('input[name="end_at"]');
-
 
                 // Remove date inputs if they haven't changed
                 if (startDateInput && startDateInput.value === originalStartDate) {

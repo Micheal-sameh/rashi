@@ -7,20 +7,7 @@
         <!-- Search Form -->
         <div class="card rounded-4 shadow-soft border-0 mb-4">
             <div class="card-body">
-                <form method="GET" action="{{ route('user-history.index') }}" class="row g-3">
-                    <div class="col-md-8">
-                        <label for="search" class="rs-label-md form-label">{{ __('messages.search') }}</label>
-                        <input type="text" name="search" id="search" class="form-control"
-                            placeholder="{{ __('messages.search_by_name_or_code') }}"
-                            value="{{ $search ?? '' }}" required>
-                    </div>
-
-                    <div class="col-md-4 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fa fa-search me-1"></i>{{ __('messages.search') }}
-                        </button>
-                    </div>
-                </form>
+                @include('partials.member-search-form', ['action' => route('user-history.index')])
             </div>
         </div>
 

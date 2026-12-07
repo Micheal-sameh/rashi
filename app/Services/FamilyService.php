@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\BonusPenaltyStatus;
 use App\Enums\BonusPenaltyType;
 use App\Enums\OrderStatus;
+use App\Models\User;
 use App\Repositories\UserRepository;
 use Illuminate\Support\Facades\DB;
 
@@ -16,20 +17,7 @@ class FamilyService
 
     public function totalCount()
     {
-        $this->userRepository->pagination = false;
-        $users = $this->userRepository->index([]);
-        $familyCodes = $users->map(function ($user) {
-            if (preg_match('/^(E\d+C\d+F\d+)/', $user->membership_code, $matches)) {
-                return $matches[1];
-            }
-
-            return null;
-        })
-            ->filter()
-            ->unique()
-            ->values();
-
-        return count($familyCodes);
+        return $this->userRepository->getTotalFamilies();
     }
 
     public function searchFamilies(string $search)
@@ -37,13 +25,7 @@ class FamilyService
         $users = $this->userRepository->searchFamilies($search);
 
         // Extract unique family codes
-        $familyCodes = $users->map(function ($user) {
-            if (preg_match('/^(E\d+C\d+F\d+)/', $user->membership_code, $matches)) {
-                return $matches[1];
-            }
-
-            return null;
-        })
+        $familyCodes = $users->map(fn ($user) => User::familyCodeFrom($user->membership_code))
             ->filter()
             ->unique()
             ->values();
@@ -59,13 +41,7 @@ class FamilyService
         $allMembers = $this->userRepository->getFamilyMembers($familyCodes->toArray());
 
         // Group members by family code
-        $families = $allMembers->groupBy(function ($user) {
-            if (preg_match('/^(E\d+C\d+F\d+)/', $user->membership_code, $matches)) {
-                return $matches[1];
-            }
-
-            return null;
-        })
+        $families = $allMembers->groupBy(fn ($user) => User::familyCodeFrom($user->membership_code))
             ->filter()
             ->map(fn ($members, $code) => [
                 'code' => $code,

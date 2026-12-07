@@ -56,14 +56,12 @@ return [
     'visible' => 'Visible',
     'hidden' => 'Hidden',
     'files' => 'Files',
-    'confirm_delete' => 'Are you sure you want to delete this item?',
     'media' => 'Media',
     'id' => 'ID',
     'appear' => 'Appear',
     'rank' => 'Rank',
     'confirm_cancellation' => 'Confirm Cancellation',
     'are_you_sure_cancel_order' => 'Are you sure you want to cancel this order?',
-    'no' => 'No',
     'yes_cancel' => 'Yes, Cancel',
     'InfoVideo' => 'Info Video',
     'group_label' => 'Group:',
@@ -115,7 +113,6 @@ return [
     'upload_image' => 'Upload Image',
     'drag_drop_or_click' => 'Drag & drop or click to upload',
     'max_size_5mb' => 'Max size: 5MB',
-    'reset' => 'Reset',
     'tips_for_great_rewards' => 'Tips for Great Rewards',
     'use_clear_images' => 'Use Clear Images',
     'image_tip' => 'High-quality images attract more redemptions',
@@ -164,7 +161,6 @@ return [
     'already_cancelled_cannot_be_cancelled_again' => 'already cancelled cannot be cancelled again',
 
     // Bonus Penalty Approval
-    'pending_approvals' => 'Pending Approvals',
     'approved_by' => 'Approved By',
     'created_by' => 'Created By',
     'approve' => 'Approve',
@@ -195,7 +191,6 @@ return [
 
     // User History
     'user_history' => 'User History',
-    'current_points' => 'Current Points',
     'total_credit' => 'Total Credit',
     'total_debit' => 'Total Debit',
     'net_balance' => 'Net Balance',

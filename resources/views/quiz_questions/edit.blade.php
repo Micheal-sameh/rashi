@@ -8,19 +8,6 @@
                 <div class="card rounded-4 shadow-soft">
             <div class="card-body">
 
-                <!-- Error Handling -->
-                @if ($errors->any())
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <i class="fa fa-exclamation-circle me-2"></i>
-                        <ul class="mb-0 ps-3">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
-
                 <!-- Edit Form -->
                 <form action="{{ route('questions.update', $question->id) }}" method="POST" enctype="multipart/form-data">
                     @csrf

@@ -97,4 +97,19 @@ class User extends Authenticatable implements HasMedia
     {
         return $this->hasMany(UserAnswer::class);
     }
+
+    /**
+     * The family code (e.g. E1C1F12) a membership code starts with, or null.
+     *
+     * Anchored at the start, unlike PointTransfer::extractFamilyCode(), which
+     * matches the pattern anywhere in the code.
+     */
+    public static function familyCodeFrom(?string $membershipCode): ?string
+    {
+        if ($membershipCode !== null && preg_match('/^(E\d+C\d+F\d+)/', $membershipCode, $matches)) {
+            return $matches[1];
+        }
+
+        return null;
+    }
 }

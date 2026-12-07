@@ -13,85 +13,40 @@ class SendOrderNotification implements ShouldQueue
 {
     use InteractsWithQueue;
 
+    /**
+     * Translation keys (title, body) per order event.
+     */
+    private const MESSAGES = [
+        OrderCreated::class => ['messages.new_order_created', 'messages.order_created_body'],
+        OrderReceived::class => ['messages.order_received', 'messages.order_received_body'],
+        OrderCancelled::class => ['messages.order_cancelled', 'messages.order_cancelled_body'],
+    ];
+
     public function __construct(
         protected FirebaseService $firebaseService
     ) {}
 
     public function handle($event)
     {
-        if ($event instanceof OrderCreated) {
-            $this->sendOrderCreatedNotification($event->order);
-        } elseif ($event instanceof OrderReceived) {
-            $this->sendOrderReceivedNotification($event->order);
-        } elseif ($event instanceof OrderCancelled) {
-            $this->sendOrderCancelledNotification($event->order);
+        $keys = self::MESSAGES[get_class($event)] ?? null;
+
+        if ($keys === null) {
+            return;
         }
-    }
 
-    private function sendOrderCreatedNotification($order)
-    {
-        $user = $order->user;
-        $servant = $order->servant;
+        [$titleKey, $bodyKey] = $keys;
+        $order = $event->order;
 
-        $title = __('messages.new_order_created');
-        $body = __('messages.order_created_body', ['id' => $order->id, 'reward' => $order->reward->name]);
+        $title = __($titleKey);
+        $body = __($bodyKey, ['id' => $order->id, 'reward' => $order->reward->name]);
 
-        // Send to user
-        if ($user && $user->fcmTokens->isNotEmpty()) {
-            foreach ($user->fcmTokens as $token) {
-                $this->firebaseService->sendToDevice($token->token, $title, $body);
+        // Notify both the ordering user and the servant handling the order.
+        foreach ([$order->user, $order->servant] as $recipient) {
+            if (! $recipient) {
+                continue;
             }
-        }
 
-        // Send to servant
-        if ($servant && $servant->fcmTokens->isNotEmpty()) {
-            foreach ($servant->fcmTokens as $token) {
-                $this->firebaseService->sendToDevice($token->token, $title, $body);
-            }
-        }
-    }
-
-    private function sendOrderReceivedNotification($order)
-    {
-        $user = $order->user;
-        $servant = $order->servant;
-
-        $title = __('messages.order_received');
-        $body = __('messages.order_received_body', ['id' => $order->id, 'reward' => $order->reward->name]);
-
-        // Send to user
-        if ($user && $user->fcmTokens->isNotEmpty()) {
-            foreach ($user->fcmTokens as $token) {
-                $this->firebaseService->sendToDevice($token->token, $title, $body);
-            }
-        }
-
-        // Send to servant
-        if ($servant && $servant->fcmTokens->isNotEmpty()) {
-            foreach ($servant->fcmTokens as $token) {
-                $this->firebaseService->sendToDevice($token->token, $title, $body);
-            }
-        }
-    }
-
-    private function sendOrderCancelledNotification($order)
-    {
-        $user = $order->user;
-        $servant = $order->servant;
-
-        $title = __('messages.order_cancelled');
-        $body = __('messages.order_cancelled_body', ['id' => $order->id, 'reward' => $order->reward->name]);
-
-        // Send to user
-        if ($user && $user->fcmTokens->isNotEmpty()) {
-            foreach ($user->fcmTokens as $token) {
-                $this->firebaseService->sendToDevice($token->token, $title, $body);
-            }
-        }
-
-        // Send to servant
-        if ($servant && $servant->fcmTokens->isNotEmpty()) {
-            foreach ($servant->fcmTokens as $token) {
+            foreach ($recipient->fcmTokens as $token) {
                 $this->firebaseService->sendToDevice($token->token, $title, $body);
             }
         }
