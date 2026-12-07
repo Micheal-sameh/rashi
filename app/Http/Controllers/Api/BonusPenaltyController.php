@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\BonusPenalty;
 use App\Services\BonusPenaltyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,12 +13,11 @@ class BonusPenaltyController extends BaseController
 
     public function index(Request $request)
     {
-        $userId = $request->user_id;
+        $userId = $request->user_id !== null ? (int) $request->user_id : null;
 
-        if (! Auth::user()->hasRole('admin')) {
-            if (isset($userId) && (int) $userId !== (int) Auth::id()) {
-                return $this->apiErrorResponse(__('messages.unauthorized'), 403);
-            }
+        if ($userId !== null) {
+            $this->authorize('listForUser', [BonusPenalty::class, $userId]);
+        } elseif (Auth::user()->cannot('viewAny', BonusPenalty::class)) {
             $userId = Auth::id();
         }
 
@@ -44,9 +44,7 @@ class BonusPenaltyController extends BaseController
     {
         $bonusPenalty = $this->bonusPenaltyService->show($id);
 
-        if (! Auth::user()->hasRole('admin') && (int) $bonusPenalty->user_id !== (int) Auth::id()) {
-            return $this->apiErrorResponse(__('messages.unauthorized'), 403);
-        }
+        $this->authorize('view', $bonusPenalty);
 
         return $this->apiResponse(new \App\Http\Resources\BonusPenaltyResource($bonusPenalty));
     }

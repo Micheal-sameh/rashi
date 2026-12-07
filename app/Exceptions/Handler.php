@@ -53,6 +53,15 @@ class Handler extends ExceptionHandler
                 return $this->errorJson(__('messages.unauthorized'), Response::HTTP_UNAUTHORIZED);
             }
 
+            if ($e instanceof AuthorizationException) {
+                // Policies can deny with denyAsNotFound() to hide that a record exists.
+                if ($e->status() === Response::HTTP_NOT_FOUND) {
+                    return $this->errorJson($this->translateOr('messages.not_found', 'Not Found'), Response::HTTP_NOT_FOUND);
+                }
+
+                return $this->errorJson(__('messages.unauthorized'), Response::HTTP_FORBIDDEN);
+            }
+
             if ($e instanceof ModelNotFoundException || $e instanceof NotFoundHttpException) {
                 return $this->errorJson($this->translateOr('messages.not_found', 'Not Found'), Response::HTTP_NOT_FOUND);
             }

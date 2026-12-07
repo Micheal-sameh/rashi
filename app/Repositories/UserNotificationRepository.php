@@ -35,19 +35,6 @@ class UserNotificationRepository extends BaseRepository
             ->get();
     }
 
-    public function markUserNotificationAsRead(int $notificationId): bool
-    {
-        $userNotification = $this->model->where('id', $notificationId)
-            ->where('user_id', auth()->id())
-            ->first();
-
-        if (! $userNotification) {
-            return false;
-        }
-
-        return $userNotification->markAsRead();
-    }
-
     public function markAllUserNotificationsAsRead(): int
     {
         return $this->model->where('user_id', auth()->id())

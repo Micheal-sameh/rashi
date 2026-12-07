@@ -412,6 +412,36 @@ class ApiEndpointsTest extends TestCase
         $this->putJson('/api/notifications/999999/read')->assertStatus(404);
     }
 
+    public function test_only_the_recipient_can_mark_a_notification_read(): void
+    {
+        $owner = $this->makeUser();
+        $notification = \App\Models\Notification::create([
+            'title' => 'Hello', 'message' => 'Hi', 'type' => 'info',
+            'subject_type' => \App\Models\User::class, 'subject_id' => $owner->id,
+        ]);
+        $userNotification = \App\Models\UserNotification::create([
+            'user_id' => $owner->id, 'notification_id' => $notification->id,
+        ]);
+
+        // Someone else's notification looks like it does not exist.
+        Sanctum::actingAs($this->makeUser());
+        $this->putJson("/api/notifications/{$userNotification->id}/read")->assertStatus(404);
+        $this->assertFalse($userNotification->fresh()->is_read);
+
+        Sanctum::actingAs($owner);
+        $this->putJson("/api/notifications/{$userNotification->id}/read")->assertOk();
+        $this->assertTrue($userNotification->fresh()->is_read);
+    }
+
+    public function test_admin_bonus_penalty_index_lists_every_user(): void
+    {
+        BonusPenalty::factory()->create(['user_id' => $this->makeUser()->id, 'status' => BonusPenaltyStatus::APPLIED]);
+        BonusPenalty::factory()->create(['user_id' => $this->makeUser()->id, 'status' => BonusPenaltyStatus::APPLIED]);
+
+        Sanctum::actingAs($this->makeAdmin());
+        $this->getJson('/api/bonus-penalties')->assertOk()->assertJsonCount(2, 'data');
+    }
+
     // ---- content ---------------------------------------------------------------------
 
     public function test_content_endpoints_return_ok(): void

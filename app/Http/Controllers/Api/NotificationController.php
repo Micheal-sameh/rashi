@@ -23,11 +23,11 @@ class NotificationController extends BaseController
 
     public function markAsRead($id)
     {
-        $result = $this->userNotificationRepository->markUserNotificationAsRead($id);
+        $userNotification = $this->userNotificationRepository->findOrFail((int) $id);
 
-        if (! $result) {
-            return $this->apiErrorResponse('Notification not found', 404);
-        }
+        $this->authorize('markAsRead', $userNotification);
+
+        $userNotification->markAsRead();
 
         return $this->apiResponse(null, 'Notification marked as read', 200);
     }
