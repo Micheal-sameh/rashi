@@ -103,7 +103,7 @@ class UserRepository extends BaseRepository
 
     public function show($id)
     {
-        return $this->findById($id);
+        return $this->model->findOrFail($id);
     }
 
     public function profilePic($image)
@@ -238,7 +238,8 @@ class UserRepository extends BaseRepository
     {
         return $this->model->where(function ($query) use ($familyCodes) {
             foreach ($familyCodes as $code) {
-                $query->orWhere('membership_code', 'like', $code.'%');
+                // "NR" ends the family part, so F1 does not also match F12, F13, ...
+                $query->orWhere('membership_code', 'like', $code.'NR%');
             }
         })
             ->orderByRaw("SUBSTRING_INDEX(membership_code, 'F', 1), CAST(SUBSTRING_INDEX(membership_code, 'NR', -1) AS UNSIGNED)")
@@ -247,7 +248,7 @@ class UserRepository extends BaseRepository
 
     public function getFamilyMembersWithGroups(string $familyCode)
     {
-        return $this->model->where('membership_code', 'like', $familyCode.'%')
+        return $this->model->where('membership_code', 'like', $familyCode.'NR%')
             ->with('groups:id,name')
             ->orderByRaw("CAST(SUBSTRING_INDEX(membership_code, 'NR', -1) AS UNSIGNED)")
             ->get(['id', 'name', 'membership_code', 'points', 'score']);

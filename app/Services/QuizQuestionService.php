@@ -30,23 +30,6 @@ class QuizQuestionService
         return $question;
     }
 
-    public function store($input)
-    {
-        return DB::transaction(function () use ($input) {
-            $quiz = $this->quizQuestionRepository->store($input);
-            foreach ($input->questions as $question) {
-                $question_id = $this->quizQuestionRepository->store($quiz, $question);
-                $i = 0;
-                foreach (collect($question['answers']) as $answer) {
-                    $this->questionAnswerRepository->store($question_id, $answer, $question['correct'] == $i ? 1 : 0);
-                    $i++;
-                }
-            }
-
-            return $quiz;
-        });
-    }
-
     public function update($id, $input)
     {
         return DB::transaction(function () use ($id, $input) {

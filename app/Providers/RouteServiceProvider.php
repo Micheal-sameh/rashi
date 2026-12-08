@@ -31,9 +31,13 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $identifier = strtolower((string) ($request->input('membership_code') ?? $request->input('email') ?? ''));
 
-            $qr = (string) $request->input('qr_code', '');
-            if ($qr !== '') {
-                $identifier .= '|qr:'.hash('sha256', $qr);
+            // Refresh and SSO login carry no membership_code/email; key them on their
+            // credential so users behind one IP (church Wi-Fi, carrier NAT) don't share a bucket.
+            foreach (['qr_code' => 'qr', 'refresh_token' => 'rt', 'access_token' => 'sso'] as $field => $tag) {
+                $value = $request->input($field);
+                if (is_string($value) && $value !== '') {
+                    $identifier .= "|{$tag}:".hash('sha256', $value);
+                }
             }
 
             return Limit::perMinute(5)->by($identifier.'|'.$request->ip());

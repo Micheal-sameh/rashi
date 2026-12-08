@@ -3,7 +3,7 @@
 namespace App\Rules;
 
 use App\Enums\RewardStatus;
-use App\Repositories\RewardRepository;
+use App\Models\Reward;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Facades\Cache;
@@ -18,7 +18,7 @@ class CanBuyRewardRule implements ValidationRule
             return;
         }
 
-        $reward = app(RewardRepository::class)->findById((int) $this->reward_id);
+        $reward = Reward::find((int) $this->reward_id);
         if (! $reward) {
             return;
         }
@@ -31,6 +31,15 @@ class CanBuyRewardRule implements ValidationRule
 
         $quantity = (int) $value;
         $user = Cache::get('auth_user_'.auth()->id()) ?? auth()->user();
+
+        // Same scoping as the API reward listing: users with groups may only
+        // buy rewards that belong to one of their groups.
+        $userGroupIds = auth()->user()?->groups()->pluck('groups.id') ?? collect();
+        if ($userGroupIds->isNotEmpty() && ! $userGroupIds->contains($reward->group_id)) {
+            $fail(__('messages.not_found'));
+
+            return;
+        }
         $total_price = $reward->points * $quantity;
         if (! $user || $user->points < $total_price) {
             $fail(__('messages.points_not_enough'));

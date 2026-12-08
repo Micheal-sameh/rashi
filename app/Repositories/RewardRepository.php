@@ -126,9 +126,11 @@ class RewardRepository extends BaseRepository
 
     public function returnRewards($reward, $quantity)
     {
+        // Only a reward that sold out comes back on sale; a cancelled or
+        // inactive reward stays that way when an order's stock is returned.
         $reward->update([
             'quantity' => $reward->quantity + $quantity,
-            'status' => RewardStatus::ACTIVE,
+            'status' => (int) $reward->status === RewardStatus::FINISHED ? RewardStatus::ACTIVE : $reward->status,
         ]);
     }
 

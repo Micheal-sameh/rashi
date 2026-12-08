@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\DetectsLostConnections;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
@@ -18,6 +19,8 @@ use Throwable;
 
 class Handler extends ExceptionHandler
 {
+    use DetectsLostConnections;
+
     /**
      * The list of the inputs that are never flashed to the session on validation exceptions.
      *
@@ -105,10 +108,15 @@ class Handler extends ExceptionHandler
      */
     protected function isDatabaseConnectionFailure(Throwable $e): bool
     {
-        if ($e instanceof PDOException) {
-            return true;
+        // QueryException extends PDOException and its message always contains
+        // "(Connection: <name>, ...)", so inspect the underlying driver error instead.
+        if (! $e instanceof PDOException) {
+            return false;
         }
 
-        return $e instanceof QueryException && str_contains(strtolower($e->getMessage()), 'connection');
+        $driverError = $e instanceof QueryException ? ($e->getPrevious() ?? $e) : $e;
+
+        return $this->causedByLostConnection($driverError)
+            || preg_match('/SQLSTATE\[HY000\] \[(1045|1049|2002|2003|2005|2006)\]/', $driverError->getMessage()) === 1;
     }
 }

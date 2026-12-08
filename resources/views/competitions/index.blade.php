@@ -124,7 +124,7 @@
                                             </a>
                                             <button type="button" class="btn btn-sm btn-outline-success"
                                                 title="{{ __('messages.upload_quizzes') }}"
-                                                onclick="openUploadModal({{ $competition->id }}, '{{ $competition->name }}')">
+                                                onclick="openUploadModal({{ $competition->id }}, @js($competition->name))">
                                                 <i class="fa fa-file-excel"></i>
                                             </button>
                                             <a href="{{ route('competitions.userAnswers', $competition->id) }}"
@@ -226,7 +226,7 @@
                                     <i class="fa fa-edit me-1"></i>{{ __('messages.edit') }}
                                 </a>
                                 <button type="button" class="btn btn-sm btn-outline-success"
-                                    onclick="openUploadModal({{ $competition->id }}, '{{ $competition->name }}')">
+                                    onclick="openUploadModal({{ $competition->id }}, @js($competition->name))">
                                     <i class="fa fa-file-excel me-1"></i>{{ __('messages.upload') }}
                                 </button>
                                 <a href="{{ route('competitions.quizzesFlowchart', $competition->id) }}"

@@ -149,7 +149,7 @@ class BonusPenaltyService
                 'user_id' => $user->id,
                 'points' => 50,
                 'type' => BonusPenaltyType::WELCOME_BONUS,
-                'reason' => _('messages.Welcome points'),
+                'reason' => __('messages.Welcome points'),
                 'status' => BonusPenaltyStatus::APPLIED,
                 'created_by' => 1,
             ]);

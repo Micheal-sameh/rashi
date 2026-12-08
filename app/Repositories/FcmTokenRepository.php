@@ -27,10 +27,14 @@ class FcmTokenRepository extends BaseRepository
             ->where('user_id', '!=', $data['user_id'])
             ->delete();
 
-        return $this->model->updateOrCreate(
-            ['user_id' => $data['user_id'], 'imei' => $data['imei']],
-            $data
-        );
+        // imei is optional for clients but NOT NULL in the table: without one,
+        // key the row on the FCM token itself instead of the device.
+        $imei = $data['imei'] ?? null;
+        $keys = $imei !== null
+            ? ['user_id' => $data['user_id'], 'imei' => $imei]
+            : ['user_id' => $data['user_id'], 'token' => $data['token']];
+
+        return $this->model->updateOrCreate($keys, array_merge($data, ['imei' => $imei ?? '']));
     }
 
     public function getTokensByUserId($userId)

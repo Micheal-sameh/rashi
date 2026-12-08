@@ -11,7 +11,6 @@ use App\Services\QrCodeCredentialsService;
 use App\Services\RefreshTokenService;
 use App\Services\UserService;
 use App\Traits\IssuesSanctumTokens;
-use Illuminate\Support\Facades\Cache;
 
 class AuthController extends BaseController
 {
@@ -64,7 +63,9 @@ class AuthController extends BaseController
 
     public function logout(LogoutRequest $request)
     {
-        $user = Cache::get('auth_user_'.auth()->id()) ?? auth()->user();
+        // Not the cached copy from CacheAuthUser: that one still holds the access
+        // token of whichever request filled the cache, so the wrong token would be revoked.
+        $user = $request->user();
 
         // Delete specific FCM token if provided
         if ($request->has('fcm_token')) {

@@ -6,6 +6,9 @@ use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\Auth;
 
 class Quiz extends Model
@@ -19,22 +22,26 @@ class Quiz extends Model
         'help',
     ];
 
-    public function competition()
+    /** @return BelongsTo<Competition, $this> */
+    public function competition(): BelongsTo
     {
         return $this->belongsTo(Competition::class);
     }
 
-    public function pointHistories()
+    /** @return MorphMany<PointHistory, $this> */
+    public function pointHistories(): MorphMany
     {
         return $this->morphMany(PointHistory::class, 'subject');
     }
 
-    public function isSolved()
+    /** @return MorphMany<PointHistory, $this> */
+    public function isSolved(): MorphMany
     {
         return $this->pointHistories()->where('user_id', Auth::id());
     }
 
-    public function questions()
+    /** @return HasMany<QuizQuestion, $this> */
+    public function questions(): HasMany
     {
         return $this->hasMany(QuizQuestion::class);
     }

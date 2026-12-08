@@ -130,6 +130,12 @@ class CompetitionService
             $userIds = $this->getUsersForCompetitionById($competitionId, $groupId)
                 ->pluck('id')
                 ->toArray();
+
+            // An empty list means "no filter" downstream, which would export every
+            // group's results under this group's name. Match no one instead.
+            if (empty($userIds)) {
+                $userIds = [0];
+            }
         }
 
         $competition = $this->getCompetitionWithUserAnswers($competitionId, $userIds)->load('groups');

@@ -30,6 +30,12 @@ class QuizQuestionRepository extends BaseRepository
 
     public function index($input)
     {
+        // The mobile app shows a whole quiz at once (and shuffles it), so an API
+        // page of 10 would hide the remaining questions and their points for good.
+        if (request()->is('api/*')) {
+            $this->pagination = false;
+        }
+
         $query = $this->model
             ->with(['userAnswer', 'quiz', 'answers'])
             ->when(isset($input['quiz_id']), fn ($q) => $q->where('quiz_id', $input['quiz_id']))

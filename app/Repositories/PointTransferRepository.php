@@ -157,8 +157,11 @@ class PointTransferRepository extends BaseRepository
      */
     public function getFamilyMembers(string $familyCode)
     {
+        // Match the family exactly: "E1C1F1%" would also match families F12, F13, ...
+        $familyCode = PointTransfer::extractFamilyCode($familyCode) ?? $familyCode;
+
         return User::select(['id', 'name', 'membership_code', 'points'])
-            ->where('membership_code', 'like', "{$familyCode}%")
+            ->where('membership_code', 'like', "{$familyCode}NR%")
             ->orderBy('name')
             ->get();
     }

@@ -9,7 +9,7 @@ class QuestionIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'quiz_id' => 'required|integer',
+            'quiz_id' => 'required|integer|exists:quizzes,id',
         ];
     }
 }

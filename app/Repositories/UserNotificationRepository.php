@@ -18,12 +18,9 @@ class UserNotificationRepository extends BaseRepository
 
     public function createUserNotification(array $data)
     {
-        $userNotification = $this->model->create($data);
-
-        // Fire event to send Firebase notification
-        event(new \App\Events\FirebaseNotificationSent([$data['user_id']], 'New Notification', $userNotification->notification->message ?? 'You have a new notification', []));
-
-        return $userNotification;
+        // No push here: callers (NotificationRepository) send the push themselves
+        // with the real title, so firing one here too made every device get two.
+        return $this->model->create($data);
     }
 
     public function getUserNotifications(int $limit = 10)

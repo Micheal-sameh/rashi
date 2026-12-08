@@ -6,6 +6,8 @@ use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -28,12 +30,14 @@ class Competition extends Model implements HasMedia
     protected $mediaAttributes = [
     ];
 
-    public function groups()
+    /** @return BelongsToMany<Group, $this> */
+    public function groups(): BelongsToMany
     {
         return $this->belongsToMany(Group::class, 'competition_groups')->withTimestamps();
     }
 
-    public function quizzes()
+    /** @return HasMany<Quiz, $this> */
+    public function quizzes(): HasMany
     {
         return $this->hasMany(Quiz::class);
     }

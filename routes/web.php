@@ -165,7 +165,6 @@ Route::group(['middleware' => ['setlocale']], function () {
         Route::prefix('rewards')->group(function () {
             Route::get('/', [RewardController::class, 'index'])->name('rewards.index');
             Route::get('/create', [RewardController::class, 'create'])->name('rewards.create');
-            Route::get('/edit/{id}', [RewardController::class, 'edit'])->name('rewards.edit');
             Route::put('/{id}/add-quantity', [RewardController::class, 'addQuantity'])->name('rewards.addQuantity');
             Route::put('/{id}/cancel', [RewardController::class, 'cancel'])->name('rewards.cancel');
             Route::put('/{id}/activate', [RewardController::class, 'activate'])->name('rewards.activate');

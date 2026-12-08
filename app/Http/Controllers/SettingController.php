@@ -44,7 +44,7 @@ class SettingController extends Controller
     public function aboutUs()
     {
         $route = request()->segment(1);
-        $aboutUs = $this->settingService->getSettingByName($route);
+        $aboutUs = $this->settingService->contentPage($route);
 
         return view('about_us.show', compact('aboutUs', 'route'));
     }
@@ -52,7 +52,7 @@ class SettingController extends Controller
     public function editAboutUs()
     {
         $route = request()->segment(1);
-        $aboutUs = $this->settingService->getSettingByName($route);
+        $aboutUs = $this->settingService->contentPage($route);
 
         return view('about_us.edit', compact('aboutUs', 'route'));
     }
@@ -61,7 +61,7 @@ class SettingController extends Controller
     {
         $route = request()->segment(1);
 
-        $aboutUsSetting = $this->settingService->getSettingByName($route);
+        $aboutUsSetting = $this->settingService->contentPage($route);
         $aboutUsSetting->update([
             'value' => HtmlSanitizer::clean($request->value),
         ]);
@@ -72,7 +72,7 @@ class SettingController extends Controller
     public function terms()
     {
         $route = request()->segment(1);
-        $aboutUs = $this->settingService->getSettingByName($route);
+        $aboutUs = $this->settingService->contentPage($route);
 
         return view('about_us.show', compact('aboutUs', 'route'));
     }
@@ -80,7 +80,7 @@ class SettingController extends Controller
     public function editTerms()
     {
         $route = request()->segment(1);
-        $aboutUs = $this->settingService->getSettingByName($route);
+        $aboutUs = $this->settingService->contentPage($route);
 
         return view('about_us.edit', compact('aboutUs', 'route'));
     }
@@ -89,7 +89,7 @@ class SettingController extends Controller
     {
         $route = request()->segment(1);
 
-        $termsSetting = $this->settingService->getSettingByName($route);
+        $termsSetting = $this->settingService->contentPage($route);
         $termsSetting->update([
             'value' => HtmlSanitizer::clean($request->value),
         ]);
