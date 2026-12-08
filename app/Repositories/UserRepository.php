@@ -2,9 +2,7 @@
 
 namespace App\Repositories;
 
-use App\DTOs\UserLoginDTO;
 use App\Enums\BonusPenaltyType;
-use App\Models\Group;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -12,8 +10,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class UserRepository extends BaseRepository
 {
@@ -36,51 +32,6 @@ class UserRepository extends BaseRepository
     protected function execute(Builder $query): Collection|LengthAwarePaginator
     {
         return $this->pagination ? $query->paginate($this->perPage) : $query->get();
-    }
-
-    public function isLinkedToSso(string $membershipCode): bool
-    {
-        return $this->model->newQuery()
-            ->where('membership_code', $membershipCode)
-            ->whereNotNull('avarewase_sub')
-            ->exists();
-    }
-
-    public function updateOrCreate(UserLoginDTO $input): User
-    {
-        $attributes = [
-            'name' => $input->name,
-            'phone' => $input->phone,
-        ];
-
-        $exists = $this->model->where('membership_code', $input->membership_code)->exists();
-
-        // Only set a password when creating the account, or when the caller
-        // actually supplied one. Never overwrite an existing user's password
-        // on every login, and never fall back to a known/guessable constant:
-        // an account that genuinely needs a password gets a random one, the
-        // same way SSO-provisioned accounts do.
-        if (! $exists) {
-            $attributes['password'] = Hash::make($input->password ?? Str::random(40));
-        } elseif ($input->password !== null) {
-            $attributes['password'] = Hash::make($input->password);
-        }
-
-        $user = $this->model->updateOrCreate(
-            [
-                'membership_code' => $input->membership_code,
-            ],
-            $attributes
-        );
-
-        if (! $user->roles->isNotEmpty()) {
-            $user->assignRole('user');
-
-        }
-
-        $this->assignGroups($input->groups, $user);
-
-        return $user;
     }
 
     public function index($input)
@@ -168,18 +119,6 @@ class UserRepository extends BaseRepository
         $user = $this->findById($user_id);
 
         return $user->increment('points', $points);
-    }
-
-    protected function assignGroups($group_names, $user)
-    {
-        $groupIds = Group::whereIn('abbreviation', $group_names)->pluck('id');
-
-        $groupsId = [1];
-        if ($groupIds->isNotEmpty()) {
-            $groupsId = array_merge($groupsId, $groupIds->toArray());
-        }
-
-        $user->groups()->sync($groupsId);
     }
 
     public function bonusAndPenalty($bonus)

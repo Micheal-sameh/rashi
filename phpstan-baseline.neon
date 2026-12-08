@@ -793,12 +793,6 @@ parameters:
 			path: app/Repositories/UserRepository.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$roles\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Repositories/UserRepository.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:role\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -806,12 +800,6 @@ parameters:
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:addMedia\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Repositories/UserRepository.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:assignRole\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Repositories/UserRepository.php
@@ -825,12 +813,6 @@ parameters:
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:syncRoles\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: app/Repositories/UserRepository.php
-
-		-
-			message: '#^Method App\\Repositories\\UserRepository\:\:updateOrCreate\(\) should return App\\Models\\User but returns Illuminate\\Database\\Eloquent\\Model\.$#'
-			identifier: return.type
 			count: 1
 			path: app/Repositories/UserRepository.php
 
@@ -907,12 +889,6 @@ parameters:
 			path: app/Services/PointTransferService.php
 
 		-
-			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/QrCodeCredentialsService.php
-
-		-
 			message: '#^Cannot call method load\(\) on class\-string\|object\.$#'
 			identifier: method.nonObject
 			count: 2
@@ -941,12 +917,6 @@ parameters:
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Services/UserAnswerService.php
-
-		-
-			message: '#^Relation ''groups'' is not found in App\\Models\\User model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/UserService.php
 
 		-
 			message: '#^Unsafe access to private property App\\Support\\HtmlSanitizer\:\:\$purifier through static\:\:\.$#'

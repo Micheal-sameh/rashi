@@ -2,14 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\DTOs\UserLoginDTO;
-use App\Http\Requests\LoginRequest;
 use App\Http\Requests\LogoutRequest;
 use App\Http\Requests\RefreshTokenRequest;
 use App\Services\FcmTokenService;
-use App\Services\QrCodeCredentialsService;
 use App\Services\RefreshTokenService;
-use App\Services\UserService;
 use App\Traits\IssuesSanctumTokens;
 
 class AuthController extends BaseController
@@ -17,49 +13,9 @@ class AuthController extends BaseController
     use IssuesSanctumTokens;
 
     public function __construct(
-        protected UserService $userService,
         protected FcmTokenService $fcmTokenService,
         protected RefreshTokenService $refreshTokenService,
-        protected QrCodeCredentialsService $qrCodeCredentialsService,
     ) {}
-
-    public function login(LoginRequest $request)
-    {
-        try {
-            $credentials = collect($this->qrCodeCredentialsService->decode($request->qr_code));
-
-            // SSO-linked accounts must use /api/auth/sso/login instead.
-            if ($this->userService->requiresSsoLogin((string) $credentials->get('membership_code'))) {
-                return $this->apiErrorResponse(trans('messages.sso_login_required'), 403);
-            }
-
-            $input = new UserLoginDTO(...$credentials->only(
-                'membership_code',
-                'name',
-                'groups',
-                // 'password',
-                // 'email',
-            ));
-
-            $user = $this->userService->updateOrcreate($input);
-            $user->load([
-                'roles:id,name',
-                'media',
-                'groups' => function ($q) {
-                    $q->where('group_id', '!=', 1);
-                },
-            ]);
-
-            return $this->completeMobileLogin($request, $user);
-        } catch (\InvalidArgumentException $e) {
-            // Thrown only for user-facing QR problems (invalid, expired, already used).
-            return $this->apiErrorResponse($e->getMessage(), 400);
-        } catch (\Exception $e) {
-            report($e);
-
-            return $this->apiErrorResponse(__('messages.error_occurred'), 400);
-        }
-    }
 
     public function logout(LogoutRequest $request)
     {

@@ -91,17 +91,6 @@ class AdminWebTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_qr_login_requires_qr_code(): void
-    {
-        $this->post('/auth/login/qr', [])->assertSessionHasErrors('qr_code');
-    }
-
-    public function test_qr_login_rejects_invalid_qr_code(): void
-    {
-        $this->post('/auth/login/qr', ['qr_code' => 'garbage'])->assertSessionHasErrors('qr_code');
-        $this->assertGuest();
-    }
-
     public function test_logout_ends_the_session(): void
     {
         $this->asAdmin()->post('/auth/logout')->assertRedirect(route('loginPage'));

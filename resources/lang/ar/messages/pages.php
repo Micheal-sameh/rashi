@@ -87,7 +87,6 @@ return [
     'use_camera_to_scan' => 'استخدام الكاميرا بدلاً من ذلك',
     'stop_camera' => 'إيقاف الكاميرا',
     'camera_not_available' => 'الكاميرا غير متاحة. استخدم جهاز مسح QR متصل أو تحقق من أذونات المتصفح.',
-    'invalid_qr_code' => 'رمز QR غير صالح أو غير قابل للقراءة.',
 
     // Landing page
     'landing_features_nav' => 'المميزات',

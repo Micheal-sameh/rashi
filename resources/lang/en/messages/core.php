@@ -90,7 +90,6 @@ return [
     'unauthorized' => 'Unauthorized',
     'sso_unavailable' => 'The login service is temporarily unavailable. Please try again shortly.',
     'sso_session_expired' => 'Your login session expired. Please try again.',
-    'sso_login_required' => 'This account is linked to Avarewase SSO. Please log in with SSO.',
     'sso_login_cancelled' => 'Login was cancelled.',
     'login_with_sso' => 'Login with Avarewase SSO',
     'wrong credentials' => 'Wrong credentials',

@@ -2,9 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\User;
-use App\Services\QrCodeCredentialsService;
 use App\Services\RefreshTokenService;
 use Avarewase\SsoClient\Client\AvarewaseClient;
 use Avarewase\SsoClient\DataObjects\AvarewaseTokens;
@@ -322,7 +320,7 @@ class SsoAuthFlowTest extends TestCase
     }
 
     // ---------------------------------------------------------------
-    // Gap fixes: callback errors, logout, QR bypass, config check
+    // Gap fixes: callback errors, logout, config check
     // ---------------------------------------------------------------
 
     public function test_callback_where_the_user_cancelled_redirects_to_login(): void
@@ -367,28 +365,6 @@ class SsoAuthFlowTest extends TestCase
         $second = $this->get(route('avarewase.login'))->headers->get('Location');
         parse_str((string) parse_url($second, PHP_URL_QUERY), $query);
         $this->assertArrayNotHasKey('prompt', $query);
-    }
-
-    public function test_web_qr_login_is_unavailable_in_production(): void
-    {
-        $this->app['env'] = 'production';
-
-        // CSRF checks re-engage outside the testing env; skip them to reach the controller.
-        $this->withoutMiddleware(VerifyCsrfToken::class)
-            ->post(route('login.qr'), ['qr_code' => 'anything'])->assertNotFound();
-    }
-
-    public function test_mobile_qr_login_is_refused_for_an_sso_linked_account(): void
-    {
-        $user = $this->makeUser(['avarewase_sub' => 'linked-sub']);
-        $this->mock(QrCodeCredentialsService::class, fn (MockInterface $mock) => $mock->shouldReceive('decode')
-            ->andReturn(['membership_code' => $user->membership_code, 'name' => 'Someone', 'groups' => []]));
-
-        $this->postJson('/api/auth/login', ['qr_code' => 'scanned'])
-            ->assertStatus(403)
-            ->assertJsonMissingPath('data.token');
-
-        $this->assertDatabaseMissing('refresh_tokens', ['user_id' => $user->id]);
     }
 
     public function test_check_config_flags_a_missing_webhook_secret_and_non_database_sessions(): void

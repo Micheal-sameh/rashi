@@ -48,13 +48,11 @@ Seeded by `RolesAndPermissionSeeder`: `admin` (has `view_all_orders`) and `user`
 
 Web admin dashboard:
 - **Avarewase SSO** at `/auth/login/avarewase` (callback `/auth/login/avarewase/callback`); only admins are let in.
-- **QR login** (`POST /auth/login/qr`).
 - **Membership code + password** (`POST /auth/login`) is a dev-only fallback and returns 404 in production.
 - All login endpoints are rate limited by the `login` limiter (5 per minute per identifier and IP).
 
 Mobile API (`routes/api.php`, prefix `/api`):
-- `POST /api/auth/login`: QR code login.
-- `POST /api/auth/sso/login`: exchange an Avarewase SSO access token for a rashi token (see [FLUTTER_SSO_INTEGRATION.md](FLUTTER_SSO_INTEGRATION.md)).
+- `POST /api/auth/sso/login`: the only way to log in; exchanges an Avarewase SSO access token for a rashi token (see [FLUTTER_SSO_INTEGRATION.md](FLUTTER_SSO_INTEGRATION.md)).
 - `POST /api/auth/refresh`: rotates the refresh token and issues a new access token.
 - `POST /api/auth/logout`: revokes the current token (Sanctum).
 

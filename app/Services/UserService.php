@@ -3,39 +3,12 @@
 namespace App\Services;
 
 use App\Repositories\UserRepository;
-use Illuminate\Support\Facades\DB;
 
 class UserService
 {
     public function __construct(
         protected UserRepository $userRepository,
-        protected BonusPenaltyService $bonusPenaltyService
     ) {}
-
-    /**
-     * Whether this membership's account is linked to an Avarewase SSO
-     * identity. Such accounts may only log in through the SSO, which can
-     * revoke them; a QR-code login would bypass that revocation.
-     */
-    public function requiresSsoLogin(string $membershipCode): bool
-    {
-        return $this->userRepository->isLinkedToSso($membershipCode);
-    }
-
-    public function updateOrcreate($input)
-    {
-        return DB::transaction(function () use ($input) {
-            $user = $this->userRepository->updateOrcreate($input);
-            $user->load('roles', 'groups', 'media');
-
-            // Award welcome bonus if user is newly created
-            if ($user->wasRecentlyCreated) {
-                $this->bonusPenaltyService->welcomeBonus($user);
-            }
-
-            return $user;
-        });
-    }
 
     public function index($input = null)
     {

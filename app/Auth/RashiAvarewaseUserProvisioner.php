@@ -195,9 +195,8 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
      * them onto the user, replacing whatever group set they previously had
      * here — the SSO's group list for a user is authoritative. The SSO only
      * sends a `name` (no `abbreviation`), unlike rashi's own group-picker
-     * UI, so matching is by name. Group id 1 ("general") is always kept,
-     * mirroring the baseline every user gets via the mobile QR-code login
-     * (see UserRepository::assignGroups()).
+     * UI, so matching is by name. Group id 1 ("general") is always kept:
+     * it is the baseline group every user belongs to.
      */
     protected function syncGroups(User $user, ?array $ssoGroups): void
     {

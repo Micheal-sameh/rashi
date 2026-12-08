@@ -79,14 +79,14 @@ final response = await http.post(
   headers: {'Accept': 'application/json'},
   body: {
     'access_token': ssoAccessToken,   // required, string, max 4096 chars
-    'fcm_token': fcmToken,            // optional, same as the existing QR login
+    'fcm_token': fcmToken,            // optional, registers the device for push notifications
     'device_type': 'android',         // optional: ios | android | web
     'imei': deviceId,                 // optional device identifier (max 255)
   },
 );
 ```
 
-Success response (same shape as the QR-code login):
+Success response:
 
 ```json
 {
@@ -136,8 +136,8 @@ client id from step 1. If it doesn't, every SSO login returns 401.
 headers: {'Authorization': 'Bearer $rashiToken'}
 ```
 
-Same as the app already does after QR login — no change to any other
-endpoint.
+No change to any other endpoint. QR-code login (`POST /api/auth/login`) has
+been removed; SSO is the only way to log in.
 
 ## Things to plan for
 

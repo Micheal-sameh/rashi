@@ -10,26 +10,11 @@ class ApiAuthEndpointsTest extends TestCase
 {
     use CreatesRoleUsers, RefreshDatabase;
 
-    public function test_login_requires_qr_code(): void
+    public function test_qr_code_login_endpoints_are_gone(): void
     {
-        $this->postJson('/api/auth/login', [])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('qr_code');
-    }
-
-    public function test_login_validates_device_type(): void
-    {
-        $this->postJson('/api/auth/login', ['qr_code' => 'x', 'device_type' => 'toaster'])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('device_type');
-    }
-
-    public function test_login_rejects_garbage_qr_code_without_leaking_errors(): void
-    {
-        $response = $this->postJson('/api/auth/login', ['qr_code' => 'not-a-real-qr']);
-
-        $response->assertStatus(400);
-        $this->assertArrayNotHasKey('trace', $response->json());
+        $this->postJson('/api/auth/login', ['qr_code' => 'anything'])->assertNotFound();
+        $this->post('/auth/login/qr', ['qr_code' => 'anything'])->assertNotFound();
+        $this->assertGuest();
     }
 
     public function test_refresh_requires_token(): void

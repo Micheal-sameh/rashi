@@ -83,7 +83,6 @@ Route::group(['middleware' => ['setlocale']], function () {
     Route::prefix('auth')->group(function () {
         Route::get('/login', [AuthController::class, 'loginPage'])->name('loginPage');
         Route::post('/login', [AuthController::class, 'login'])->name('login')->middleware('throttle:login');
-        Route::post('/login/qr', [AuthController::class, 'loginWithQr'])->name('login.qr')->middleware('throttle:login');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
         Route::get('/login/avarewase', [AvarewaseSsoController::class, 'redirect'])->name('avarewase.login');

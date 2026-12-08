@@ -87,7 +87,6 @@ return [
     'use_camera_to_scan' => 'Use Camera Instead',
     'stop_camera' => 'Stop Camera',
     'camera_not_available' => 'Camera access is unavailable. Use a connected QR scanner or check your browser permissions.',
-    'invalid_qr_code' => 'Invalid or unreadable QR code.',
 
     // Landing page
     'landing_features_nav' => 'Features',

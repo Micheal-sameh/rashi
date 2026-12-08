@@ -6,14 +6,12 @@ use App\Models\InfoVideo;
 use App\Models\RefreshToken;
 use App\Models\SocialMedia;
 use App\Models\User;
-use App\Services\AdminAuthService;
 use App\Services\InfoVideoService;
 use App\Services\SettingService;
 use App\Services\SocialMediaService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\PersonalAccessToken;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class ExtractedServicesTest extends TestCase
@@ -64,19 +62,5 @@ class ExtractedServicesTest extends TestCase
 
         $this->assertSame(0, PersonalAccessToken::count());
         $this->assertSame(0, RefreshToken::count());
-    }
-
-    public function test_admin_lookup_only_returns_admins(): void
-    {
-        Role::findOrCreate('admin', 'web');
-        $admin = User::factory()->create(['membership_code' => 'ADM1']);
-        $admin->assignRole('admin');
-        User::factory()->create(['membership_code' => 'USR1']);
-
-        $service = app(AdminAuthService::class);
-
-        $this->assertSame($admin->id, $service->findAdminByMembershipCode('ADM1')?->id);
-        $this->assertNull($service->findAdminByMembershipCode('USR1'));
-        $this->assertNull($service->findAdminByMembershipCode('NOPE'));
     }
 }

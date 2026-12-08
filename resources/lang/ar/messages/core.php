@@ -91,7 +91,6 @@ return [
     'unauthorized' => 'ليس لديك صلاحيات',
     'sso_unavailable' => 'خدمة تسجيل الدخول غير متاحة حاليًا، يرجى المحاولة لاحقًا.',
     'sso_session_expired' => 'انتهت صلاحية جلسة تسجيل الدخول، يرجى المحاولة مرة أخرى.',
-    'sso_login_required' => 'هذا الحساب مرتبط بـ Avarewase SSO، يرجى تسجيل الدخول عبر SSO.',
     'sso_login_cancelled' => 'تم إلغاء تسجيل الدخول.',
     'login_with_sso' => 'تسجيل الدخول عبر Avarewase SSO',
     'wrong credentials' => 'بيانات الدخول غير صحيحة',

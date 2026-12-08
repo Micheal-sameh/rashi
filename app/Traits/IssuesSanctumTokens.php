@@ -7,8 +7,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 
 /**
- * Mobile login plumbing shared by every way a user can log in to the app
- * (QR code via AuthController, Avarewase SSO via SsoAuthController).
+ * Mobile login plumbing: used by SsoAuthController (Avarewase SSO login)
+ * and AuthController (refresh/logout).
  *
  * Expects the using controller to extend BaseController and to have
  * `$fcmTokenService` (FcmTokenService) and `$refreshTokenService`

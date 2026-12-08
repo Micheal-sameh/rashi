@@ -20,7 +20,7 @@ class ApiErrorHandlingTest extends TestCase
 
     public function test_invalid_payload_without_accept_header_returns_json_422(): void
     {
-        $response = $this->call('POST', '/api/auth/login', []);
+        $response = $this->call('POST', '/api/auth/sso/login', []);
 
         $response->assertStatus(422);
         $response->assertHeader('Content-Type', 'application/json');

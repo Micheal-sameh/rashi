@@ -33,7 +33,7 @@ class RouteServiceProvider extends ServiceProvider
 
             // Refresh and SSO login carry no membership_code/email; key them on their
             // credential so users behind one IP (church Wi-Fi, carrier NAT) don't share a bucket.
-            foreach (['qr_code' => 'qr', 'refresh_token' => 'rt', 'access_token' => 'sso'] as $field => $tag) {
+            foreach (['refresh_token' => 'rt', 'access_token' => 'sso'] as $field => $tag) {
                 $value = $request->input($field);
                 if (is_string($value) && $value !== '') {
                     $identifier .= "|{$tag}:".hash('sha256', $value);
