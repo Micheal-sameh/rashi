@@ -9,6 +9,7 @@ use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\InfoVideoController;
+use App\Http\Controllers\MemberCardController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PointTransferController;
@@ -70,6 +71,19 @@ Route::get('/manifest.webmanifest', function () {
         ],
     ])->header('Content-Type', 'application/manifest+json');
 })->name('pwa.manifest');
+
+// Members' page: their points card and the wallet buttons. Uses its own guard.
+Route::prefix('me')->group(function () {
+    Route::get('/login', [MemberCardController::class, 'login'])->name('member.login');
+    Route::get('/login/sso', [AvarewaseSsoController::class, 'redirectMember'])->name('member.sso');
+    Route::get('/manifest.webmanifest', [MemberCardController::class, 'manifest'])->name('member.manifest');
+
+    Route::middleware('auth:member')->group(function () {
+        Route::get('/card', [MemberCardController::class, 'show'])->name('member.card')->middleware('throttle:30,1');
+        Route::get('/card/apple', [MemberCardController::class, 'applePass'])->name('member.card.apple')->middleware('throttle:10,1');
+        Route::post('/logout', [MemberCardController::class, 'logout'])->name('member.logout');
+    });
+});
 
 Route::group(['middleware' => ['setlocale']], function () {
     // Language change routes (optional, if you want to switch languages via URL)

@@ -1,0 +1,196 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Services\AppleWalletService;
+use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+use ZipArchive;
+
+class WalletCardTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private array $tempFiles = [];
+
+    protected function tearDown(): void
+    {
+        array_map('unlink', $this->tempFiles);
+        parent::tearDown();
+    }
+
+    public function test_unconfigured_platforms_return_no_links(): void
+    {
+        config(['wallet.google.issuer_id' => null, 'wallet.apple.pass_type_identifier' => null]);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->getJson('/api/wallet/card')
+            ->assertOk()
+            ->assertJsonPath('data.google_url', null)
+            ->assertJsonPath('data.apple_url', null);
+    }
+
+    public function test_google_card_holds_the_name_and_total_points_and_the_link_stays_short(): void
+    {
+        [$private, $public] = $this->keyPair();
+        config([
+            'app.url' => 'https://rashiwrafi.avarewase.com',
+            'wallet.google.issuer_id' => '3388000000012345678',
+            'wallet.google.service_account_path' => $this->tempFile(json_encode([
+                'client_email' => 'wallet-issuer@rashi-production.iam.gserviceaccount.com', 'private_key' => $private,
+            ])),
+        ]);
+        // No card yet: PATCH is a 404, so the class and object get created.
+        Http::fake(fn ($request) => match (true) {
+            str_contains($request->url(), 'oauth2') => Http::response(['access_token' => 'token']),
+            $request->method() === 'PATCH' => Http::response([], 404),
+            default => Http::response([]),
+        });
+        $user = User::factory()->create(['name' => 'مينا عبدالمسيح اسكندر ميخائيل']);
+        $user->forceFill(['score' => 340, 'points' => 12])->save();
+        Sanctum::actingAs($user);
+
+        $url = $this->getJson('/api/wallet/card')->assertOk()->json('data.google_url');
+
+        $this->assertLessThan(1800, strlen($url));
+        $claims = JWT::decode(basename($url), new Key($public, 'RS256'));
+        $this->assertSame("3388000000012345678.rashi_user_{$user->id}", $claims->payload->genericObjects[0]->id);
+        Http::assertSent(fn ($request) => $request->method() === 'POST'
+            && str_ends_with($request->url(), '/genericObject')
+            && $request['subheader']['defaultValue']['value'] === 'مينا عبدالمسيح اسكندر ميخائيل'
+            && $request['header']['defaultValue']['value'] === '340 نقطة'
+            && $request['heroImage']['sourceUri']['uri'] === 'https://rashiwrafi.avarewase.com/wallet/hero.png');
+    }
+
+    public function test_a_google_outage_only_hides_the_google_link(): void
+    {
+        [$private] = $this->keyPair();
+        config([
+            'wallet.google.issuer_id' => '123',
+            'wallet.google.service_account_path' => $this->tempFile(json_encode([
+                'client_email' => 'w@example.test', 'private_key' => $private,
+            ])),
+        ]);
+        Http::fake(['*' => Http::response([], 500)]);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->getJson('/api/wallet/card')->assertOk()->assertJsonPath('data.google_url', null);
+    }
+
+    public function test_apple_link_downloads_a_signed_pass_and_rejects_tampering(): void
+    {
+        $this->configureApple();
+        $user = User::factory()->create();
+        $user->forceFill(['score' => 75])->save();
+        Sanctum::actingAs($user);
+
+        $url = $this->getJson('/api/wallet/card')->assertOk()->json('data.apple_url');
+        $path = str_replace(rtrim(config('app.url'), '/'), '', $url);
+
+        $response = $this->get($path)->assertOk()->assertHeader('Content-Type', 'application/vnd.apple.pkpass');
+
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($this->tempFile($response->getContent())));
+        $pass = json_decode($zip->getFromName('pass.json'), true);
+        $manifest = json_decode($zip->getFromName('manifest.json'), true);
+        $this->assertSame(75, $pass['storeCard']['headerFields'][0]['value']);
+        $this->assertSame($user->name, $pass['storeCard']['secondaryFields'][0]['value']);
+        foreach (['pass.json', 'icon.png', 'strip@2x.png'] as $file) {
+            $this->assertSame(sha1($zip->getFromName($file)), $manifest[$file]);
+        }
+        $this->assertNotEmpty($zip->getFromName('signature'));
+        $zip->close();
+
+        $other = User::factory()->create();
+        $this->get(str_replace("/apple/{$user->id}?", "/apple/{$other->id}?", $path))->assertForbidden();
+    }
+
+    public function test_apple_registration_marks_the_card_as_added_until_removed(): void
+    {
+        $this->configureApple();
+        config(['app.url' => 'https://rashiwrafi.avarewase.com']);
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $pass = app(AppleWalletService::class)->passData($user);
+        $this->assertSame('https://rashiwrafi.avarewase.com/api/wallet/apple-service', $pass['webServiceURL']);
+        $url = "/api/wallet/apple-service/v1/devices/device1/registrations/pass.test.rashi/{$pass['serialNumber']}";
+        $auth = ['Authorization' => "ApplePass {$pass['authenticationToken']}"];
+
+        $this->getJson('/api/wallet/card')->assertJsonPath('data.apple_added', false);
+
+        $this->postJson($url, ['pushToken' => 'abc'], ['Authorization' => 'ApplePass wrong'])->assertUnauthorized();
+        $this->postJson($url, ['pushToken' => 'abc'], $auth)->assertCreated();
+        $this->postJson($url, ['pushToken' => 'abc'], $auth)->assertOk();
+        $this->getJson('/api/wallet/card')->assertJsonPath('data.apple_added', true);
+
+        $this->deleteJson($url, [], $auth)->assertOk();
+        $this->getJson('/api/wallet/card')->assertJsonPath('data.apple_added', false);
+    }
+
+    public function test_google_reports_a_saved_card_as_added(): void
+    {
+        [$private] = $this->keyPair();
+        config([
+            'wallet.google.issuer_id' => '123',
+            'wallet.google.service_account_path' => $this->tempFile(json_encode([
+                'client_email' => 'w@example.test', 'private_key' => $private,
+            ])),
+        ]);
+        Http::fake(fn ($request) => Http::response(['access_token' => 'token', 'hasUsers' => true]));
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->getJson('/api/wallet/card')->assertJsonPath('data.google_added', true);
+    }
+
+    private function configureApple(): void
+    {
+        [$private] = $this->keyPair();
+        $options = $this->opensslOptions();
+        $key = openssl_pkey_get_private($private);
+        $cert = openssl_csr_sign(openssl_csr_new(['commonName' => 'test'], $key, $options), null, $key, 1, $options);
+        openssl_pkcs12_export($cert, $p12, $key, 'secret');
+        // Stands in for Apple's WWDR intermediate, which must differ from the signer.
+        $intermediate = openssl_csr_sign(openssl_csr_new(['commonName' => 'intermediate'], $key, $options), null, $key, 1, $options, 2);
+        openssl_x509_export($intermediate, $pem);
+
+        config([
+            'wallet.apple.pass_type_identifier' => 'pass.test.rashi',
+            'wallet.apple.team_identifier' => 'TEAM123456',
+            'wallet.apple.certificate_path' => $this->tempFile($p12),
+            'wallet.apple.certificate_password' => 'secret',
+            'wallet.apple.wwdr_certificate_path' => $this->tempFile($pem),
+        ]);
+    }
+
+    private function keyPair(): array
+    {
+        $options = $this->opensslOptions();
+        $key = openssl_pkey_new($options);
+        openssl_pkey_export($key, $private, null, $options);
+
+        return [$private, openssl_pkey_get_details($key)['key']];
+    }
+
+    /** Windows PHP needs to be told where openssl.cnf is. */
+    private function opensslOptions(): array
+    {
+        $options = ['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA, 'digest_alg' => 'sha256'];
+        $config = dirname(PHP_BINARY).'/extras/ssl/openssl.cnf';
+
+        return is_file($config) ? $options + ['config' => $config] : $options;
+    }
+
+    private function tempFile(string $content): string
+    {
+        $this->tempFiles[] = $path = tempnam(sys_get_temp_dir(), 'wallet');
+        file_put_contents($path, $content);
+
+        return $path;
+    }
+}

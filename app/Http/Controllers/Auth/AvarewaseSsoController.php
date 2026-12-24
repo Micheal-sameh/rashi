@@ -8,6 +8,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SsoCallbackRequest;
 use App\Models\User;
 use Avarewase\SsoClient\Client\AvarewaseClient;
+use Avarewase\SsoClient\DataObjects\AvarewaseTokens;
+use Avarewase\SsoClient\DataObjects\AvarewaseUserInfo;
 use Avarewase\SsoClient\Events\AvarewaseUserAuthenticated;
 use Avarewase\SsoClient\Exceptions\AvarewaseConnectionException;
 use Avarewase\SsoClient\Exceptions\AvarewaseTokenException;
@@ -32,9 +34,21 @@ class AvarewaseSsoController extends Controller
 
     protected const SESSION_FORCE_LOGIN_KEY = 'avarewase_sso.force_login';
 
+    /** Who started the login: the admin dashboard or the members' page. */
+    protected const SESSION_AUDIENCE_KEY = 'avarewase_sso.audience';
+
     public function __construct(protected AvarewaseClient $client) {}
 
-    public function redirect(Request $request): RedirectResponse
+    /**
+     * Members share the admins' callback URL, so nothing new has to be
+     * registered on the SSO.
+     */
+    public function redirectMember(Request $request): RedirectResponse
+    {
+        return $this->redirect($request, 'member');
+    }
+
+    public function redirect(Request $request, string $audience = 'admin'): RedirectResponse
     {
         $state = $this->client->pkce()->state();
         $verifier = $this->client->pkce()->verifier();
@@ -42,6 +56,7 @@ class AvarewaseSsoController extends Controller
 
         $request->session()->put(self::SESSION_STATE_KEY, $state);
         $request->session()->put(self::SESSION_VERIFIER_KEY, $verifier);
+        $request->session()->put(self::SESSION_AUDIENCE_KEY, $audience);
 
         $url = $this->client->authorizationUrl($state, $challenge);
 
@@ -68,13 +83,15 @@ class AvarewaseSsoController extends Controller
     {
         $expectedState = $request->session()->pull(self::SESSION_STATE_KEY);
         $verifier = $request->session()->pull(self::SESSION_VERIFIER_KEY);
+        $isMember = $request->session()->pull(self::SESSION_AUDIENCE_KEY) === 'member';
+        $loginRoute = $isMember ? 'member.login' : 'loginPage';
 
         // The SSO reports a refused or failed authorization with `error`
         // instead of `code`; access_denied means the user cancelled.
         if ($request->filled('error')) {
             Log::info('Avarewase SSO login callback returned an error.', ['error' => $request->query('error')]);
 
-            return redirect()->route('loginPage')->withErrors(['membership_code' => $request->query('error') === 'access_denied'
+            return redirect()->route($loginRoute)->withErrors(['membership_code' => $request->query('error') === 'access_denied'
                 ? __('messages.sso_login_cancelled')
                 : __('auth.failed')]);
         }
@@ -86,7 +103,7 @@ class AvarewaseSsoController extends Controller
         if (! $expectedState || ! hash_equals($expectedState, (string) $request->query('state'))) {
             Log::info('Avarewase SSO login callback state mismatch.');
 
-            return redirect()->route('loginPage')
+            return redirect()->route($loginRoute)
                 ->withErrors(['membership_code' => __('messages.sso_session_expired')]);
         }
 
@@ -96,17 +113,21 @@ class AvarewaseSsoController extends Controller
         } catch (AvarewaseConnectionException $e) {
             Log::warning('Avarewase SSO unreachable during web login callback.', ['error' => $e->getMessage()]);
 
-            return redirect()->route('loginPage')
+            return redirect()->route($loginRoute)
                 ->withErrors(['membership_code' => __('messages.sso_unavailable')]);
         } catch (AvarewaseTokenException $e) {
             Log::info('Avarewase SSO rejected the login callback.', ['error' => $e->getMessage()]);
 
-            return redirect()->route('loginPage')
+            return redirect()->route($loginRoute)
                 ->withErrors(['membership_code' => __('auth.failed')]);
         }
 
+        if ($isMember) {
+            return $this->loginMember($request, $provisioner, $userInfo, $tokens);
+        }
+
         if (! $provisioner->findLocalUser($userInfo)?->hasRole('admin')) {
-            return redirect()->route('loginPage')
+            return redirect()->route($loginRoute)
                 ->withErrors(['membership_code' => __('messages.unauthorized')]);
         }
 
@@ -116,12 +137,12 @@ class AvarewaseSsoController extends Controller
         } catch (SsoProvisioningException $e) {
             Log::info('Avarewase SSO web login could not be provisioned.', ['error' => $e->getMessage()]);
 
-            return redirect()->route('loginPage')
+            return redirect()->route($loginRoute)
                 ->withErrors(['membership_code' => __('auth.failed')]);
         }
 
         if (! $user->hasRole('admin')) {
-            return redirect()->route('loginPage')
+            return redirect()->route($loginRoute)
                 ->withErrors(['membership_code' => __('messages.unauthorized')]);
         }
 
@@ -132,5 +153,29 @@ class AvarewaseSsoController extends Controller
         AvarewaseUserAuthenticated::dispatch($user, $userInfo, $tokens);
 
         return redirect()->intended(route('competitions.index'))->with('success', __('messages.flash_welcome_admin'));
+    }
+
+    protected function loginMember(
+        Request $request,
+        RashiAvarewaseUserProvisioner $provisioner,
+        AvarewaseUserInfo $userInfo,
+        AvarewaseTokens $tokens,
+    ): RedirectResponse {
+        try {
+            /** @var User $user */
+            $user = $provisioner->resolve($userInfo);
+        } catch (SsoProvisioningException $e) {
+            Log::info('Avarewase SSO member login could not be provisioned.', ['error' => $e->getMessage()]);
+
+            return redirect()->route('member.login')->withErrors(['membership_code' => __('auth.failed')]);
+        }
+
+        Auth::guard('member')->login($user);
+
+        $request->session()->regenerate();
+
+        AvarewaseUserAuthenticated::dispatch($user, $userInfo, $tokens);
+
+        return redirect()->route('member.card')->with('just_logged_in', true);
     }
 }

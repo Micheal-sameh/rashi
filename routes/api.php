@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AppleWalletDeviceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BonusPenaltyController;
 use App\Http\Controllers\Api\CompetitionController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Api\SocialMediaController;
 use App\Http\Controllers\Api\SsoAuthController;
 use App\Http\Controllers\Api\UserAnswerController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\WalletController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -58,6 +60,8 @@ Route::group(['middleware' => ['auth:sanctum', 'check.competition', 'cache.auth.
         Route::post('/profile-pic', [UserController::class, 'profilePic']);
         Route::get('/leaderboard', [UserController::class, 'leaderboard']);
     });
+
+    Route::get('/wallet/card', [WalletController::class, 'links'])->middleware('throttle:10,1');
 
     Route::group(['prefix' => 'competitions'], function () {
         Route::get('/', [CompetitionController::class, 'index'])->name('api.competitions.index');
@@ -120,5 +124,16 @@ Route::group(['middleware' => ['auth:sanctum', 'check.competition', 'cache.auth.
 
 Route::get('/quizzes/dropdown/{id}', [QuizController::class, 'dropdown'])->middleware('auth:sanctum');
 Route::get('/versions', [SettingController::class, 'getVersions']);
+
+Route::get('/wallet/apple/{user}', [WalletController::class, 'applePass'])
+    ->middleware('signed:relative')
+    ->name('api.wallet.apple');
+
+Route::controller(AppleWalletDeviceController::class)
+    ->prefix('wallet/apple-service/v1/devices/{device}/registrations/{passType}/{serial}')
+    ->group(function () {
+        Route::post('/', 'register');
+        Route::delete('/', 'unregister');
+    });
 
 // });
