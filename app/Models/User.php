@@ -112,4 +112,10 @@ class User extends Authenticatable implements HasMedia
 
         return null;
     }
+
+    /** Encoded in the wallet card QR code: opens the add/deduct points form for this member. */
+    public function pointsUrl(): string
+    {
+        return rtrim((string) config('app.url'), '/').'/bonus-penalties/create?user_id='.$this->id;
+    }
 }

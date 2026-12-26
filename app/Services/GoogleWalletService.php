@@ -63,10 +63,12 @@ class GoogleWalletService
             'cardTitle' => $text(config('wallet.organization_name')),
             // subheader and header are what a generic card shows on its front.
             'subheader' => $text($user->name),
-            'header' => $text("{$points} نقطة"),
+            'header' => $text("⭐ {$points} نقطة"),
+            // A servant scans this to add or deduct points (admin login required).
+            'barcode' => ['type' => 'QR_CODE', 'value' => $user->pointsUrl(), 'alternateText' => 'امسح لإضافة النقاط'],
             'logo' => $image('wallet/logo.png'),
-            'heroImage' => $image('wallet/hero.png'),
-            'hexBackgroundColor' => '#2e7d32',
+            'heroImage' => $image('wallet/banner.png'),
+            'hexBackgroundColor' => '#c8553d',
         ];
     }
 

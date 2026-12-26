@@ -43,15 +43,20 @@ class AppleWalletService
             'organizationName' => config('wallet.organization_name'),
             'description' => config('wallet.organization_name'),
             'logoText' => config('wallet.organization_name'),
-            'backgroundColor' => 'rgb(46, 125, 50)',
+            'backgroundColor' => 'rgb(200, 85, 61)',
             'foregroundColor' => 'rgb(255, 255, 255)',
-            'labelColor' => 'rgb(220, 237, 200)',
+            'labelColor' => 'rgb(255, 228, 218)',
+            // A servant scans this to add or deduct points (admin login required).
+            'barcodes' => [
+                ['format' => 'PKBarcodeFormatQR', 'message' => $user->pointsUrl(), 'messageEncoding' => 'iso-8859-1', 'altText' => 'امسح لإضافة النقاط'],
+            ],
             'storeCard' => [
+                // Points sit at the top, above the banner; the name is below it.
                 'headerFields' => [
-                    ['key' => 'points', 'label' => 'مجموع النقاط', 'value' => (int) $user->score],
+                    ['key' => 'points', 'label' => 'مجموع النقاط', 'value' => '⭐ '.(int) $user->score.' نقطة'],
                 ],
                 'secondaryFields' => [
-                    ['key' => 'name', 'label' => 'الاسم', 'value' => $user->name],
+                    ['key' => 'name', 'label' => 'الاسم', 'value' => $user->name, 'textAlignment' => 'PKTextAlignmentRight'],
                 ],
             ],
         ];

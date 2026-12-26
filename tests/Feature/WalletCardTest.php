@@ -14,7 +14,7 @@ use ZipArchive;
 
 class WalletCardTest extends TestCase
 {
-    use RefreshDatabase;
+    use \Tests\Concerns\CreatesRoleUsers, RefreshDatabase;
 
     private array $tempFiles = [];
 
@@ -63,8 +63,8 @@ class WalletCardTest extends TestCase
         Http::assertSent(fn ($request) => $request->method() === 'POST'
             && str_ends_with($request->url(), '/genericObject')
             && $request['subheader']['defaultValue']['value'] === 'مينا عبدالمسيح اسكندر ميخائيل'
-            && $request['header']['defaultValue']['value'] === '340 نقطة'
-            && $request['heroImage']['sourceUri']['uri'] === 'https://rashiwrafi.avarewase.com/wallet/hero.png');
+            && $request['header']['defaultValue']['value'] === '⭐ 340 نقطة'
+            && $request['heroImage']['sourceUri']['uri'] === 'https://rashiwrafi.avarewase.com/wallet/banner.png');
     }
 
     public function test_a_google_outage_only_hides_the_google_link(): void
@@ -98,7 +98,7 @@ class WalletCardTest extends TestCase
         $this->assertTrue($zip->open($this->tempFile($response->getContent())));
         $pass = json_decode($zip->getFromName('pass.json'), true);
         $manifest = json_decode($zip->getFromName('manifest.json'), true);
-        $this->assertSame(75, $pass['storeCard']['headerFields'][0]['value']);
+        $this->assertSame('⭐ 75 نقطة', $pass['storeCard']['headerFields'][0]['value']);
         $this->assertSame($user->name, $pass['storeCard']['secondaryFields'][0]['value']);
         foreach (['pass.json', 'icon.png', 'strip@2x.png'] as $file) {
             $this->assertSame(sha1($zip->getFromName($file)), $manifest[$file]);
@@ -192,5 +192,21 @@ class WalletCardTest extends TestCase
         file_put_contents($path, $content);
 
         return $path;
+    }
+
+    public function test_card_qr_code_opens_the_points_form_for_admins_only(): void
+    {
+        $member = User::factory()->create();
+        $url = $member->pointsUrl();
+        $path = '/bonus-penalties/create?user_id='.$member->id;
+        $this->assertStringEndsWith($path, $url);
+        $this->assertSame($url, app(AppleWalletService::class)->passData($member)['barcodes'][0]['message']);
+        $this->assertSame($url, app(\App\Services\GoogleWalletService::class)->object($member)['barcode']['value']);
+
+        $this->get($path)->assertRedirect();
+        $this->actingAs($this->makeUser(), 'web')->get($path)->assertForbidden();
+        $this->actingAs($this->makeAdmin(), 'web')->get($path)
+            ->assertOk()
+            ->assertSee('value="'.$member->id.'" selected', false);
     }
 }
