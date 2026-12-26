@@ -560,16 +560,16 @@
         // Wrap in try-catch to prevent errors from breaking the page
         try {
             const DEBUG = @json((bool) config('app.debug'));
-            const reverbPort = @json((int) config('broadcasting.connections.reverb.options.port'));
+            const reverbPort = @json((int) config('broadcasting.connections.reverb.client.port'));
             Pusher.logToConsole = DEBUG;
 
             window.Echo = new Echo({
                 broadcaster: 'reverb',
                 key: @json(config('broadcasting.connections.reverb.key')),
-                wsHost: @json(config('broadcasting.connections.reverb.options.host')),
+                wsHost: @json(config('broadcasting.connections.reverb.client.host')),
                 wsPort: reverbPort,
                 wssPort: reverbPort,
-                forceTLS: @json((bool) config('broadcasting.connections.reverb.options.useTLS')),
+                forceTLS: @json(config('broadcasting.connections.reverb.client.scheme') === 'https'),
                 enabledTransports: ['ws', 'wss'],
                 authEndpoint: '/broadcasting/auth',
                 auth: {

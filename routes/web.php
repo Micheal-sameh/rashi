@@ -53,8 +53,10 @@ Route::get('/manifest.webmanifest', function () {
     $logoUrl = Cache::remember('app_logo_url', 3600, function () {
         $logo = \App\Models\Setting::where('name', 'logo')->first();
 
-        return $logo?->getFirstMediaUrl('app_logo') ?? asset('default-logo.png');
+        // An empty string (no uploaded logo) must fall back too, not only null.
+        return $logo?->getFirstMediaUrl('app_logo') ?: asset('default-logo.png');
     });
+    $logoUrl = $logoUrl ?: asset('default-logo.png');
     $absoluteLogoUrl = filter_var($logoUrl, FILTER_VALIDATE_URL) ? $logoUrl : url($logoUrl);
 
     return response()->json([
