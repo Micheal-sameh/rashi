@@ -18,7 +18,7 @@ class UserSummaryResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'membership_code' => $this->membership_code,
-            'profile_image' => $this->whenLoaded('media', fn () => $this->getFirstMediaUrl('profile_images')),
+            'profile_image' => $this->whenLoaded('media', fn () => $this->profileImagePath()),
         ];
     }
 }

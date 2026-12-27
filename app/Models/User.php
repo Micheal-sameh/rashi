@@ -154,6 +154,15 @@ class User extends Authenticatable implements HasMedia
         return $this->attributes['card_code'];
     }
 
+    /**
+     * The picture as the API sends it: a path on this site, or '' for none. The
+     * mobile app puts the site's address in front of it, so a full URL breaks.
+     */
+    public function profileImagePath(): string
+    {
+        return (string) parse_url($this->getFirstMediaUrl('profile_images'), PHP_URL_PATH);
+    }
+
     /** Every balance change goes through the model, so this covers them all. */
     protected static function booted(): void
     {

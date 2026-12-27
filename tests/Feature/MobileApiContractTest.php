@@ -189,6 +189,9 @@ class MobileApiContractTest extends TestCase
             ->assertOk()->json('data');
 
         $this->assertShape(['profile_image' => 'string'], $data);
+        // The app requests "https://<site>" followed by this value.
+        $this->assertStringStartsWith('/storage/', $data['profile_image']);
+        $this->assertSame($data['profile_image'], $this->data($this->prefix.'/users/me')['profile_image']);
     }
 
     public function test_every_app_route_is_served_with_and_without_the_version(): void

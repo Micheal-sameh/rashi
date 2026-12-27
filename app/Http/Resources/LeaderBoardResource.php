@@ -19,7 +19,7 @@ class LeaderBoardResource extends JsonResource
             'name' => $this->name,
             'score' => $this->score,
             'rank' => $this->rank ?? null,
-            'profile_image' => $this->whenLoaded('media', fn () => $this->getFirstMediaUrl('profile_images')),
+            'profile_image' => $this->whenLoaded('media', fn () => $this->profileImagePath()),
         ];
     }
 }
