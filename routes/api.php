@@ -40,90 +40,102 @@ Route::middleware('swagger.auth')->get('/swagger', function () {
     return view('vendor.l5-swagger.index', compact('documentation', 'useAbsolutePath'));
 });
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
-
-// Route::group(['middleware' => 'setlocale'], function () {
-Route::group(['prefix' => 'auth'], function () {
-    Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:login');
-    Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
-
-    Route::post('/sso/login', [SsoAuthController::class, 'login'])->middleware('throttle:login');
-});
-
-Route::group(['middleware' => ['auth:sanctum', 'check.competition', 'cache.auth.user']], function () {
-    Route::group(['prefix' => 'users'], function () {
-        Route::get('/', [UserController::class, 'index']);
-        Route::get('/me', [UserController::class, 'me']);
-        Route::get('/{id}/show', [UserController::class, 'show']);
-        Route::post('/profile-pic', [UserController::class, 'profilePic']);
-        Route::get('/leaderboard', [UserController::class, 'leaderboard']);
+/*
+ * The routes the mobile app calls, served at /api and again at /api/v1.
+ * Installed apps still call /api, so it has to keep answering as v1 does. For a
+ * breaking change, add the new endpoint under a v2 prefix and leave these alone.
+ */
+$appRoutes = function () {
+    Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+        return $request->user();
     });
 
-    Route::get('/wallet/card', [WalletController::class, 'links'])->middleware('throttle:10,1');
+    // Route::group(['middleware' => 'setlocale'], function () {
+    Route::group(['prefix' => 'auth'], function () {
+        Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:login');
+        Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
-    Route::group(['prefix' => 'competitions'], function () {
-        Route::get('/', [CompetitionController::class, 'index'])->name('api.competitions.index');
+        Route::post('/sso/login', [SsoAuthController::class, 'login'])->middleware('throttle:login');
     });
 
-    Route::group(['prefix' => 'quizzes'], function () {
-        Route::get('/', [QuizController::class, 'index']);
+    Route::group(['middleware' => ['auth:sanctum', 'check.competition', 'cache.auth.user']], function () {
+        Route::group(['prefix' => 'users'], function () {
+            Route::get('/', [UserController::class, 'index']);
+            Route::get('/me', [UserController::class, 'me']);
+            Route::get('/{id}/show', [UserController::class, 'show']);
+            Route::post('/profile-pic', [UserController::class, 'profilePic']);
+            Route::get('/leaderboard', [UserController::class, 'leaderboard']);
+        });
+
+        Route::get('/wallet/card', [WalletController::class, 'links'])->middleware('throttle:10,1');
+
+        Route::group(['prefix' => 'competitions'], function () {
+            Route::get('/', [CompetitionController::class, 'index'])->name('api.competitions.index');
+        });
+
+        Route::group(['prefix' => 'quizzes'], function () {
+            Route::get('/', [QuizController::class, 'index']);
+        });
+
+        Route::group(['prefix' => 'questions'], function () {
+            Route::get('/', [QuizQuestionController::class, 'index'])->name('api.questions.index');
+        });
+
+        Route::group(['prefix' => 'user-answers'], function () {
+            Route::post('/', [UserAnswerController::class, 'store']);
+        });
+
+        Route::group(['prefix' => 'rewards'], function () {
+            Route::get('/', [RewardController::class, 'index']);
+        });
+
+        Route::group(['prefix' => 'orders'], function () {
+            Route::get('/', [OrderController::class, 'index']);
+            Route::get('/my-orders', [OrderController::class, 'myOrders']);
+            Route::post('/', [OrderController::class, 'create'])->middleware('throttle:20,1');
+        });
+
+        Route::group(['prefix' => 'bonus-penalties'], function () {
+            Route::get('/', [BonusPenaltyController::class, 'index']);
+            Route::post('/', [BonusPenaltyController::class, 'store'])->middleware('throttle:20,1');
+            Route::get('/{id}', [BonusPenaltyController::class, 'show']);
+        });
+
+        Route::group(['prefix' => 'point-transfers'], function () {
+            Route::get('/my-transfers', [PointTransferController::class, 'myTransfers']);
+            Route::get('/family-members', [PointTransferController::class, 'getFamilyMembers']);
+            Route::get('/max-transferable', [PointTransferController::class, 'getMaxTransferablePoints']);
+            Route::post('/request', [PointTransferController::class, 'requestTransfer'])->middleware('throttle:10,1');
+            Route::post('/validate', [PointTransferController::class, 'validateTransfer'])->middleware('throttle:30,1');
+            Route::get('/{id}', [PointTransferController::class, 'show']);
+        });
+
+        Route::group(['prefix' => 'fcm-tokens'], function () {
+            Route::post('/', [FcmTokenController::class, 'store']);
+            Route::delete('/', [FcmTokenController::class, 'destroy']);
+        });
+
+        Route::group(['prefix' => 'notifications'], function () {
+            Route::get('/', [NotificationController::class, 'index']);
+            Route::put('/{id}/read', [NotificationController::class, 'markAsRead']);
+            Route::put('/mark-all-read', [NotificationController::class, 'markAllAsRead']);
+        });
+
+        Route::get('/about_us', [SettingController::class, 'aboutUs']);
+        Route::get('/terms', [SettingController::class, 'terms']);
+
+        Route::get('/social-media', [SocialMediaController::class, 'index']);
+        Route::get('/info-videos', [InfoVideoController::class, 'index']);
     });
 
-    Route::group(['prefix' => 'questions'], function () {
-        Route::get('/', [QuizQuestionController::class, 'index'])->name('api.questions.index');
-    });
+    Route::get('/quizzes/dropdown/{id}', [QuizController::class, 'dropdown'])->middleware('auth:sanctum');
+    Route::get('/versions', [SettingController::class, 'getVersions']);
+};
 
-    Route::group(['prefix' => 'user-answers'], function () {
-        Route::post('/', [UserAnswerController::class, 'store']);
-    });
+$appRoutes();
+Route::prefix('v1')->name('v1.')->group($appRoutes);
 
-    Route::group(['prefix' => 'rewards'], function () {
-        Route::get('/', [RewardController::class, 'index']);
-    });
-
-    Route::group(['prefix' => 'orders'], function () {
-        Route::get('/', [OrderController::class, 'index']);
-        Route::get('/my-orders', [OrderController::class, 'myOrders']);
-        Route::post('/', [OrderController::class, 'create'])->middleware('throttle:20,1');
-    });
-
-    Route::group(['prefix' => 'bonus-penalties'], function () {
-        Route::get('/', [BonusPenaltyController::class, 'index']);
-        Route::post('/', [BonusPenaltyController::class, 'store'])->middleware('throttle:20,1');
-        Route::get('/{id}', [BonusPenaltyController::class, 'show']);
-    });
-
-    Route::group(['prefix' => 'point-transfers'], function () {
-        Route::get('/my-transfers', [PointTransferController::class, 'myTransfers']);
-        Route::get('/family-members', [PointTransferController::class, 'getFamilyMembers']);
-        Route::get('/max-transferable', [PointTransferController::class, 'getMaxTransferablePoints']);
-        Route::post('/request', [PointTransferController::class, 'requestTransfer'])->middleware('throttle:10,1');
-        Route::post('/validate', [PointTransferController::class, 'validateTransfer'])->middleware('throttle:30,1');
-        Route::get('/{id}', [PointTransferController::class, 'show']);
-    });
-
-    Route::group(['prefix' => 'fcm-tokens'], function () {
-        Route::post('/', [FcmTokenController::class, 'store']);
-        Route::delete('/', [FcmTokenController::class, 'destroy']);
-    });
-
-    Route::group(['prefix' => 'notifications'], function () {
-        Route::get('/', [NotificationController::class, 'index']);
-        Route::put('/{id}/read', [NotificationController::class, 'markAsRead']);
-        Route::put('/mark-all-read', [NotificationController::class, 'markAllAsRead']);
-    });
-
-    Route::get('/about_us', [SettingController::class, 'aboutUs']);
-    Route::get('/terms', [SettingController::class, 'terms']);
-
-    Route::get('/social-media', [SocialMediaController::class, 'index']);
-    Route::get('/info-videos', [InfoVideoController::class, 'index']);
-});
-
-Route::get('/quizzes/dropdown/{id}', [QuizController::class, 'dropdown'])->middleware('auth:sanctum');
-Route::get('/versions', [SettingController::class, 'getVersions']);
+// Not versioned: issued Apple Wallet passes and signed download links hold these.
 
 Route::get('/wallet/apple/{user}', [WalletController::class, 'applePass'])
     ->middleware('signed:relative')

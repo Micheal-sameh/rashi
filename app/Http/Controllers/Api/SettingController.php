@@ -18,11 +18,11 @@ class SettingController extends BaseController
 
     public function aboutUs()
     {
-        return $this->apiResponse($this->settingService->getSettingByName('about_us')?->value);
+        return $this->apiResponse($this->settingService->getSettingByName('about_us')?->value ?? '');
     }
 
     public function terms()
     {
-        return $this->apiResponse($this->settingService->getSettingByName('terms')?->value);
+        return $this->apiResponse($this->settingService->getSettingByName('terms')?->value ?? '');
     }
 }

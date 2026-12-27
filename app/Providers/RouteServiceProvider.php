@@ -34,8 +34,8 @@ class RouteServiceProvider extends ServiceProvider
             // Refresh and SSO login are keyed on their credential so users behind one IP
             // (church Wi-Fi, carrier NAT) don't share a bucket.
             $field = match (true) {
-                $request->is('api/auth/refresh') => 'refresh_token',
-                $request->is('api/auth/sso/login') => 'access_token',
+                $request->is('api/auth/refresh', 'api/v1/auth/refresh') => 'refresh_token',
+                $request->is('api/auth/sso/login', 'api/v1/auth/sso/login') => 'access_token',
                 $request->is('auth/login') => 'membership_code',
                 default => 'email',
             };
