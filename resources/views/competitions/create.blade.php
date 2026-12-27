@@ -121,7 +121,6 @@
                     </div>
 
                     <!-- Services -->
-                    @if ($services->isNotEmpty())
                         <div class="col-12">
                             <label class="form-label fw-semibold">
                                 <i class="fas fa-church me-2 text-warning"></i>{{ __('messages.select_services') }}
@@ -129,7 +128,7 @@
                             <div class="card border-0 bg-light">
                                 <div class="card-body p-3" style="max-height: 300px; overflow-y: auto;">
                                     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
-                                        @foreach ($services as $service)
+                                        @forelse ($services as $service)
                                             <div class="col">
                                                 <div class="group-checkbox-wrapper">
                                                     <input class="btn-check group-checkbox" type="checkbox" name="services[]"
@@ -141,7 +140,9 @@
                                                     </label>
                                                 </div>
                                             </div>
-                                        @endforeach
+                                        @empty
+                                            <div class="col-12 text-muted small">{{ __('messages.no_services') }} — {{ __('messages.services_from_sso') }}</div>
+                                        @endforelse
                                     </div>
                                 </div>
                             </div>
@@ -149,7 +150,6 @@
                                 <i class="fas fa-lightbulb me-1"></i>{{ __('messages.competition_audience_tip') }}
                             </small>
                         </div>
-                    @endif
 
                     <!-- Submit Buttons -->
                     <div class="col-12">

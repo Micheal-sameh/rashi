@@ -78,12 +78,11 @@
                         </div>
                     </div>
 
-                    @if ($services->isNotEmpty())
                         <div class="mt-3">
                             <label class="form-label">{{ __('messages.select_services') }}</label>
                             <div class="border rounded-3 p-3 bg-light" style="max-height: 280px; overflow-y: auto;">
                                 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-2">
-                                    @foreach ($services as $service)
+                                    @forelse ($services as $service)
                                         <div class="col">
                                             <div class="form-check">
                                                 <input class="form-check-input" type="checkbox" name="services[]"
@@ -94,12 +93,13 @@
                                                 </label>
                                             </div>
                                         </div>
-                                    @endforeach
+                                    @empty
+                                        <div class="col-12 text-muted small">{{ __('messages.no_services') }} — {{ __('messages.services_from_sso') }}</div>
+                                    @endforelse
                                 </div>
                             </div>
                             <small class="text-muted">{{ __('messages.competition_audience_tip') }}</small>
                         </div>
-                    @endif
 
                     <!-- Actions -->
                     <div class="mt-4 d-flex justify-content-between">
