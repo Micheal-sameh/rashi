@@ -24,7 +24,22 @@ class UserAnswerCreateRequest extends FormRequest
                     }
                 },
             ],
-            'questions.*.answer_id' => 'required|integer|exists:question_answers,id',
+            'questions.*.answer_id' => [
+                'bail',
+                'required',
+                'integer',
+                'exists:question_answers,id',
+                function ($attribute, $value, $fail) {
+                    $index = explode('.', $attribute)[1];
+                    $belongs = \App\Models\QuestionAnswer::whereKey($value)
+                        ->where('quiz_question_id', (int) $this->input("questions.$index.question_id"))
+                        ->exists();
+
+                    if (! $belongs) {
+                        $fail(__('validation.exists', ['attribute' => $attribute]));
+                    }
+                },
+            ],
         ];
     }
 }

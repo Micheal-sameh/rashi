@@ -84,12 +84,7 @@ class PointTransferService
             $this->recordPointHistories($sender, $receiver, $transfer, $data['points'], $transferFee);
 
             DB::commit();
-
-            $transfer->load(['sender', 'receiver', 'creator']);
-            SendPointTransferNotification::dispatch($transfer, $sender->id, $receiver->id);
-
-            return $transfer;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
             Log::error('Point transfer failed: '.$e->getMessage(), [
                 'data' => $data,
@@ -97,6 +92,17 @@ class PointTransferService
             ]);
             throw $e;
         }
+
+        // The points have moved: a failure from here on must not be reported
+        // as a failed transfer, or a retry would send them twice.
+        try {
+            $transfer->load(['sender:id,name,membership_code', 'receiver:id,name,membership_code', 'creator:id,name']);
+            SendPointTransferNotification::dispatch($transfer, $sender->id, $receiver->id);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $transfer;
     }
 
     /**
@@ -284,7 +290,10 @@ class PointTransferService
     }
 
     /**
-     * Validate transfer request
+     * Validate transfer request.
+     *
+     * The result is sent to the client as is, and any member can name any receiver,
+     * so it must never carry user records.
      */
     public function validateTransfer(int $senderId, int $receiverId, int $points): array
     {
@@ -302,8 +311,6 @@ class PointTransferService
             return [
                 'valid' => empty($errors),
                 'errors' => $errors,
-                'sender' => $sender,
-                'receiver' => $receiver,
                 'transfer_limit' => $transferLimit,
             ];
         } catch (BusinessRuleException $e) {

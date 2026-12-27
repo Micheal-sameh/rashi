@@ -73,12 +73,12 @@
                             <tr class="border-bottom">
                                 <td class="px-4 fw-semibold">{{ $admins->firstItem() + $index }}</td>
                                 <td>
-                                    @if($admin->getFirstMediaUrl('user_image'))
-                                        <img src="{{ $admin->getFirstMediaUrl('user_image') }}"
+                                    @if($admin->getFirstMediaUrl('profile_images'))
+                                        <img src="{{ $admin->getFirstMediaUrl('profile_images') }}"
                                              alt="{{ $admin->name }}"
                                              class="rounded-circle zoomable-image shadow-sm"
                                              style="width: 50px; height: 50px; object-fit: cover; cursor: pointer;"
-                                             onclick="openModal('{{ $admin->getFirstMediaUrl('user_image') }}')">
+                                             onclick="openModal('{{ $admin->getFirstMediaUrl('profile_images') }}')">
                                     @else
                                         <div class="rounded-circle d-flex align-items-center justify-content-center"
                                              style="width: 50px; height: 50px; background: var(--color-on-primary-container);">
@@ -91,7 +91,7 @@
                                         <div>
                                             <div class="fw-semibold">{{ $admin->name }}</div>
                                             <span class="badge mt-1" style="background: rgba(53, 37, 205, 0.1); color: var(--color-primary);">
-                                                <i class="fas fa-shield-alt me-1"></i>Admin
+                                                <i class="fas fa-shield-alt me-1"></i>{{ __('messages.admin_role') }}
                                             </span>
                                         </div>
                                     </div>
@@ -102,12 +102,12 @@
                                 </td>
                                 <td>
                                     <span class="badge" style="background: var(--color-secondary-container); color: var(--color-secondary);">
-                                        <i class="fas fa-id-card me-2"></i>{{ $admin->membership_code ?? 'N/A' }}
+                                        <i class="fas fa-id-card me-2"></i>{{ $admin->membership_code ?? __('messages.not_available') }}
                                     </span>
                                 </td>
                                 <td>
                                     <i class="fas fa-phone text-muted me-2"></i>
-                                    <span>{{ $admin->phone ?? 'N/A' }}</span>
+                                    <span>{{ $admin->phone ?? __('messages.not_available') }}</span>
                                 </td>
                                 <td>
                                     @if($admin->groups->isNotEmpty())
@@ -151,8 +151,8 @@
                 <div class="card rounded-4 shadow-soft mb-3">
                     <div class="card-body p-4">
                         <div class="d-flex align-items-start gap-3 mb-3">
-                            @if($admin->getFirstMediaUrl('user_image'))
-                                <img src="{{ $admin->getFirstMediaUrl('user_image') }}"
+                            @if($admin->getFirstMediaUrl('profile_images'))
+                                <img src="{{ $admin->getFirstMediaUrl('profile_images') }}"
                                      alt="{{ $admin->name }}"
                                      class="rounded-circle shadow-sm"
                                      style="width: 60px; height: 60px; object-fit: cover;">
@@ -165,7 +165,7 @@
                             <div class="flex-grow-1">
                                 <h6 class="fw-bold mb-2">{{ $admin->name }}</h6>
                                 <span class="badge" style="background: rgba(53, 37, 205, 0.1); color: var(--color-primary);">
-                                    <i class="fas fa-shield-alt me-1"></i>Admin
+                                    <i class="fas fa-shield-alt me-1"></i>{{ __('messages.admin_role') }}
                                 </span>
                             </div>
                         </div>
@@ -180,11 +180,11 @@
                                 </div>
                                 <div class="col-6">
                                     <span class="rs-label-md d-block mb-1">{{ __('messages.membership_code') }}</span>
-                                    <div class="fw-semibold">{{ $admin->membership_code ?? 'N/A' }}</div>
+                                    <div class="fw-semibold">{{ $admin->membership_code ?? __('messages.not_available') }}</div>
                                 </div>
                                 <div class="col-6">
                                     <span class="rs-label-md d-block mb-1">{{ __('messages.phone') }}</span>
-                                    <div class="fw-semibold">{{ $admin->phone ?? 'N/A' }}</div>
+                                    <div class="fw-semibold">{{ $admin->phone ?? __('messages.not_available') }}</div>
                                 </div>
                                 <div class="col-12">
                                     <span class="rs-label-md d-block mb-2">{{ __('messages.groups') }}</span>
@@ -224,7 +224,7 @@
         <!-- Pagination -->
         @if($admins->hasPages())
             <div class="d-flex justify-content-center mt-4">
-                {{ $admins->links() }}
+                @include('partials.pagination', ['paginator' => $admins])
             </div>
         @endif
     </div>
@@ -235,8 +235,8 @@
             <div class="modal-content border-0 shadow-lg">
                 <div class="modal-body p-0">
                     <button type="button" class="btn-close position-absolute top-0 end-0 m-3 bg-white rounded-circle p-2 shadow"
-                            data-bs-dismiss="modal" aria-label="Close"></button>
-                    <img id="modalImage" src="" alt="User Image" class="img-fluid rounded w-100">
+                            data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
+                    <img id="modalImage" src="" alt="{{ __('messages.image') }}" class="img-fluid rounded w-100">
                 </div>
             </div>
         </div>

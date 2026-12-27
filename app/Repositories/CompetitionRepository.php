@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class CompetitionRepository extends BaseRepository
 {
@@ -123,8 +124,11 @@ class CompetitionRepository extends BaseRepository
 
     public function cancel($id)
     {
-        $competition = $this->findById($id);
-        $competition->update(['status' => CompetitionStatus::CANCELLED]);
+        $this->transition($id, [
+            CompetitionStatus::PENDING,
+            CompetitionStatus::ACTIVE,
+            CompetitionStatus::FINISHED,
+        ], CompetitionStatus::CANCELLED);
     }
 
     public function dropdown()
@@ -143,12 +147,16 @@ class CompetitionRepository extends BaseRepository
             default => $competition->status,
         };
 
-        $competition->status = $nextStatus;
-        $competition->save();
-        if ($nextStatus == CompetitionStatus::FINISHED) {
+        $changed = $nextStatus !== $oldStatus ? $this->transition($id, [$oldStatus], $nextStatus) : null;
+
+        if ($changed && $nextStatus == CompetitionStatus::FINISHED) {
             // Dispatch job to send competition finished reports
-            SendCompetitionFinishedReports::dispatch($competition->id);
+            SendCompetitionFinishedReports::dispatch($changed->id)->afterCommit();
         }
+
+        // When nothing changed (another request got there first), report what is stored now.
+        $competition = $changed ?? $this->model->newQuery()->lockForUpdate()->findOrFail($id);
+        $nextStatus = $competition->status;
         // Fire event for status update
         // event(new CompetitionStatusUpdated($competition, $oldStatus, $nextStatus));
 
@@ -168,14 +176,39 @@ class CompetitionRepository extends BaseRepository
     {
         $competition = $this->findById($id);
         $oldStatus = $competition->status;
-        $competition->update(['status' => $status]);
 
-        // Fire event for status update if set to active
-        if ($status == CompetitionStatus::ACTIVE) {
-            event(new CompetitionStatusUpdated($competition, $oldStatus, $status));
+        // A cancelled competition stays cancelled.
+        if ($oldStatus == $status || $oldStatus == CompetitionStatus::CANCELLED) {
+            return $competition;
         }
 
-        return $competition;
+        $changed = $this->transition($id, [$oldStatus], $status);
+
+        // Fire event for status update if set to active
+        if ($changed && $status == CompetitionStatus::ACTIVE) {
+            event(new CompetitionStatusUpdated($changed, $oldStatus, $status));
+        }
+
+        return $changed ?? $competition;
+    }
+
+    /**
+     * Change the status only if it is still one of the expected ones.
+     * Returns the competition when this call changed it, otherwise null.
+     */
+    protected function transition($id, array $from, int $to): ?Competition
+    {
+        return DB::transaction(function () use ($id, $from, $to) {
+            $competition = $this->model->newQuery()
+                ->whereKey($id)
+                ->whereIn('status', $from)
+                ->lockForUpdate()
+                ->first();
+
+            $competition?->update(['status' => $to]);
+
+            return $competition;
+        });
     }
 
     public function checkCompetition()
@@ -186,24 +219,34 @@ class CompetitionRepository extends BaseRepository
             ->where('status', CompetitionStatus::PENDING)
             ->whereDate('start_at', '<=', $today)
             ->whereDate('end_at', '>=', $today)
-            ->get();
+            ->pluck('id');
 
-        foreach ($toActivate as $competition) {
-            $oldStatus = $competition->status;
-            $competition->update(['status' => CompetitionStatus::ACTIVE]);
-            event(new CompetitionStatusUpdated($competition, $oldStatus, $competition->status));
+        foreach ($toActivate as $id) {
+            if ($competition = $this->transition($id, [CompetitionStatus::PENDING], CompetitionStatus::ACTIVE)) {
+                event(new CompetitionStatusUpdated($competition, CompetitionStatus::PENDING, CompetitionStatus::ACTIVE));
+            }
+        }
+
+        // Never activated and already over: close without notifications or reports.
+        $expired = $this->model
+            ->where('status', CompetitionStatus::PENDING)
+            ->whereDate('end_at', '<', $today)
+            ->pluck('id');
+
+        foreach ($expired as $id) {
+            $this->transition($id, [CompetitionStatus::PENDING], CompetitionStatus::FINISHED);
         }
 
         $toFinish = $this->model
             ->where('status', CompetitionStatus::ACTIVE)
             ->whereDate('end_at', '<', $today)
-            ->get();
+            ->pluck('id');
 
-        foreach ($toFinish as $competition) {
-            $competition->update(['status' => CompetitionStatus::FINISHED]);
-
-            // Dispatch job to send competition finished reports
-            SendCompetitionFinishedReports::dispatch($competition->id);
+        foreach ($toFinish as $id) {
+            if ($this->transition($id, [CompetitionStatus::ACTIVE], CompetitionStatus::FINISHED)) {
+                // Dispatch job to send competition finished reports
+                SendCompetitionFinishedReports::dispatch($id)->afterCommit();
+            }
         }
     }
 

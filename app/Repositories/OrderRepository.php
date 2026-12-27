@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Enums\OrderStatus;
+use App\Exceptions\BusinessRuleException;
 use App\Models\Order;
 use App\Models\RewardHistory;
 use Illuminate\Database\Eloquent\Builder;
@@ -86,7 +87,9 @@ class OrderRepository extends BaseRepository
     // used with my orders
     public function totalPoints()
     {
-        return $this->model->where('user_id', Auth::id())->sum('points');
+        return $this->model->where('user_id', Auth::id())
+            ->where('status', '!=', OrderStatus::CANCELLED)
+            ->sum('points');
     }
 
     public function cancel($id)
@@ -108,13 +111,10 @@ class OrderRepository extends BaseRepository
      */
     protected function lockPending(int $id): Order
     {
-        $order = $this->model->whereKey($id)
-            ->where('status', OrderStatus::PENDING)
-            ->lockForUpdate()
-            ->first();
+        $order = $this->model->whereKey($id)->lockForUpdate()->firstOrFail();
 
-        if (! $order) {
-            throw new \Exception('This order has already been processed.');
+        if ((int) $order->status !== OrderStatus::PENDING) {
+            throw new BusinessRuleException('This order has already been processed.');
         }
 
         return $order;

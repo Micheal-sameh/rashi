@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Notification;
+use App\Models\UserNotification;
 use App\Services\FcmTokenService;
 use App\Services\FirebaseService;
 use Illuminate\Support\Facades\Log;
@@ -61,11 +62,16 @@ class NotificationRepository extends BaseRepository
             'data' => [],
         ]);
 
-        foreach ($userIds as $userId) {
-            app(UserNotificationRepository::class)->createUserNotification([
+        $now = now();
+
+        foreach (array_chunk($userIds, 500) as $chunk) {
+            UserNotification::insert(array_map(fn ($userId) => [
                 'user_id' => $userId,
                 'notification_id' => $notification->id,
-            ]);
+                'is_read' => false,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ], $chunk));
         }
 
         // Fire event to send Firebase push notifications to all users

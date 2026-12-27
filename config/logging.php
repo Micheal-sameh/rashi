@@ -37,6 +37,12 @@ return [
     ],
 
     /*
+    | Audit log rows older than this are deleted daily (audit-logs:prune). 0 keeps them all.
+    */
+
+    'audit_retention_days' => (int) env('AUDIT_LOG_RETENTION_DAYS', 0),
+
+    /*
     |--------------------------------------------------------------------------
     | Log Channels
     |--------------------------------------------------------------------------
@@ -54,7 +60,7 @@ return [
     'channels' => [
         'stack' => [
             'driver' => 'stack',
-            'channels' => ['single'],
+            'channels' => explode(',', env('LOG_STACK', 'daily')),
             'ignore_exceptions' => false,
         ],
 
@@ -69,7 +75,7 @@ return [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'days' => 14,
+            'days' => (int) env('LOG_DAILY_DAYS', 14),
             'replace_placeholders' => true,
         ],
 

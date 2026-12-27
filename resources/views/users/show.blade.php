@@ -147,7 +147,7 @@
                     <h5 class="modal-title" id="updateGroupsModalLabel">
                         <i class="fa fa-users me-2"></i>{{ __('messages.update_user_groups') }}
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
                 </div>
                 <form method="POST" action="{{ route('users.updateGroups', $user->id) }}">
                     @csrf
@@ -187,7 +187,7 @@
                     <h5 class="modal-title" id="updateRoleModalLabel">
                         <i class="fa fa-user-shield me-2"></i>{{ __('messages.update_user_role') }}
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
                 </div>
                 <form method="POST" action="{{ route('users.updateRole', $user->id) }}">
                     @csrf

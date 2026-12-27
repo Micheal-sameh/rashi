@@ -1,7 +1,7 @@
 <style>
     /* User cards hover */
     .user-card:hover {
-        background-color: #f8f9fa;
+        background-color: var(--color-surface-container-high);
         cursor: pointer;
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }

@@ -9,7 +9,7 @@ class CreateProfilePicRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'image' => 'required|file|mimes:png,jpg,jpeg|max:2048',
+            'image' => 'required|file|mimes:png,jpg,jpeg|extensions:png,jpg,jpeg|max:2048',
         ];
     }
 }

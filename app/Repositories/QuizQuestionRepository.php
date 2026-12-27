@@ -6,6 +6,8 @@ use App\Models\QuizQuestion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class QuizQuestionRepository extends BaseRepository
 {
@@ -90,10 +92,18 @@ class QuizQuestionRepository extends BaseRepository
 
     public function delete($id)
     {
-        $question = $this->findById($id);
-        $question->answers->each(function ($answer) {
-            $answer->delete();
+        DB::transaction(function () use ($id) {
+            $question = $this->model->newQuery()->lockForUpdate()->findOrFail($id);
+
+            // Checked before any delete: removed media files cannot be rolled back.
+            if ($question->userAnswers()->exists()) {
+                throw ValidationException::withMessages([
+                    'id' => __('messages.answered_question_cannot_be_deleted'),
+                ]);
+            }
+
+            $question->answers->each->delete();
+            $question->delete();
         });
-        $question->delete();
     }
 }

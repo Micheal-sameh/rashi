@@ -8,6 +8,7 @@ use App\Http\Requests\PointTransfer\MaxTransferablePointTransferRequest;
 use App\Http\Requests\PointTransfer\StorePointTransferRequest;
 use App\Http\Requests\PointTransfer\ValidatePointTransferRequest;
 use App\Services\PointTransferService;
+use App\Traits\PreventsDuplicateSubmission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\Auth;
  */
 class PointTransferController extends Controller
 {
+    use PreventsDuplicateSubmission;
+
     public function __construct(protected PointTransferService $pointTransferService) {}
 
     public function index(Request $request)
@@ -58,13 +61,18 @@ class PointTransferController extends Controller
     public function store(StorePointTransferRequest $request)
     {
         try {
-            $this->pointTransferService->transferPoints($request->validated());
+            $transfer = $this->submitOnce('point-transfer', $request->validated(),
+                fn () => $this->pointTransferService->transferPoints($request->validated()));
         } catch (BusinessRuleException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
             report($e);
 
             return back()->withInput()->with('error', __('messages.error_occurred'));
+        }
+
+        if (! $transfer) {
+            return back()->withInput()->with('error', __('messages.duplicate_submission'));
         }
 
         return redirect()

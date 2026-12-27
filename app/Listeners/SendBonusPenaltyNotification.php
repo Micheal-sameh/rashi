@@ -8,6 +8,7 @@ use App\Models\BonusPenalty;
 use App\Repositories\NotificationRepository;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Facades\DB;
 
 class SendBonusPenaltyNotification implements ShouldQueue
 {
@@ -30,7 +31,8 @@ class SendBonusPenaltyNotification implements ShouldQueue
             BonusPenaltyType::PENALTY => __('messages.penalty_message', ['points' => $bonusPenalty->points, 'reason' => $bonusPenalty->reason]),
         };
 
-        $this->notificationRepository->createNotificationForUser(
+        // All or nothing, so a queue retry never leaves a duplicate notification behind.
+        DB::transaction(fn () => $this->notificationRepository->createNotificationForUser(
             $bonusPenalty->user_id,
             [
                 'title' => $title,
@@ -44,6 +46,6 @@ class SendBonusPenaltyNotification implements ShouldQueue
                 'reason' => $bonusPenalty->reason,
                 'type' => $bonusPenalty->type,
             ]
-        );
+        ));
     }
 }

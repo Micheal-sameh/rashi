@@ -4,9 +4,9 @@ namespace App\Rules;
 
 use App\Enums\RewardStatus;
 use App\Models\Reward;
+use App\Models\User;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Support\Facades\Cache;
 
 class CanBuyRewardRule implements ValidationRule
 {
@@ -30,8 +30,6 @@ class CanBuyRewardRule implements ValidationRule
         }
 
         $quantity = (int) $value;
-        $user = Cache::get('auth_user_'.auth()->id()) ?? auth()->user();
-
         // Same scoping as the API reward listing: users with groups may only
         // buy rewards that belong to one of their groups.
         $userGroupIds = auth()->user()?->groups()->pluck('groups.id') ?? collect();
@@ -41,7 +39,9 @@ class CanBuyRewardRule implements ValidationRule
             return;
         }
         $total_price = $reward->points * $quantity;
-        if (! $user || $user->points < $total_price) {
+        // Read from the database: the cached or already loaded user may hold an old balance.
+        $balance = User::whereKey(auth()->id())->value('points');
+        if ($balance === null || $balance < $total_price) {
             $fail(__('messages.points_not_enough'));
         }
 

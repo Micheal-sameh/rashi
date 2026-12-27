@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Concerns;
 
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -11,10 +12,13 @@ trait BuildsLeaderboard
 {
     private const LEADERBOARD_USER_COLUMNS = 'u.id, u.name, u.email, u.score, u.points, u.membership_code, u.phone';
 
-    public function leaderboard($groupId = null)
+    /**
+     * @param  bool  $all  web only: every member instead of one page (PDF export)
+     */
+    public function leaderboard($groupId = null, bool $all = false)
     {
         if (! request()->is('api/*')) {
-            return $this->webLeaderboard($groupId);
+            return $this->webLeaderboard($groupId, $all);
         }
 
         [$whereClause, $bindings] = $this->apiLeaderboardFilter($groupId);
@@ -124,20 +128,23 @@ trait BuildsLeaderboard
         return $ranks;
     }
 
-    private function webLeaderboard($groupId)
+    private function webLeaderboard($groupId, bool $all)
     {
         $targetGroupId = $groupId ?? 1;
 
         $query = $this->model->query()
-            ->with('media')
             ->select('id', 'name', 'email', 'membership_code', 'score', 'points')
             ->whereHas('groups', fn ($g) => $g->where('group_id', $targetGroupId))
-            ->orderBy('score', 'desc');
+            ->orderBy('score', 'desc')
+            ->orderBy('id'); // tie-breaker: keeps pages stable
 
-        $users = $this->execute($query);
+        $users = $all ? $query->get() : $this->execute($query->with('media'));
 
-        $users->each(function ($user, $index) {
-            $user->rank = $index + 1;
+        // Ranks continue across pages.
+        $offset = $users instanceof LengthAwarePaginator ? ($users->currentPage() - 1) * $users->perPage() : 0;
+
+        $users->each(function ($user, $index) use ($offset) {
+            $user->rank = $offset + $index + 1;
         });
 
         return $users;

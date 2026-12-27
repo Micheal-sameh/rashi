@@ -12,6 +12,7 @@ class RefreshToken extends Model
         'device_type',
         'imei',
         'token',
+        'family_id',
         'expires_at',
         'revoked_at',
     ];

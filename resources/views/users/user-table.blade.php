@@ -49,7 +49,7 @@
                                     width="44" height="44" class="rounded-circle shadow-sm zoomable-image"
                                     onclick="openPopup(this.src)" style="cursor:pointer; object-fit: cover;">
                             @else
-                                <span class="text-muted">N/A</span>
+                                <span class="text-muted">{{ __('messages.not_available') }}</span>
                             @endif
                         </td>
                         <td>
@@ -89,9 +89,9 @@
                             @endif
                         </div>
                         <div class="flex-grow-1">
-                            <h6 class="card-title fw-bold mb-1">{{ $user->name ?? 'N/A' }}</h6>
-                            <p class="card-text mb-1"><small class="text-muted">{{ $user->email ?? 'N/A' }}</small></p>
-                            <p class="card-text mb-1"><small class="text-muted">{{ $user->phone ?? 'N/A' }}</small></p>
+                            <h6 class="card-title fw-bold mb-1">{{ $user->name ?? __('messages.not_available') }}</h6>
+                            <p class="card-text mb-1"><small class="text-muted">{{ $user->email ?? __('messages.not_available') }}</small></p>
+                            <p class="card-text mb-1"><small class="text-muted">{{ $user->phone ?? __('messages.not_available') }}</small></p>
                             @if ($user->membership_code)
                                 <span class="badge mb-2" style="background: var(--color-secondary-container); color: var(--color-secondary);">{{ $user->membership_code }}</span>
                             @endif

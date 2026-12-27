@@ -58,7 +58,7 @@
                                         <i class="fa fa-users me-1"></i> {{ __('messages.edit_group_users') }}
                                     </a>
                                     <a href="{{ route('groups.edit', $group->id) }}"
-                                        class="btn btn-sm btn-secondary">
+                                        class="btn btn-sm btn-secondary" aria-label="{{ __('messages.edit') }}">
                                         <i class="fa fa-edit me-1"></i>
                                     </a>
                                 </td>
@@ -83,7 +83,7 @@
             <div class="modal-content rounded-4 shadow">
                 <div class="modal-header bg-primary text-white">
                     <h5 class="modal-title" id="editGroupModalLabel">{{ __('messages.edit_name') }}</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
                 </div>
                 <form id="editGroupForm" method="POST">
                     @csrf

@@ -6,7 +6,7 @@ Features: competitions and quizzes (questions, answers, leaderboards), points an
 
 ## Stack
 
-- Laravel 10, PHP 8.1+, MySQL
+- Laravel 12, PHP 8.2+, MySQL
 - Laravel Sanctum (API tokens) plus rashi refresh tokens
 - spatie/laravel-permission (roles) and spatie/laravel-medialibrary (uploads)
 - Laravel Reverb (websockets), database queues, scheduler
@@ -89,7 +89,7 @@ composer test
 
 ## API docs
 
-Swagger UI is served at `/api/swagger` (behind the `swagger.auth` basic-auth middleware). Regenerate the OpenAPI spec and publish it to `public/docs/api.json` with:
+Swagger UI is served at `/api/swagger` (behind the `swagger.auth` basic-auth middleware). Regenerate the OpenAPI spec and write it to `resources/api-docs/api-docs.json` (served behind the same auth) with:
 
 ```bash
 php artisan docs:sync
@@ -97,7 +97,17 @@ php artisan docs:sync
 
 ## CI and deploy
 
-- `.github/workflows/ci.yml`: on pull requests and pushes to non-`main` branches, runs Pint (non-blocking) and `php artisan test` against MySQL 8 (`rashi_testing`).
-- `.github/workflows/deploy.yml`: on merge to `main`, SSHes to the server, pulls, runs `composer install --no-dev` and `php artisan migrate --force` inside the `rashi` container.
+- `.github/workflows/ci.yml`: on pull requests and pushes to non-`main` branches, runs Pint and PHPStan (both non-blocking for now; `phpstan-baseline.neon` may be out of date) and `php artisan test` against MySQL 8 (`rashi_testing`).
+- `.github/workflows/deploy.yml`: on push to `main`, runs the CI workflow and, only if it passes, SSHes to the server and runs `deploy.sh`. One deploy runs at a time.
+- `deploy.sh`: dumps the database (and stops if that fails), records the previous commit, updates the code, installs dependencies, migrates, builds assets, caches config and restarts the workers.
+
+Server requirements:
+
+- The checkout at `PROJECT_PATH` is on `main`, and its user can run `git fetch`, `docker` and `docker compose`.
+- `mysql:8` can be pulled, and the database user can dump the database. The dump assumes a MySQL 8 server: `BACKUP_IMAGE` can select another MySQL client image, but a MariaDB server needs the `mysqldump` options in `deploy.sh` changed.
+- Backups go to `~/rashi-backups` (`BACKUP_DIR`) and the last 14 are kept. They are on the same machine, so copy them elsewhere too. They are only taken on deploy; schedule your own for daily backups.
+- GitHub secrets: `SERVER_HOST`, `SERVER_USER`, `SERVER_SSH_KEY`, `PROJECT_PATH`.
+
+Rolling back: the header of `deploy.sh` has the steps for the image, the code (by git SHA, from `~/rashi-backups/deploys.log`) and the database.
 
 Release steps: [docs/DEPLOYMENT_CHECKLIST.md](docs/DEPLOYMENT_CHECKLIST.md). Other guides live in `docs/`.

@@ -345,6 +345,19 @@ class AdminWebTest extends TestCase
         $this->assertSame(60, $target->fresh()->points);
     }
 
+    public function test_pending_list_renders_with_several_rows(): void
+    {
+        // Lazy loading is only reported when a collection holds more than one model.
+        foreach (range(1, 2) as $i) {
+            BonusPenalty::factory()->create([
+                'user_id' => $this->makeUser()->id,
+                'status' => BonusPenaltyStatus::PENDING_APPROVAL,
+            ]);
+        }
+
+        $this->asAdmin()->get('/bonus-penalties/pending')->assertOk();
+    }
+
     public function test_pending_bonus_can_be_rejected(): void
     {
         $target = $this->makeUser(['points' => 50]);

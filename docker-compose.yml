@@ -6,6 +6,10 @@ x-php-image: &php-image
       uid: 1001
     context: ./docker/php
     dockerfile: Dockerfile
+  # Set here, not in .env: it takes effect only when `docker compose up -d` recreates the
+  # containers, which is also what starts the `queue-exports` worker that consumes it.
+  environment:
+    EXPORTS_QUEUE: exports
 
 services:
   app:
@@ -41,6 +45,29 @@ services:
     working_dir: /var/www/rashi
     command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
     stop_grace_period: 60s
+    volumes:
+      - ./:/var/www/rashi
+      - ./docker/php/custom.ini:/usr/local/etc/php/conf.d/custom.ini
+    networks:
+      - rashi
+      - central_net
+    depends_on:
+      - app
+
+  queue-exports:
+    <<: *php-image
+    container_name: rashi-queue-exports
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qa queue[:]work /proc/[0-9]*/cmdline"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    working_dir: /var/www/rashi
+    command: php artisan queue:work --queue=exports --sleep=3 --tries=3 --max-time=3600
+    # Longer than the export jobs' 540s timeout, so a redeploy does not cut one off.
+    stop_grace_period: 560s
     volumes:
       - ./:/var/www/rashi
       - ./docker/php/custom.ini:/usr/local/etc/php/conf.d/custom.ini

@@ -75,7 +75,7 @@
                                         <td class="pe-4 py-3 text-end">
                                             <div class="btn-group" role="group">
                                                 <a href="{{ route('info-videos.edit', $video->id) }}"
-                                                   class="btn btn-sm btn-primary">
+                                                   class="btn btn-sm btn-primary" aria-label="{{ __('messages.edit') }}">
                                                     <i class="fa fa-edit"></i>
                                                 </a>
                                                 <form method="POST" action="{{ route('info-videos.destroy', $video->id) }}"
@@ -83,7 +83,7 @@
                                                       onsubmit="return confirm('{{ __('messages.confirm_delete_message') }}');">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-danger">
+                                                    <button type="submit" class="btn btn-sm btn-danger" aria-label="{{ __('messages.delete') }}">
                                                         <i class="fa fa-trash"></i>
                                                     </button>
                                                 </form>
@@ -119,22 +119,28 @@
                         ranks[row.dataset.id] = index;
                     });
 
+                    // Block further dragging until this order is saved.
+                    sortable.option('disabled', true);
+                    tbody.style.opacity = '0.5';
                     fetch('{{ route('info-videos.update-rank') }}', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json'
                         },
                         body: JSON.stringify({ ranks: ranks })
                     })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            console.log('Ranks updated successfully');
-                        }
-                    })
+                    .then(response => response.json().then(data => {
+                        if (!response.ok || !data.success) throw new Error(data.message);
+                    }))
                     .catch(error => {
                         console.error('Error updating ranks:', error);
+                        alert(error.message || @json(__('messages.error_occurred')));
+                    })
+                    .finally(() => {
+                        sortable.option('disabled', false);
+                        tbody.style.opacity = '';
                     });
                 }
             }

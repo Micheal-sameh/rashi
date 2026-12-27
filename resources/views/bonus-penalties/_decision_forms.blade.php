@@ -4,7 +4,10 @@
 @endphp
 <form action="{{ route('bonus-penalties.approve', $bonusPenalty->id) }}" method="POST" class="{{ $formClass }}">
     @csrf
-    <button type="submit" class="btn btn-success {{ $btnSize }}">
+    <button type="submit" class="btn btn-success {{ $btnSize }}"
+        data-confirm="{{ __('messages.confirm_approve_bp') }}"
+        data-confirm-label="{{ __('messages.approve') }}"
+        data-confirm-style="btn-success">
         <i class="fa fa-check me-1"></i>{{ __('messages.approve') }}
     </button>
 </form>

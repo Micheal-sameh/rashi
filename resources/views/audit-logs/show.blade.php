@@ -38,7 +38,7 @@
                 <div class="row mb-4">
                     <div class="col-md-6">
                         <h5 class="rs-label-md">{{ __('messages.user') }}</h5>
-                        <p class="rs-body-lg mb-0">{{ $auditLog->user_name ?? 'System' }}</p>
+                        <p class="rs-body-lg mb-0">{{ $auditLog->user_name ?? __('messages.system_user') }}</p>
                     </div>
                     <div class="col-md-6">
                         <h5 class="rs-label-md">{{ __('messages.date_time') }}</h5>

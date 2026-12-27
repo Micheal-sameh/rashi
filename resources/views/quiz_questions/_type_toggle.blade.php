@@ -7,12 +7,12 @@
         <input type="radio" class="btn-check" name="question_type" id="text_type" value="text"
             {{ $isImage ? '' : 'checked' }}>
         <label class="btn btn-outline-primary" for="text_type">
-            <i class="fa fa-font me-1"></i> Text
+            <i class="fa fa-font me-1"></i> {{ __('messages.text_type') }}
         </label>
         <input type="radio" class="btn-check" name="question_type" id="image_type" value="image"
             {{ $isImage ? 'checked' : '' }}>
         <label class="btn btn-outline-primary" for="image_type">
-            <i class="fa fa-image me-1"></i> Image
+            <i class="fa fa-image me-1"></i> {{ __('messages.image') }}
         </label>
     </div>
 </div>

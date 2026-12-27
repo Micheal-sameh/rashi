@@ -74,7 +74,7 @@
     <style>
         /* User Card Hover */
         .user-card:hover {
-            background-color: #f8f9fa;
+            background-color: var(--color-surface-container-high);
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
             cursor: pointer;
         }

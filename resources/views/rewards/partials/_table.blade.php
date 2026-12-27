@@ -3,14 +3,6 @@
                     <div class="card-header">
                         <div class="d-flex justify-content-between align-items-center">
                             <h5 class="mb-0 fw-semibold">{{ __('messages.rewards_list') }}</h5>
-                            <div class="d-flex gap-2">
-                                <input type="text" id="searchInput" class="form-control"
-                                    placeholder="{{ __('messages.search_rewards') }}" style="width: 250px;">
-                                <button class="btn btn-secondary px-3">
-                                    <i class="fa fa-filter me-1"></i>
-                                    {{ __('messages.filter') }}
-                                </button>
-                            </div>
                         </div>
                     </div>
                     <div class="card-body p-0">

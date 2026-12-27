@@ -5,7 +5,7 @@ namespace App\Services;
 use Google\Client;
 use Google\Service\Drive;
 use Google\Service\Drive\DriveFile;
-use Google\Service\Drive\Permission;
+use GuzzleHttp\Client as HttpClient;
 
 class GoogleDriveService
 {
@@ -28,6 +28,14 @@ class GoogleDriveService
     {
         if ($this->service === null) {
             $this->client = new Client;
+            // The library's default HTTP client never times out; a hung upload would
+            // kill the job before it could email the reports.
+            $this->client->setHttpClient(new HttpClient([
+                'base_uri' => $this->client->getConfig('base_path'),
+                'http_errors' => false,
+                'connect_timeout' => 10,
+                'timeout' => 120,
+            ]));
             $this->client->setClientId(config('services.google.client_id'));
             $this->client->setClientSecret(config('services.google.client_secret'));
             $this->client->setRedirectUri(config('services.google.redirect_uri'));
@@ -49,7 +57,7 @@ class GoogleDriveService
      * @param  string  $fileContent  Binary content of the file
      * @param  string  $fileName  Name for the file
      * @param  string  $mimeType  MIME type of the file
-     * @return array File ID and shareable link
+     * @return array File ID and link
      */
     public function uploadFile($fileContent, $fileName, $mimeType = 'application/pdf')
     {
@@ -64,13 +72,9 @@ class GoogleDriveService
             'fields' => 'id',
         ]);
 
-        // Make the file publicly accessible
-        $permission = new Permission;
-        $permission->setType('anyone');
-        $permission->setRole('reader');
-        $this->drive()->permissions->create($createdFile->id, $permission);
-
-        // Get shareable link
+        // No "anyone with the link" permission: the reports hold member data. The link only
+        // opens for accounts that already have access to the Drive folder; recipients get
+        // the files as email attachments.
         $fileId = $createdFile->id;
         $shareableLink = "https://drive.google.com/file/d/{$fileId}/view";
 

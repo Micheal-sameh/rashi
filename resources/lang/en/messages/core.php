@@ -198,7 +198,7 @@ return [
     'edit_competition' => 'Edit Competition',
     'abbreviation' => 'Abbreviation',
     'danger_zone' => 'Danger Zone',
-    'logout_all_mobiles' => 'Logout All Mobiles',
+    'logout_all_mobiles' => 'Log Out Everyone',
     'bonus-penalties' => 'Bonus-Penalties',
     'bonus_penalties' => 'Bonus And Penalties',
     'add_bonus_penalty' => 'add Bonus Or Penalty',
@@ -218,7 +218,7 @@ return [
     'confirm_delete_competition' => 'Are you sure you want to delete the competition ":name"? This action cannot be undone.',
     'confirm_delete_question' => 'Are you sure you want to delete this question? This action cannot be undone.',
     'confirm_delete_all_tokens' => 'Confirm Delete All Tokens',
-    'delete_all_tokens_warning' => 'This will log out all users from their mobile devices. This action cannot be undone.',
+    'delete_all_tokens_warning' => 'This will log out all users from the mobile app and the website. You will stay logged in. This action cannot be undone.',
     'delete_all_api_tokens' => 'Delete All Tokens',
     'enter_password_to_confirm' => 'Enter your password to confirm',
     'notifications' => 'Notifications',
@@ -294,5 +294,8 @@ return [
     'Welcome Bonus' => 'Welcome Bonus',
     'not_available' => 'N/A',
     'search_quiz_name' => 'Search quiz name...',
-
+    'duplicate_submission' => 'This request was already sent. Please wait a few seconds before trying again.',
+    'answered_question_cannot_be_deleted' => 'This question has already been answered and cannot be deleted.',
+    'answered_quiz_cannot_be_deleted' => 'This quiz has already been answered and cannot be deleted.',
+    'answered_question_cannot_remove_answers' => 'Answers cannot be removed from a question that has been answered.',
 ];

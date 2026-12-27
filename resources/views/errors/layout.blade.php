@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title') - {{ config('app.name', 'Rashi') }}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
 
-    <script src="https://cdn.tailwindcss.com/3.4.17?plugins=forms,container-queries" integrity="sha384-1DcZPGeODWbGGjS/i/n4ULX/pEc0DPcKK2WhyuWEmBXRfzOwoVTDQBN9C3C5jJHK" crossorigin="anonymous"></script>
+    {{-- Self-hosted: the CDN redirects without CORS headers, so the browser blocked it --}}
+    <script src="{{ asset('js/tailwind-3.4.17.js') }}"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -18,53 +20,53 @@
             theme: {
                 extend: {
                     colors: {
-                        'on-tertiary-fixed-variant': '#4b4f6b',
+                        'on-tertiary-fixed-variant': '#4d564d',
                         'on-tertiary': '#ffffff',
-                        'secondary-fixed-dim': '#c5c8e8',
-                        'surface-container': '#f8f9fd',
+                        'secondary-fixed-dim': '#c8d2c8',
+                        'surface-container': '#eef3ee',
                         'on-error': '#ffffff',
                         'error': '#d3273e',
-                        'on-primary-fixed-variant': '#4730c7',
-                        'on-secondary-container': '#3f4260',
-                        'tertiary-fixed': '#dfe1f5',
-                        'primary': '#5a3df0',
-                        'surface-container-low': '#f5f6fc',
-                        'background': '#f3f4fb',
-                        'on-primary-container': '#e4defd',
-                        'surface': '#f3f4fb',
-                        'surface-variant': '#e1e3f1',
+                        'on-primary-fixed-variant': '#1b5e20',
+                        'on-secondary-container': '#384038',
+                        'tertiary-fixed': '#e8eee8',
+                        'primary': '#2e7d32',
+                        'surface-container-low': '#f8faf8',
+                        'background': '#f4f7f4',
+                        'on-primary-container': '#d5ecd6',
+                        'surface': '#f4f7f4',
+                        'surface-variant': '#dfe6df',
                         'surface-container-lowest': '#ffffff',
-                        'secondary-fixed': '#e0e2fa',
-                        'surface-dim': '#dcdef0',
-                        'inverse-surface': '#242440',
-                        'on-background': '#15162c',
-                        'surface-container-high': '#e9ebf7',
-                        'surface-container-highest': '#e1e3f1',
-                        'primary-fixed': '#ece8fd',
-                        'secondary-container': '#e0e2fa',
-                        'on-primary-fixed': '#2a1f6e',
-                        'on-secondary-fixed-variant': '#3f4260',
-                        'on-surface': '#15162c',
-                        'inverse-on-surface': '#eef0ff',
-                        'outline-variant': '#e1e3f1',
-                        'tertiary': '#4b4f6b',
-                        'on-tertiary-fixed': '#1c1f33',
+                        'secondary-fixed': '#e8eee8',
+                        'surface-dim': '#d8e0d8',
+                        'inverse-surface': '#293029',
+                        'on-background': '#1b1b1b',
+                        'surface-container-high': '#e8eee8',
+                        'surface-container-highest': '#dfe6df',
+                        'primary-fixed': '#e3f1e4',
+                        'secondary-container': '#e8eee8',
+                        'on-primary-fixed': '#0f3d13',
+                        'on-secondary-fixed-variant': '#384038',
+                        'on-surface': '#1b1b1b',
+                        'inverse-on-surface': '#eef3ee',
+                        'outline-variant': '#dfe6df',
+                        'tertiary': '#4d564d',
+                        'on-tertiary-fixed': '#1b1b1b',
                         'on-secondary': '#ffffff',
                         'on-error-container': '#7a1626',
                         'error-container': '#fbe6e9',
-                        'surface-bright': '#f3f4fb',
-                        'outline': '#8d90a8',
-                        'surface-tint': '#5a3df0',
-                        'inverse-primary': '#c7bbfc',
-                        'on-secondary-fixed': '#23264a',
-                        'secondary': '#5c5f78',
-                        'tertiary-fixed-dim': '#c3c6dd',
-                        'on-tertiary-container': '#dde0f5',
-                        'tertiary-container': '#5f6688',
-                        'primary-fixed-dim': '#c7bbfc',
-                        'primary-container': '#4730c7',
+                        'surface-bright': '#f4f7f4',
+                        'outline': '#878f87',
+                        'surface-tint': '#2e7d32',
+                        'inverse-primary': '#b7d9b9',
+                        'on-secondary-fixed': '#293029',
+                        'secondary': '#586058',
+                        'tertiary-fixed-dim': '#c8d2c8',
+                        'on-tertiary-container': '#e8eee8',
+                        'tertiary-container': '#5c665c',
+                        'primary-fixed-dim': '#b7d9b9',
+                        'primary-container': '#1b5e20',
                         'on-primary': '#ffffff',
-                        'on-surface-variant': '#5c5f78',
+                        'on-surface-variant': '#586058',
                     },
                     borderRadius: {
                         DEFAULT: '0.25rem',
@@ -112,10 +114,10 @@
             font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
         .shadow-level-1 {
-            box-shadow: 0px 1px 2px rgba(20, 21, 46, 0.035), 0px 8px 24px -4px rgba(20, 21, 46, 0.065);
+            box-shadow: 0px 1px 2px rgba(27, 27, 27, 0.035), 0px 8px 24px -4px rgba(27, 27, 27, 0.065);
         }
         .shadow-level-2 {
-            box-shadow: 0px 4px 8px rgba(20, 21, 46, 0.05), 0px 16px 40px -8px rgba(20, 21, 46, 0.11);
+            box-shadow: 0px 4px 8px rgba(27, 27, 27, 0.05), 0px 16px 40px -8px rgba(27, 27, 27, 0.11);
         }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;

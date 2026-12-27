@@ -46,12 +46,12 @@
                         </div>
 
                         <div class="col-md-12">
-                            <label for="help" class="form-label fw-bold">Help URL <span class="text-muted">(Optional)</span></label>
+                            <label for="help" class="form-label fw-bold">{{ __('messages.help_url') }} <span class="text-muted">({{ __('messages.optional') }})</span></label>
                             <input type="url" name="help" id="help"
                                 class="form-control @error('help') is-invalid @enderror"
                                 value="{{ old('help', $quiz->help) }}"
                                 placeholder="https://example.com/help">
-                            <small class="text-muted">Enter a help URL for this quiz (optional)</small>
+                            <small class="text-muted">{{ __('messages.help_url_hint') }}</small>
                             @error('help')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

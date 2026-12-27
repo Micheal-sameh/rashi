@@ -37,7 +37,7 @@
 
     <!-- PWA -->
     <link rel="manifest" href="{{ route('pwa.manifest') }}">
-    <meta name="theme-color" content="#5a3df0">
+    <meta name="theme-color" content="#2e7d32">
     <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
 
     <!-- Open Graph Meta Tags for Social Media Sharing -->
@@ -60,17 +60,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    @if (app()->isLocale('ar'))
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" integrity="sha384-PJsj/BTMqILvmcej7ulplguok8ag4xFTPryRq8xevL7eBYSmpXKcbNVuy+P0RMgq" crossorigin="anonymous">
+    @else
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    @endif
 
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ui.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
+    @yield('styles')
+    @stack('styles')
 </head>
 
 <body>
+    <a href="#main-content" class="skip-link">{{ __('messages.skip_to_content') }}</a>
     @include('layouts.partials.sidebar')
 
     <!-- Main Content -->
-    <main class="content-wrapper">
+    <main class="content-wrapper" id="main-content" tabindex="-1">
         @auth
             <div class="topbar">
                 <button class="topbar-icon-btn" type="button" id="themeToggle" title="{{ __('messages.toggle_theme') }}"
@@ -211,15 +220,15 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title text-danger" id="deleteModalLabel">
-                        <i class="fa fa-exclamation-triangle me-2"></i> {{ __('messages.confirm_delete') }}
+                        <i class="fa fa-exclamation-triangle me-2"></i> <span id="deleteModalTitle">{{ __('messages.confirm_delete') }}</span>
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <p id="deleteModalMessage">{{ __('messages.confirm_delete_message') }}</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('messages.cancel') }}</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="dismissConfirmBtn">{{ __('messages.cancel') }}</button>
                     <button type="button" class="btn btn-danger" id="confirmDeleteBtn">{{ __('messages.delete') }}</button>
                 </div>
             </div>
@@ -253,29 +262,44 @@
                 updateIcon();
             });
 
-            // Delete confirmation modal
+            // Confirmation modal: deletes by default; data-confirm buttons override the wording
             const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'), {
                 backdrop: true,
                 keyboard: true
             });
             const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
-            let deleteForm = null;
+            const dismissBtn = document.getElementById('dismissConfirmBtn');
+            const titleEl = document.getElementById('deleteModalTitle');
+            const defaults = {
+                title: titleEl.textContent,
+                message: @json(__('messages.confirm_delete_message')),
+                label: confirmDeleteBtn.textContent.trim(),
+                dismiss: dismissBtn.textContent.trim(),
+                style: 'btn-danger',
+            };
+            let pendingForm = null;
 
             document.addEventListener('click', function(e) {
-                if (e.target.closest('[data-bs-toggle="delete-modal"]')) {
-                    e.preventDefault();
-                    const btn = e.target.closest('[data-bs-toggle="delete-modal"]');
-                    const message = btn.getAttribute('data-message') || '{{ __('messages.confirm_delete_message') }}';
-                    document.getElementById('deleteModalMessage').textContent = message;
-                    deleteForm = btn.closest('form');
-                    deleteModal.show();
-                }
+                const btn = e.target.closest('[data-bs-toggle="delete-modal"], [data-confirm]');
+                if (!btn) return;
+                e.preventDefault();
+
+                const data = btn.dataset;
+                const isDelete = btn.getAttribute('data-bs-toggle') === 'delete-modal';
+                titleEl.textContent = data.confirmTitle || (isDelete ? defaults.title : @json(__('messages.confirm_action')));
+                document.getElementById('deleteModalMessage').textContent = data.confirm || data.message || defaults.message;
+                confirmDeleteBtn.textContent = data.confirmLabel || (isDelete ? defaults.label : @json(__('messages.confirm')));
+                confirmDeleteBtn.className = 'btn ' + (data.confirmStyle || defaults.style);
+                dismissBtn.textContent = data.confirmDismiss || defaults.dismiss;
+                pendingForm = btn.closest('form');
+                deleteModal.show();
             });
 
             confirmDeleteBtn.addEventListener('click', function() {
-                if (deleteForm) {
-                    deleteForm.submit();
-                }
+                const form = pendingForm;
+                pendingForm = null;
+                // requestSubmit fires the submit event, so the double-submit lock applies.
+                form?.requestSubmit();
                 deleteModal.hide();
             });
         });

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\DTOs\QuestionCreateDTO;
 use App\Http\Requests\CreateQuestionRequest;
 use App\Http\Requests\QuizQuestionIndexRequest;
+use App\Http\Requests\UpdateQuestionRequest;
 use App\Models\QuizQuestion;
 use App\Rules\CheckIsActiveRule;
 use App\Services\CompetitionService;
@@ -78,7 +79,7 @@ class QuizQuestionController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateQuestionRequest $request, string $id)
     {
         $input = new QuestionCreateDTO(...$request->only(
             'question', 'quiz_id', 'points', 'answers', 'correct'

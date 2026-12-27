@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\RefreshToken;
 use App\Models\Setting;
+use App\Models\User;
 use App\Repositories\SettingRepository;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class SettingService
@@ -24,12 +26,25 @@ class SettingService
     }
 
     /**
-     * Revoke every API token and refresh token (logs all mobile users out).
+     * Revoke every API and refresh token, and end every web and member session
+     * except the one given (the admin doing this).
      */
-    public function deleteAllTokens(): void
+    public function deleteAllTokens(?string $keepSessionId = null): void
     {
         PersonalAccessToken::query()->delete();
         RefreshToken::query()->delete();
+
+        // "Remember me" cookies would otherwise sign people straight back in.
+        User::query()->toBase()->whereNotNull('remember_token')->update(['remember_token' => null]);
+
+        // Only database sessions can be ended from here. Member sessions may have
+        // no user_id, so every row goes.
+        if (config('session.driver') === 'database') {
+            DB::connection(config('session.connection'))
+                ->table(config('session.table', 'sessions'))
+                ->when($keepSessionId, fn ($query) => $query->where('id', '!=', $keepSessionId))
+                ->delete();
+        }
     }
 
     public function getSettingByName($name)

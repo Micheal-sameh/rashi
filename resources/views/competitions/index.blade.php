@@ -86,8 +86,7 @@
                                             method="POST" class="status-form d-inline" data-id="{{ $competition->id }}">
                                             @csrf
                                             @method('put')
-                                            <button type="submit" class="btn btn-sm {{ $btnClass }}"
-                                                id="status-btn-{{ $competition->id }}">
+                                            <button type="submit" class="btn btn-sm {{ $btnClass }}">
                                                 {{ App\Enums\CompetitionStatus::getStringValue($competition->status) }}
                                             </button>
                                         </form>
@@ -95,7 +94,7 @@
                                     <td>
                                         @if ($competition->hasMedia('competitions_images'))
                                             <img src="{{ $competition->getFirstMediaUrl('competitions_images') }}"
-                                                alt="Competition Image"
+                                                alt="{{ __('messages.competition_image') }}"
                                                 class="rounded-3 shadow-sm zoomable-image"
                                                 style="width: 70px; height: 70px; object-fit: cover;"
                                                 onclick="openPopup(this.src)">
@@ -114,7 +113,7 @@
                                             </a>
                                             <a href="{{ route('competitions.export', $competition->id) }}"
                                                 class="btn btn-sm btn-outline-info"
-                                                title="Export Competition">
+                                                title="{{ __('messages.export_competition') }}">
                                                 <i class="fa fa-download"></i>
                                             </a>
                                             <a href="{{ route('competitions.quizzesFlowchart', $competition->id) }}"
@@ -137,6 +136,9 @@
                                                 @csrf
                                                 @method('put')
                                                 <button type="submit" class="btn btn-sm btn-outline-success"
+                                                    data-confirm="{{ __('messages.confirm_set_active_competition', ['name' => $competition->name]) }}"
+                                                    data-confirm-label="{{ __('messages.set_active') }}"
+                                                    data-confirm-style="btn-success"
                                                     title="{{ __('messages.set_active') }}">
                                                     <i class="fa fa-play"></i>
                                                 </button>
@@ -146,10 +148,12 @@
                                                 @csrf
                                                 @method('put')
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                    data-bs-toggle="delete-modal"
-                                                    data-message="{{ __('messages.confirm_delete_competition', ['name' => $competition->name]) }}"
-                                                    title="{{ __('messages.delete') }}">
-                                                    <i class="fa fa-trash"></i>
+                                                    data-confirm="{{ __('messages.confirm_cancel_competition', ['name' => $competition->name]) }}"
+                                                    data-confirm-title="{{ __('messages.cancel_competition') }}"
+                                                    data-confirm-label="{{ __('messages.cancel_competition') }}"
+                                                    data-confirm-dismiss="{{ __('messages.back') }}"
+                                                    title="{{ __('messages.cancel_competition') }}">
+                                                    <i class="fa fa-ban"></i>
                                                 </button>
                                             </form>
                                         </div>
@@ -162,7 +166,7 @@
 
                 @if ($competitions->hasPages())
                     <div class="card-footer bg-white border-0 d-flex justify-content-center py-3">
-                        {{ $competitions->links('pagination::bootstrap-5') }}
+                        {{ $competitions->withQueryString()->links('pagination::bootstrap-5') }}
                     </div>
                 @endif
             </div>
@@ -185,7 +189,7 @@
                             <div class="d-flex align-items-start mb-3">
                                 @if ($competition->hasMedia('competitions_images'))
                                     <img src="{{ $competition->getFirstMediaUrl('competitions_images') }}"
-                                        alt="Competition"
+                                        alt="{{ __('messages.competition_image') }}"
                                         class="rounded-3 shadow-sm me-3 zoomable-image"
                                         style="width: 80px; height: 80px; object-fit: cover;"
                                         onclick="openPopup(this.src)">
@@ -199,8 +203,7 @@
                                         class="status-form d-inline" data-id="{{ $competition->id }}">
                                         @csrf
                                         @method('put')
-                                        <button type="submit" class="btn btn-sm {{ $btnClass }}"
-                                            id="status-btn-{{ $competition->id }}">
+                                        <button type="submit" class="btn btn-sm {{ $btnClass }}">
                                             {{ App\Enums\CompetitionStatus::getStringValue($competition->status) }}
                                         </button>
                                     </form>
@@ -244,7 +247,7 @@
 
                 @if ($competitions->hasPages())
                     <div class="d-flex justify-content-center mt-4">
-                        {{ $competitions->links('pagination::bootstrap-5') }}
+                        {{ $competitions->withQueryString()->links('pagination::bootstrap-5') }}
                     </div>
                 @endif
             </div>
@@ -267,7 +270,7 @@
     <div id="popupModal" class="popup-modal" onclick="closePopup()">
         <div class="popup-content" onclick="event.stopPropagation()">
             <span class="popup-close" onclick="closePopup()">&times;</span>
-            <img id="popupImage" src="" alt="Competition Image" class="img-fluid" />
+            <img id="popupImage" src="" alt="{{ __('messages.competition_image') }}" class="img-fluid" />
         </div>
     </div>
 
@@ -279,7 +282,7 @@
                     <h5 class="modal-title" id="uploadQuizzesModalLabel">
                         <i class="fa fa-file-excel me-2"></i>{{ __('messages.upload_quizzes_excel') }}
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
                 </div>
                 <form id="uploadQuizzesForm" enctype="multipart/form-data">
                     @csrf
@@ -298,7 +301,7 @@
                                 accept=".xlsx,.xls,.csv" required>
                             <small class="text-muted">
                                 <i class="fas fa-check-circle me-1"></i>
-                                {{ __('messages.accepted_formats') }}: .xlsx, .xls, .csv (Max: 10MB)
+                                {{ __('messages.accepted_formats') }}: .xlsx, .xls, .csv ({{ __('messages.max_file_size_10mb') }})
                             </small>
                         </div>
 
@@ -320,13 +323,13 @@
                                         quiz_name, date, question, points, answer_1, answer_2, answer_3, answer_4, correct
                                     </li>
                                     <li class="mb-2">
-                                        <strong>{{ __('messages.date_format') }}:</strong> YYYY-MM-DD or any valid date
+                                        <strong>{{ __('messages.date_format') }}:</strong> {{ __('messages.date_format_hint') }}
                                     </li>
                                     <li class="mb-2">
-                                        <strong>{{ __('messages.correct_answer') }}:</strong> Number 1-4 indicating correct answer
+                                        <strong>{{ __('messages.correct_answer') }}:</strong> {{ __('messages.correct_answer_hint') }}
                                     </li>
                                     <li>
-                                        <strong>{{ __('messages.grouping') }}:</strong> Same quiz_name groups questions together
+                                        <strong>{{ __('messages.grouping') }}:</strong> {{ __('messages.grouping_hint') }}
                                     </li>
                                 </ul>
                             </div>
@@ -373,16 +376,23 @@
             e.preventDefault();
             const form = $(this);
             const id = form.data('id');
+            // The same competition has a desktop and a mobile button.
+            const buttons = $(`.status-form[data-id="${id}"] button`);
+            if (buttons.prop('disabled')) return;
+            buttons.prop('disabled', true).attr('aria-busy', 'true')
+                .prepend('<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>');
 
             $.ajax({
                 url: form.attr('action'),
                 type: 'POST',
                 data: { _method: 'PUT' },
                 success: (response) => {
-                    const btn = $(`#status-btn-${id}`);
-                    btn.text(response.competition).removeClass().addClass(`btn btn-sm ${response.status_class}`);
+                    buttons.text(response.competition).removeClass().addClass(`btn btn-sm ${response.status_class}`);
                 },
-                error: () => alert('{{ __("messages.error_updating_status") }}')
+                error: (xhr) => alert(xhr.responseJSON?.message || @json(__('messages.error_updating_status'))),
+                complete: () => {
+                    buttons.prop('disabled', false).removeAttr('aria-busy').find('.spinner-border').remove();
+                }
             });
         });
 

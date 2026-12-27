@@ -36,7 +36,7 @@ class SettingController extends Controller
             return redirect()->back()->withErrors(['password' => __('auth.password')]);
         }
 
-        $this->settingService->deleteAllTokens();
+        $this->settingService->deleteAllTokens($request->session()->getId());
 
         return redirect()->back()->with('success', __('messages.flash_tokens_deleted'));
     }

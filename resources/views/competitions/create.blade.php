@@ -206,7 +206,7 @@
 
                                 if (endDate <= startDate) {
                                     e.preventDefault();
-                                    alert('{{ __("messages.end_date_must_be_after_start") }}');
+                                    alert(@json(__('messages.end_date_must_be_after_start')));
                                     return false;
                                 }
                             }
@@ -215,7 +215,7 @@
                             const checkedGroups = document.querySelectorAll('input[name="groups[]"]:checked');
                             if (checkedGroups.length === 0) {
                                 e.preventDefault();
-                                alert('{{ __("messages.select_at_least_one_group") }}');
+                                alert(@json(__('messages.select_at_least_one_group')));
                                 return false;
                             }
                         } catch (error) {
@@ -254,13 +254,13 @@
     }
 
     .btn-check:checked + .btn-outline-primary {
-        background: var(--color-primary, #5a3df0);
+        background: var(--color-primary, #2e7d32);
         border-color: transparent;
         color: white;
     }
 
     .btn-check:focus + .btn-outline-primary {
-        box-shadow: 0 0 0 0.25rem rgba(90, 61, 240, 0.25);
+        box-shadow: 0 0 0 0.25rem rgba(46, 125, 50, 0.25);
     }
 
     /* Prevent layout shift on click */
@@ -281,8 +281,8 @@
 
     .form-control:focus,
     .form-select:focus {
-        border-color: #5a3df0;
-        box-shadow: 0 0 0 0.25rem rgba(90, 61, 240, 0.15);
+        border-color: #2e7d32;
+        box-shadow: 0 0 0 0.25rem rgba(46, 125, 50, 0.15);
     }
 
     .form-control-lg {

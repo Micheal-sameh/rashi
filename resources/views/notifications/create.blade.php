@@ -18,17 +18,17 @@
                         @csrf
 
                         <div class="mb-4">
-                            <label class="form-label rs-label-md d-block">Send to:</label>
+                            <label class="form-label rs-label-md d-block">{{ __('messages.send_to') }}</label>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="radio" name="target_type" id="user" value="user" {{ old('target_type', 'user') === 'user' ? 'checked' : '' }}>
                                 <label class="form-check-label" for="user">
-                                    Individual User
+                                    {{ __('messages.individual_user') }}
                                 </label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="radio" name="target_type" id="group" value="group" {{ old('target_type') === 'group' ? 'checked' : '' }}>
                                 <label class="form-check-label" for="group">
-                                    Group
+                                    {{ __('messages.group') }}
                                 </label>
                             </div>
                         </div>
@@ -56,8 +56,8 @@
                         <input type="hidden" name="target_type" id="target_type_hidden" value="user">
 
                         <div class="mb-4">
-                            <label for="message" class="form-label rs-label-md">Message:</label>
-                            <textarea name="message" class="form-control" rows="4" placeholder="Enter your notification message..." required>{{ old('message') }}</textarea>
+                            <label for="message" class="form-label rs-label-md">{{ __('messages.message') }}:</label>
+                            <textarea name="message" class="form-control" rows="4" placeholder="{{ __('messages.notification_message_placeholder') }}" required>{{ old('message') }}</textarea>
                         </div>
 
                         <button type="submit" class="btn btn-primary">

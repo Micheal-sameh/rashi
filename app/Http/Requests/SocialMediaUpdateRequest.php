@@ -22,7 +22,7 @@ class SocialMediaUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'link' => 'required|string',
+            'link' => 'required|string|url:http,https|max:2048',
         ];
     }
 }

@@ -25,6 +25,11 @@ class CompetitionResultsExport implements FromArray, WithHeadings, WithStyles, W
 
     protected $users;
 
+    protected $quizzes;
+
+    /** @var array<string, true> "userId:quizId" pairs that have at least one answer */
+    protected array $solved = [];
+
     public function __construct($competition, $group)
     {
         $this->competition = $competition;
@@ -38,7 +43,19 @@ class CompetitionResultsExport implements FromArray, WithHeadings, WithStyles, W
         $this->users = $this->group->users;
 
         // Get all quizzes for this competition with their dates
-        $quizzes = $this->competition->quizzes()->orderBy('date')->get();
+        $quizzes = $this->quizzes = $this->competition->quizzes()->orderBy('date')->get();
+
+        // One query for every (user, quiz) pair, shared by the rows and the cell colours.
+        $this->solved = DB::table('user_answers')
+            ->join('quiz_questions', 'user_answers.quiz_question_id', '=', 'quiz_questions.id')
+            ->whereIn('quiz_questions.quiz_id', $quizzes->pluck('id'))
+            ->whereIn('user_answers.user_id', $this->users->pluck('id'))
+            ->select('user_answers.user_id', 'quiz_questions.quiz_id')
+            ->distinct()
+            ->get()
+            ->mapWithKeys(fn ($row) => [$row->user_id.':'.$row->quiz_id => true])
+            ->all();
+
         $this->quizDates = $quizzes->pluck('date')->map(function ($date) {
             return \Carbon\Carbon::parse($date)->format('Y-m-d');
         })->toArray();
@@ -53,11 +70,7 @@ class CompetitionResultsExport implements FromArray, WithHeadings, WithStyles, W
 
             foreach ($quizzes as $index => $quiz) {
                 // Check if user solved this quiz
-                $solved = DB::table('user_answers')
-                    ->join('quiz_questions', 'user_answers.quiz_question_id', '=', 'quiz_questions.id')
-                    ->where('quiz_questions.quiz_id', $quiz->id)
-                    ->where('user_answers.user_id', $user->id)
-                    ->exists();
+                $solved = isset($this->solved[$user->id.':'.$quiz->id]);
 
                 $row[] = $solved ? 'Yes' : 'No';
 
@@ -129,13 +142,8 @@ class CompetitionResultsExport implements FromArray, WithHeadings, WithStyles, W
         foreach ($this->users as $userIndex => $user) {
             $colIndex = 2; // Start from column B (after user name)
 
-            $quizzes = $this->competition->quizzes()->orderBy('date')->get();
-            foreach ($quizzes as $quiz) {
-                $solved = DB::table('user_answers')
-                    ->join('quiz_questions', 'user_answers.quiz_question_id', '=', 'quiz_questions.id')
-                    ->where('quiz_questions.quiz_id', $quiz->id)
-                    ->where('user_answers.user_id', $user->id)
-                    ->exists();
+            foreach ($this->quizzes as $quiz) {
+                $solved = isset($this->solved[$user->id.':'.$quiz->id]);
 
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($colIndex);
 

@@ -18,7 +18,7 @@ class RefreshTokenService
      * Create a new refresh token for a user and return the plain text token.
      * Optionally attach device metadata so we can revoke per‑device later.
      */
-    public function createForUser($user, ?string $deviceType = null, ?string $imei = null)
+    public function createForUser($user, ?string $deviceType = null, ?string $imei = null, ?string $familyId = null)
     {
         $plain = Str::random(64);
         $hashed = hash('sha256', $plain);
@@ -28,6 +28,8 @@ class RefreshTokenService
             'user_id' => $user->id,
             'token' => $hashed,
             'expires_at' => $expires,
+            // Shared by every token rotated from the same login.
+            'family_id' => $familyId ?? (string) Str::uuid(),
         ];
 
         if ($deviceType) {
@@ -76,12 +78,15 @@ class RefreshTokenService
      */
     public function rotate(RefreshToken $token)
     {
+        // Tokens issued before family_id existed get one on their first rotation.
+        $token->family_id ??= (string) Str::uuid();
         $this->revoke($token);
 
         return $this->createForUser(
             $token->user,
             $token->device_type,
-            $token->imei
+            $token->imei,
+            $token->family_id
         );
     }
 
@@ -89,6 +94,9 @@ class RefreshTokenService
      * Validate a plain-text refresh token and atomically rotate it.
      * Locks the row for the duration of the transaction so concurrent
      * refresh calls with the same token can't both succeed.
+     *
+     * Presenting an already rotated token means two parties hold it, so the
+     * whole login chain is ended along with the user's access tokens.
      *
      * @return array{0: string, 1: \App\Models\User} [newPlainRefreshToken, user]
      *
@@ -98,16 +106,44 @@ class RefreshTokenService
     {
         $hashed = hash('sha256', $plain);
 
-        return DB::transaction(function () use ($hashed) {
+        // Null rather than throwing inside, which would roll the revocation back.
+        $result = DB::transaction(function () use ($hashed) {
             $token = RefreshToken::where('token', $hashed)->lockForUpdate()->first();
 
-            if (! $token || $token->isRevoked() || $token->isExpired()) {
-                throw new \RuntimeException('Invalid or expired refresh token');
+            if (! $token || $token->isExpired()) {
+                return null;
+            }
+
+            if ($token->isRevoked()) {
+                $this->revokeFamily($token);
+
+                return null;
             }
 
             $newPlain = $this->rotate($token);
 
             return [$newPlain, $token->user];
         });
+
+        if ($result === null) {
+            throw new \RuntimeException('Invalid or expired refresh token');
+        }
+
+        return $result;
+    }
+
+    /**
+     * End one login chain after a token was replayed. Access tokens are not tied
+     * to a chain, so all go; other devices get new ones with their refresh tokens.
+     */
+    protected function revokeFamily(RefreshToken $token): void
+    {
+        if ($token->family_id) {
+            RefreshToken::where('family_id', $token->family_id)->delete();
+        } else {
+            $token->delete();
+        }
+
+        $token->user?->tokens()->delete();
     }
 }

@@ -1,0 +1,225 @@
+/* Green palette, matching the member card: green for actions on green-grey neutrals.
+   Loaded last by the dashboard and auth layouts so it wins over the token blocks declared earlier. */
+:root {
+    --color-primary: #2e7d32;
+    --color-primary-container: #1b5e20;
+    --color-primary-soft: #e3f1e4;
+    --color-on-primary: #ffffff;
+    --color-on-primary-container: #0f3d13;
+
+    --color-background: #f4f7f4;
+    --color-surface: #f4f7f4;
+    --color-surface-container-lowest: #ffffff;
+    --color-surface-container-low: #f8faf8;
+    --color-surface-container: #eef3ee;
+    --color-surface-container-high: #e8eee8;
+    --color-on-surface: #1b1b1b;
+    --color-on-surface-variant: #586058;
+    --color-outline: #878f87;
+    --color-outline-variant: #dfe6df;
+    --color-border: #dfe6df;
+    --color-secondary: #4d564d;
+    --color-secondary-container: #e8eee8;
+    --color-tertiary: #4d564d;
+
+    --sidebar-hover: rgba(46, 125, 50, 0.08);
+
+    --bs-primary: #2e7d32;
+    --bs-primary-rgb: 46, 125, 50;
+    --bs-link-color: #2e7d32;
+    --bs-link-color-rgb: 46, 125, 50;
+    --bs-link-hover-color: #1b5e20;
+    --bs-link-hover-color-rgb: 27, 94, 32;
+    --bs-primary-text-emphasis: #1b5e20;
+    --bs-primary-bg-subtle: #e3f1e4;
+    --bs-primary-border-subtle: #b7d9b9;
+    --bs-body-bg: #f4f7f4;
+    --bs-body-bg-rgb: 244, 247, 244;
+    --bs-body-color: #1b1b1b;
+    --bs-body-color-rgb: 27, 27, 27;
+    --bs-border-color: #dfe6df;
+    --bs-secondary-bg: #f8faf8;
+    --bs-tertiary-bg: #eef3ee;
+    --bs-light: #eef3ee;
+    --bs-light-rgb: 238, 243, 238;
+    --bs-secondary: #586058;
+    --bs-secondary-rgb: 88, 96, 88;
+    --bs-secondary-color: #586058;
+    --bs-secondary-color-rgb: 88, 96, 88;
+    --bs-secondary-bg-subtle: #e8eee8;
+}
+
+:root[data-theme="dark"] {
+    --color-primary: #81c784;
+    --color-primary-container: #66bb6a;
+    --color-primary-soft: rgba(129, 199, 132, 0.16);
+    --color-on-primary: #0b2410;
+    --color-on-primary-container: #d5ecd6;
+
+    --color-background: #111411;
+    --color-surface: #111411;
+    --color-surface-container-lowest: #1a1e1a;
+    --color-surface-container-low: #161a16;
+    --color-surface-container: #1e231e;
+    --color-surface-container-high: #272d27;
+    --color-on-surface: #ecefec;
+    --color-on-surface-variant: #aab3aa;
+    --color-outline: #7f887f;
+    --color-outline-variant: #323a32;
+    --color-border: #323a32;
+    --color-secondary: #c3ccc3;
+    --color-secondary-container: #293029;
+    --color-tertiary: #c3ccc3;
+
+    --sidebar-hover: rgba(129, 199, 132, 0.1);
+
+    --bs-primary: #81c784;
+    --bs-primary-rgb: 129, 199, 132;
+    --bs-link-color: #81c784;
+    --bs-link-color-rgb: 129, 199, 132;
+    --bs-link-hover-color: #a5d6a7;
+    --bs-link-hover-color-rgb: 165, 214, 167;
+    --bs-primary-text-emphasis: #d5ecd6;
+    --bs-primary-bg-subtle: #17321a;
+    --bs-primary-border-subtle: #2c5230;
+    --bs-body-bg: #111411;
+    --bs-body-bg-rgb: 17, 20, 17;
+    --bs-body-color: #ecefec;
+    --bs-body-color-rgb: 236, 239, 236;
+    --bs-border-color: #323a32;
+    --bs-secondary-bg: #161a16;
+    --bs-tertiary-bg: #1e231e;
+    --bs-light: #161a16;
+    --bs-light-rgb: 22, 26, 22;
+    --bs-secondary: #aab3aa;
+    --bs-secondary-rgb: 170, 179, 170;
+    --bs-secondary-color: #aab3aa;
+    --bs-secondary-color-rgb: 170, 179, 170;
+    --bs-secondary-bg-subtle: #272d27;
+}
+
+/* Same dark tokens when the OS asks for dark and no theme was chosen */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --color-primary: #81c784;
+        --color-primary-container: #66bb6a;
+        --color-primary-soft: rgba(129, 199, 132, 0.16);
+        --color-on-primary: #0b2410;
+        --color-on-primary-container: #d5ecd6;
+
+        --color-background: #111411;
+        --color-surface: #111411;
+        --color-surface-container-lowest: #1a1e1a;
+        --color-surface-container-low: #161a16;
+        --color-surface-container: #1e231e;
+        --color-surface-container-high: #272d27;
+        --color-on-surface: #ecefec;
+        --color-on-surface-variant: #aab3aa;
+        --color-outline: #7f887f;
+        --color-outline-variant: #323a32;
+        --color-border: #323a32;
+        --color-secondary: #c3ccc3;
+        --color-secondary-container: #293029;
+        --color-tertiary: #c3ccc3;
+
+        --sidebar-hover: rgba(129, 199, 132, 0.1);
+
+        --bs-primary: #81c784;
+        --bs-primary-rgb: 129, 199, 132;
+        --bs-link-color: #81c784;
+        --bs-link-color-rgb: 129, 199, 132;
+        --bs-link-hover-color: #a5d6a7;
+        --bs-link-hover-color-rgb: 165, 214, 167;
+        --bs-primary-text-emphasis: #d5ecd6;
+        --bs-primary-bg-subtle: #17321a;
+        --bs-primary-border-subtle: #2c5230;
+        --bs-body-bg: #111411;
+        --bs-body-bg-rgb: 17, 20, 17;
+        --bs-body-color: #ecefec;
+        --bs-body-color-rgb: 236, 239, 236;
+        --bs-border-color: #323a32;
+        --bs-secondary-bg: #161a16;
+        --bs-tertiary-bg: #1e231e;
+        --bs-light: #161a16;
+        --bs-light-rgb: 22, 26, 22;
+        --bs-secondary: #aab3aa;
+        --bs-secondary-rgb: 170, 179, 170;
+        --bs-secondary-color: #aab3aa;
+        --bs-secondary-color-rgb: 170, 179, 170;
+        --bs-secondary-bg-subtle: #272d27;
+    }
+}
+
+/* Bootstrap compiles its blue into these components, so point them at the palette */
+.btn-outline-primary {
+    --bs-btn-color: var(--color-primary);
+    --bs-btn-border-color: var(--color-primary);
+    --bs-btn-hover-color: var(--color-on-primary);
+    --bs-btn-hover-bg: var(--color-primary);
+    --bs-btn-hover-border-color: var(--color-primary);
+    --bs-btn-active-color: var(--color-on-primary);
+    --bs-btn-active-bg: var(--color-primary);
+    --bs-btn-active-border-color: var(--color-primary);
+}
+
+.btn-check:checked + .btn-outline-primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.btn-check:focus-visible + .btn-outline-primary,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.form-check-input:checked {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.pagination {
+    --bs-pagination-active-bg: var(--color-primary);
+    --bs-pagination-active-border-color: var(--color-primary);
+    --bs-pagination-active-color: var(--color-on-primary);
+}
+
+.dropdown-menu {
+    --bs-dropdown-link-active-bg: var(--color-primary);
+    --bs-dropdown-link-active-color: var(--color-on-primary);
+}
+
+.btn-primary:focus {
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+/* Page icons and missing reward art */
+.rs-page-header .rs-page-icon {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.content-wrapper .bg-gradient-primary {
+    background: #2e7d32;
+}
+
+/* Bootstrap's bright cyan is hard to read on white and foreign to the palette */
+.btn-outline-info {
+    --bs-btn-color: var(--color-on-surface-variant);
+    --bs-btn-border-color: var(--color-on-surface-variant);
+    --bs-btn-hover-color: var(--color-surface-container-lowest);
+    --bs-btn-hover-bg: var(--color-on-surface-variant);
+    --bs-btn-hover-border-color: var(--color-on-surface-variant);
+    --bs-btn-active-color: var(--color-surface-container-lowest);
+    --bs-btn-active-bg: var(--color-on-surface-variant);
+    --bs-btn-active-border-color: var(--color-on-surface-variant);
+}
+
+/* Bootstrap's dark green is too faint on the dark surfaces */
+.btn-outline-success {
+    --bs-btn-color: var(--color-success);
+    --bs-btn-border-color: var(--color-success);
+}
+

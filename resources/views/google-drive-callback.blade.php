@@ -28,7 +28,7 @@
             background: #f8f9fc;
             padding: 15px;
             border-radius: 8px;
-            border-left: 4px solid #5a3df0;
+            border-left: 4px solid #2e7d32;
             margin: 20px 0;
             font-family: 'Courier New', monospace;
             word-break: break-all;

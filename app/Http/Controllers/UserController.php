@@ -64,7 +64,7 @@ class UserController extends Controller
     {
         $this->userService->updateGroups($request->groups, $id);
 
-        return redirect()->back()->with('message', 'sucess updated');
+        return redirect()->back()->with('success', __('messages.flash_user_updated'));
     }
 
     public function updateRole(UpdateUserRoleRequest $request, $id)
@@ -72,7 +72,7 @@ class UserController extends Controller
         $this->userService->updateRole($request->role, $id);
         Cache::forget('auth_user_'.$id);
 
-        return redirect()->back()->with('message', 'sucess updated');
+        return redirect()->back()->with('success', __('messages.flash_user_updated'));
     }
 
     public function leaderboard(LeaderBoardRequest $request)
@@ -85,7 +85,7 @@ class UserController extends Controller
 
     public function exportLeaderboard(LeaderBoardRequest $request)
     {
-        $users = $this->userService->leaderboard($request->group_id);
+        $users = $this->userService->leaderboard($request->group_id, all: true);
 
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
@@ -95,6 +95,8 @@ class UserController extends Controller
 
         $html = view('users.leaderboard_pdf', compact('users'))->render();
 
+        // mPDF refuses HTML longer than pcre.backtrack_limit, which a full member list can exceed.
+        ini_set('pcre.backtrack_limit', (string) max((int) ini_get('pcre.backtrack_limit'), strlen($html) + 1));
         $mpdf->WriteHTML($html);
 
         return $mpdf->Output('leaderboard.pdf', 'D');

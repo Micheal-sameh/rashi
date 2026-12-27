@@ -215,7 +215,7 @@
                 <div class="modal-header bg-primary text-white">
                     <h5 class="modal-title" id="infoModalLabel">{{ __('messages.details') }}</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+                        aria-label="{{ __('messages.close') }}"></button>
                 </div>
                 <div class="modal-body" id="modalContent"></div>
             </div>
@@ -230,7 +230,7 @@
                     <h5 class="modal-title" id="cancelOrderModalLabel">
                         <i class="fa fa-exclamation-triangle me-2"></i>{{ __('messages.confirm_cancellation') }}
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
                 </div>
                 <div class="modal-body text-center py-4">
                     <i class="fa fa-times-circle fa-4x text-danger mb-3"></i>
@@ -256,7 +256,7 @@
                     <h5 class="modal-title" id="newOrderModalLabel">
                         <i class="fa fa-bell me-2"></i>{{ __('messages.new_order_created') }}
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
                 </div>
                 <div class="modal-body text-center py-4">
                     <i class="fa fa-shopping-cart fa-4x text-success mb-3"></i>

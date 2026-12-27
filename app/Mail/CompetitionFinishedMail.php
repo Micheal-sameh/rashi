@@ -21,11 +21,14 @@ class CompetitionFinishedMail extends Mailable
 
     public $pdfDriveLink;
 
+    protected ?string $pdfContent;
+
     /**
      * Create a new message instance.
      */
-    public function __construct($competition, $group, $excelPath, $pdfDriveLink)
+    public function __construct($competition, $group, $excelPath, $pdfDriveLink, ?string $pdfContent = null)
     {
+        $this->pdfContent = $pdfContent;
         $this->competition = $competition;
         $this->group = $group;
         $this->excelPath = $excelPath;
@@ -68,10 +71,18 @@ class CompetitionFinishedMail extends Mailable
      */
     public function attachments(): array
     {
-        return [
+        $attachments = [
             Attachment::fromPath($this->excelPath)
                 ->as('competition-results-'.$this->group->name.'.xlsx')
                 ->withMime('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
         ];
+
+        if ($this->pdfContent !== null) {
+            $name = str_replace(['/', '\\'], '-', 'competition-rankings-'.$this->group->name.'.pdf');
+            $attachments[] = Attachment::fromData(fn () => $this->pdfContent, $name)
+                ->withMime('application/pdf');
+        }
+
+        return $attachments;
     }
 }

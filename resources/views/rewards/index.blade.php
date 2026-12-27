@@ -17,6 +17,13 @@
         @if ($rewards->isEmpty())
             @include('rewards.partials._empty_state')
         @else
+            {{-- Outside the table so it also filters the mobile cards. Current page only. --}}
+            <div class="mb-3">
+                <input type="search" id="searchInput" class="form-control"
+                    placeholder="{{ __('messages.search_rewards') }}"
+                    aria-label="{{ __('messages.search_rewards') }}">
+            </div>
+
             @include('rewards.partials._table')
 
             @include('rewards.partials._cards')

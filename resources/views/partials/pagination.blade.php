@@ -1,3 +1,7 @@
+@php
+    // Keep the active filters on every page link (is_filter is the AJAX partial switch).
+    $paginator->appends(\Illuminate\Support\Arr::except(request()->query(), ['page', 'is_filter']));
+@endphp
 @if ($paginator->hasPages())
     <nav>
         <ul class="pagination">
@@ -7,7 +11,7 @@
             @else
                 <li class="page-item">
                     <a class="page-link" href="{{ $paginator->previousPageUrl() }}"
-                        rel="prev">&laquo;</a>
+                        rel="prev" aria-label="{{ __('messages.previous_page') }}">&laquo;</a>
                 </li>
             @endif
 
@@ -50,7 +54,7 @@
             {{-- Next Page Link --}}
             @if ($paginator->hasMorePages())
                 <li class="page-item">
-                    <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next">&raquo;</a>
+                    <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="{{ __('messages.next_page') }}">&raquo;</a>
                 </li>
             @else
                 <li class="page-item disabled"><span class="page-link">&raquo;</span></li>

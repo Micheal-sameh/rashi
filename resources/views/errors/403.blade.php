@@ -3,6 +3,16 @@
 @section('title', __('messages.error_403_heading'))
 
 @section('content')
+@php
+    // Only admins can open the dashboard; everyone else goes somewhere they are allowed.
+    try {
+        $isAdmin = (bool) auth('web')->user()?->hasRole('admin');
+    } catch (\Throwable $e) {
+        $isAdmin = false;
+    }
+    $homeUrl = $isAdmin ? route('competitions.index') : url('/');
+    $homeLabel = $isAdmin ? __('messages.error_back_to_dashboard') : __('messages.error_back_to_home');
+@endphp
 <main class="min-h-screen flex items-center justify-center relative overflow-hidden">
     <div class="absolute inset-0 z-0 pointer-events-none flex items-center justify-center opacity-30">
         <div class="w-[800px] h-[800px] rounded-full bg-gradient-to-br from-error-container to-surface blur-3xl"></div>
@@ -32,10 +42,10 @@
                 </p>
 
                 <div class="flex flex-col sm:flex-row gap-4 w-full justify-center">
-                    <a href="{{ route('competitions.index') }}"
+                    <a href="{{ $homeUrl }}"
                         class="bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200 px-6 py-3 rounded-[10px] font-body-md text-body-md font-semibold flex items-center justify-center gap-2 border border-outline-variant/50 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-                        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
-                        {{ __('messages.error_back_to_dashboard') }}
+                        <span class="material-symbols-outlined text-[20px] rtl:-scale-x-100" aria-hidden="true">arrow_back</span>
+                        {{ $homeLabel }}
                     </a>
                     <a href="mailto:{{ config('mail.from.address') }}"
                         class="bg-primary text-on-primary hover:bg-primary-container transition-colors duration-200 px-6 py-3 rounded-[10px] font-body-md text-body-md font-semibold flex items-center justify-center gap-2 shadow-md focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
@@ -48,7 +58,7 @@
             <div class="bg-surface-container/30 px-10 py-5 border-t border-surface-variant flex flex-col sm:flex-row justify-between items-center gap-4">
                 <div class="flex items-center gap-3">
                     <span class="material-symbols-outlined text-secondary text-[24px]">admin_panel_settings</span>
-                    <span class="font-label-md text-label-md text-secondary font-semibold tracking-wide uppercase">{{ config('app.name', 'Rashi') }} Admin</span>
+                    <span class="font-label-md text-label-md text-secondary font-semibold tracking-wide uppercase">{{ config('app.name', 'Rashi') }} {{ __('messages.admin_role') }}</span>
                 </div>
                 <div class="text-xs text-secondary font-body-md">
                     {{ __('messages.error_session_id') }}: <span class="font-mono text-on-surface-variant bg-surface-container px-2 py-1 rounded">{{ strtoupper(substr(session()->getId(), 0, 8)) }}</span>

@@ -1,0 +1,12 @@
+{
+    "name": "راشي ورافي",
+    "short_name": "راشي ورافي",
+    "start_url": "../app",
+    "scope": "../",
+    "display": "standalone",
+    "lang": "ar",
+    "dir": "rtl",
+    "background_color": "#ffffff",
+    "theme_color": "#4caf50",
+    "icons": [{ "src": "img/app_logo.png", "sizes": "any", "type": "image/png" }]
+}

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\BusinessRuleException;
 use App\Rules\CheckCanDeleteOrderRule;
 use App\Services\OrderService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -23,14 +25,26 @@ class OrderController extends Controller
         if ($failed = $this->failedRuleResponse($id, new CheckCanDeleteOrderRule)) {
             return $failed;
         }
-        $order = $this->orderService->received($id);
+
+        try {
+            $order = $this->orderService->received($id);
+        } catch (BusinessRuleException $e) {
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __('messages.error_occurred'),
+                ], 422);
+            }
+
+            return redirect()->back()->with('error', __('messages.error_occurred'));
+        }
 
         if (request()->expectsJson()) {
             return response()->json([
                 'success' => true,
                 'status' => \App\Enums\OrderStatus::getStringValue($order->status),
                 'servant_name' => $order->servant?->name ?? '',
-                'message' => 'Order received successfully',
+                'message' => __('messages.flash_order_received'),
             ]);
         }
 
@@ -55,6 +69,17 @@ class OrderController extends Controller
             }
 
             return redirect()->back()->with('success', __('messages.order_cancelled_successfully'));
+        } catch (ModelNotFoundException $e) {
+            throw $e;
+        } catch (BusinessRuleException $e) {
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __('messages.error_cancelling_order'),
+                ], 422);
+            }
+
+            return redirect()->back()->with('error', __('messages.error_cancelling_order'));
         } catch (\Exception $e) {
             report($e);
 

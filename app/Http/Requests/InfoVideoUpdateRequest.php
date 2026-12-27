@@ -23,7 +23,7 @@ class InfoVideoUpdateRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'link' => 'required|string',
+            'link' => 'required|string|url:http,https|max:2048',
             'appear' => 'required|integer|in:0,1',
         ];
     }

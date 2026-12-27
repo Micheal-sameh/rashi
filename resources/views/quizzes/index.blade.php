@@ -37,7 +37,7 @@
                             <button type="submit" class="btn btn-primary">
                                 <i class="fa fa-search me-1"></i> {{ __('messages.search') }}
                             </button>
-                            <a href="{{ route('quizzes.index') }}" class="btn btn-secondary">
+                            <a href="{{ route('quizzes.index') }}" class="btn btn-secondary" aria-label="{{ __('messages.reset_filters') }}">
                                 <i class="fa fa-redo"></i>
                             </a>
                         </div>
@@ -76,7 +76,7 @@
                                     <td class="text-center">
                                         <div class="btn-group" role="group">
                                             <a href="{{ route('quizzes.edit', $quiz->id) }}"
-                                                class="btn btn-sm btn-outline-primary" title="Edit">
+                                                class="btn btn-sm btn-outline-primary" title="{{ __('messages.edit') }}">
                                                 <i class="fa fa-edit"></i>
                                             </a>
                                             <form action="{{ route('quizzes.delete', $quiz->id) }}" method="POST"
@@ -86,7 +86,7 @@
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"
                                                     data-bs-toggle="delete-modal"
                                                     data-message="{{ __('messages.confirm_delete_quiz', ['name' => $quiz->name]) }}"
-                                                    title="Delete">
+                                                    title="{{ __('messages.delete') }}">
                                                     <i class="fa fa-trash"></i>
                                                 </button>
                                             </form>
@@ -121,7 +121,7 @@
                             <p class="mb-3"><strong>{{ __('messages.date') }}:</strong>
                                 {{ \Carbon\Carbon::parse($quiz->date)->format('d M Y') }}</p>
                             <div class="d-flex justify-content-end gap-2">
-                                <a href="{{ route('quizzes.edit', $quiz->id) }}" class="btn btn-sm btn-outline-primary">
+                                <a href="{{ route('quizzes.edit', $quiz->id) }}" class="btn btn-sm btn-outline-primary" aria-label="{{ __('messages.edit') }}">
                                     <i class="fa fa-edit"></i>
                                 </a>
                                 <form action="{{ route('quizzes.delete', $quiz->id) }}" method="POST" class="d-inline">
@@ -129,12 +129,13 @@
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger"
                                         data-bs-toggle="delete-modal"
-                                        data-message="{{ __('messages.confirm_delete_quiz', ['name' => $quiz->name]) }}">
+                                        data-message="{{ __('messages.confirm_delete_quiz', ['name' => $quiz->name]) }}"
+                                        aria-label="{{ __('messages.delete') }}">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </form>
                                 <a href="{{ route('questions.create', ['quiz_id' => $quiz->id]) }}"
-                                    class="btn btn-sm btn-outline-success">
+                                    class="btn btn-sm btn-outline-success" aria-label="{{ __('messages.create_question') }}">
                                     <i class="fa fa-plus"></i>
                                 </a>
                             </div>
@@ -150,7 +151,7 @@
             </div>
         @else
             <div class="alert alert-info">
-                <i class="fa fa-info-circle me-2"></i> No quizzes found.
+                <i class="fa fa-info-circle me-2"></i> {{ __('messages.no_quizzes_found') }}
             </div>
         @endif
     </div>

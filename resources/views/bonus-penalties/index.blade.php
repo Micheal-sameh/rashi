@@ -94,7 +94,7 @@
                 <div class="modal-header bg-primary text-white">
                     <h5 class="modal-title" id="infoModalLabel">{{ __('messages.details') }}</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+                        aria-label="{{ __('messages.close') }}"></button>
                 </div>
                 <div class="modal-body" id="modalContent"></div>
             </div>

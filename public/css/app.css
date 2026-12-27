@@ -19,9 +19,9 @@
     --color-secondary-container: #e0e2fa;
     --color-tertiary: #4b4f6b;
     --color-tertiary-container: #5f6688;
-    --color-accent-2: #0ea894;
+    --color-accent-2: #0a6f62;
     --color-accent-2-soft: #dff5f1;
-    --color-accent-3: #b4650f;
+    --color-accent-3: #935208;
     --color-accent-3-soft: #fdeed2;
     --color-error: #d3273e;
     --color-on-error: #ffffff;
@@ -30,7 +30,7 @@
     --color-success: #19864a;
     --color-success-container: #e3f6ea;
     --color-on-success-container: #0f5c2c;
-    --color-warning: #b4650f;
+    --color-warning: #935208;
     --color-warning-container: #fdeed2;
 
     --color-background: #f3f4fb;
@@ -70,10 +70,10 @@
     --bs-success-rgb: 25, 134, 74;
     --bs-danger: #d3273e;
     --bs-danger-rgb: 211, 39, 62;
-    --bs-warning: #b4650f;
-    --bs-warning-rgb: 180, 101, 15;
-    --bs-info: #0ea894;
-    --bs-info-rgb: 14, 168, 148;
+    --bs-warning: #935208;
+    --bs-warning-rgb: 147, 82, 8;
+    --bs-info: #0a6f62;
+    --bs-info-rgb: 10, 111, 98;
     --bs-secondary: #5c5f78;
     --bs-secondary-rgb: 92, 95, 120;
     --bs-secondary-color: #5c5f78;
@@ -523,7 +523,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .notification-time {
     font-size: 0.7rem;
-    color: var(--color-outline);
+    color: var(--color-on-surface-variant);
     margin-top: 4px;
 }
 
@@ -640,6 +640,17 @@ h1, h2, h3, h4, h5, h6 {
 .btn-success {
     background: var(--color-success);
     color: #fff;
+}
+
+/* White on the light-green dark-theme success colour is unreadable. */
+:root[data-theme="dark"] .btn-success {
+    color: #0b2a18;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .btn-success {
+        color: #0b2a18;
+    }
 }
 
 .btn-danger {
@@ -779,6 +790,45 @@ label,
 
 .content-wrapper > * {
     animation: fadeIn 0.4s ease-out;
+}
+
+/* Directional icons point the other way in Arabic */
+[dir="rtl"] .fa-arrow-left,
+[dir="rtl"] .fa-arrow-right {
+    transform: scaleX(-1);
+}
+
+[dir="rtl"] .table-responsive::after {
+    right: auto;
+    left: 0;
+    background: linear-gradient(to right, var(--color-background), transparent);
+}
+
+/* Keyboard access */
+.skip-link {
+    position: absolute;
+    inset-inline-start: 8px;
+    top: -100px;
+    z-index: 2100;
+    padding: 8px 16px;
+    border-radius: var(--radius-input);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.skip-link:focus {
+    top: 8px;
+    color: var(--color-on-primary);
+}
+
+#main-content:focus {
+    outline: none;
+}
+
+[role="button"]:focus-visible,
+[tabindex="0"]:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
 }
 
 /* Custom Utility Classes */

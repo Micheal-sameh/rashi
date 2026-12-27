@@ -21,7 +21,8 @@ class SendFcmNotificationToMultipleDevices implements ShouldQueue
 
     public $tries = 3;
 
-    public $timeout = 60;
+    // Tokens are sent one by one (up to 500 per job). Must stay below retry_after (600).
+    public $timeout = 300;
 
     /**
      * Create a new job instance.
@@ -65,6 +66,8 @@ class SendFcmNotificationToMultipleDevices implements ShouldQueue
 
                 $alreadySent[] = $token;
                 $successCount++;
+                // Saved per send: a timeout or killed worker must not re-push the whole batch.
+                Cache::put($cacheKey, $alreadySent, now()->addHours(2));
 
                 Log::info('Firebase notification sent successfully', [
                     'message_id' => $result,
@@ -87,8 +90,6 @@ class SendFcmNotificationToMultipleDevices implements ShouldQueue
                 ]);
             }
         }
-
-        Cache::put($cacheKey, $alreadySent, now()->addHours(2));
 
         Log::info('Batch Firebase notification completed', [
             'total_tokens' => count($this->tokens),

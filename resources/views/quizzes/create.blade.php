@@ -20,7 +20,7 @@
                         <h5 class="modal-title">
                             <i class="fa fa-exclamation-triangle me-2"></i>{{ __('messages.warning') }}
                         </h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
                     </div>
                     <div class="modal-body text-center py-4">
                         <i class="fa fa-exclamation-circle fa-3x text-warning mb-3"></i>
@@ -80,12 +80,12 @@
                         </div>
 
                         <div class="col-md-12">
-                            <label for="help" class="form-label fw-bold">Help URL <span class="text-muted">(Optional)</span></label>
+                            <label for="help" class="form-label fw-bold">{{ __('messages.help_url') }} <span class="text-muted">({{ __('messages.optional') }})</span></label>
                             <input type="url" name="help" id="help"
                                 class="form-control @error('help') is-invalid @enderror"
                                 value="{{ old('help') }}"
                                 placeholder="https://example.com/help">
-                            <small class="text-muted">Enter a help URL for this quiz (optional)</small>
+                            <small class="text-muted">{{ __('messages.help_url_hint') }}</small>
                             @error('help')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -125,7 +125,7 @@
                                             <input type="text" name="questions[0][answers][{{ $i }}]"
                                                 class="form-control answer-input" placeholder="{{ __('messages.answer') }} {{ $i }}" required>
                                             @if ($i > 2)
-                                                <button type="button" class="btn btn-outline-danger btn-sm remove-answer-btn">
+                                                <button type="button" class="btn btn-outline-danger btn-sm remove-answer-btn" aria-label="{{ __('messages.remove_answer') }}">
                                                     <i class="fa fa-trash"></i>
                                                 </button>
                                             @endif
@@ -180,7 +180,7 @@
                     <div class="input-group-text">
                         <input type="radio" name="questions[${questionIndex}][correct]" value="${i}" ${i === 1 ? 'checked' : ''} required>
                     </div>
-                    <input type="text" name="questions[${questionIndex}][answers][${i}]" class="form-control answer-input" placeholder="Answer ${i}" required>
+                    <input type="text" name="questions[${questionIndex}][answers][${i}]" class="form-control answer-input" placeholder="{{ __('messages.answer') }} ${i}" required>
                 </div>
             `;
             }
@@ -261,8 +261,8 @@
                             <div class="input-group-text">
                                 <input type="radio" name="questions[${questionIndex}][correct]" value="${newIndex}" required>
                             </div>
-                            <input type="text" name="questions[${questionIndex}][answers][${newIndex}]" class="form-control answer-input" placeholder="Answer ${newIndex}" required>
-                            <button type="button" class="btn btn-outline-danger btn-sm remove-answer-btn">
+                            <input type="text" name="questions[${questionIndex}][answers][${newIndex}]" class="form-control answer-input" placeholder="{{ __('messages.answer') }} ${newIndex}" required>
+                            <button type="button" class="btn btn-outline-danger btn-sm remove-answer-btn" aria-label="{{ __('messages.remove_answer') }}">
                                 <i class="fa fa-trash"></i>
                             </button>
                         </div>
@@ -313,6 +313,7 @@
                         removeBtn.type = 'button';
                         removeBtn.className = 'btn btn-outline-danger btn-sm remove-answer-btn';
                         removeBtn.innerHTML = '<i class="fa fa-trash"></i>';
+                        removeBtn.setAttribute('aria-label', @json(__('messages.remove_answer')));
                         row.appendChild(removeBtn);
                     }
                 }

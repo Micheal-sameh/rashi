@@ -19,10 +19,15 @@ class CheckCompetitionStatus
     {
         // Run competition status check once per day on first API request
         $cacheKey = 'competition_check_'.now()->toDateString();
-        if (! Cache::has($cacheKey)) {
-            $competitionRepository = app(CompetitionRepository::class);
-            $competitionRepository->checkCompetition();
-            Cache::put($cacheKey, true, now()->endOfDay());
+        // add() is atomic, so only one of several concurrent requests runs the check.
+        if (Cache::add($cacheKey, true, now()->endOfDay())) {
+            try {
+                app(CompetitionRepository::class)->checkCompetition();
+            } catch (\Throwable $e) {
+                Cache::forget($cacheKey);
+
+                throw $e;
+            }
         }
 
         return $next($request);

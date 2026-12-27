@@ -225,7 +225,7 @@
                         <h5 class="modal-title mb-0 fw-bold">{{ __('messages.reward_created') }}</h5>
                     </div>
                 </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
             </div>
             <div class="modal-body p-4 text-center">
                 <i class="fa fa-gift fa-4x text-success mb-3"></i>

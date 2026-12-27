@@ -63,7 +63,7 @@
                     </div>
                 </div>
                 <div class="col-2 text-end">
-                    <button type="button" class="btn btn-sm btn-outline-danger remove-answer">
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-answer" aria-label="{{ __('messages.remove_answer') }}">
                         <i class="fa fa-trash"></i>
                     </button>
                 </div>

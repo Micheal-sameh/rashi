@@ -331,6 +331,19 @@ class ApiEndpointsTest extends TestCase
             ->assertJsonValidationErrors(['receiver_id', 'points']);
     }
 
+    public function test_transfer_validate_does_not_expose_user_records(): void
+    {
+        $sender = $this->makeUser(['membership_code' => 'E1C1F7NR1']);
+        $stranger = $this->makeUser(['membership_code' => 'E1C1F8NR1']);
+        Sanctum::actingAs($sender);
+
+        $this->postJson('/api/point-transfers/validate', ['receiver_id' => $stranger->id, 'points' => 5])
+            ->assertOk()
+            ->assertJsonPath('valid', false)
+            ->assertJsonMissingPath('sender')
+            ->assertJsonMissingPath('receiver');
+    }
+
     public function test_my_transfers_returns_ok(): void
     {
         Sanctum::actingAs($this->makeUser());

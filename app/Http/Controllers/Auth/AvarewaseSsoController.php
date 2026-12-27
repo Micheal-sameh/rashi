@@ -37,6 +37,9 @@ class AvarewaseSsoController extends Controller
     /** Who started the login: the admin dashboard or the members' page. */
     protected const SESSION_AUDIENCE_KEY = 'avarewase_sso.audience';
 
+    /** Set when a member started the login from the web app at /app. */
+    protected const SESSION_RETURN_KEY = 'avarewase_sso.return';
+
     public function __construct(protected AvarewaseClient $client) {}
 
     /**
@@ -45,6 +48,20 @@ class AvarewaseSsoController extends Controller
      */
     public function redirectMember(Request $request): RedirectResponse
     {
+        $request->session()->forget(self::SESSION_RETURN_KEY);
+
+        return $this->redirect($request, 'member');
+    }
+
+    /** Member login that comes back to the web app; `add` signs in another account. */
+    public function redirectWebApp(Request $request): RedirectResponse
+    {
+        $request->session()->put(self::SESSION_RETURN_KEY, 'app');
+
+        if ($request->boolean('add')) {
+            self::requireFreshSsoLogin($request);
+        }
+
         return $this->redirect($request, 'member');
     }
 
@@ -84,7 +101,12 @@ class AvarewaseSsoController extends Controller
         $expectedState = $request->session()->pull(self::SESSION_STATE_KEY);
         $verifier = $request->session()->pull(self::SESSION_VERIFIER_KEY);
         $isMember = $request->session()->pull(self::SESSION_AUDIENCE_KEY) === 'member';
-        $loginRoute = $isMember ? 'member.login' : 'loginPage';
+        $toWebApp = $request->session()->pull(self::SESSION_RETURN_KEY) === 'app' && $isMember;
+        $loginRoute = match (true) {
+            $toWebApp => 'webapp',
+            $isMember => 'member.login',
+            default => 'loginPage',
+        };
 
         // The SSO reports a refused or failed authorization with `error`
         // instead of `code`; access_denied means the user cancelled.
@@ -123,7 +145,7 @@ class AvarewaseSsoController extends Controller
         }
 
         if ($isMember) {
-            return $this->loginMember($request, $provisioner, $userInfo, $tokens);
+            return $this->loginMember($request, $provisioner, $userInfo, $tokens, $toWebApp);
         }
 
         if (! $provisioner->findLocalUser($userInfo)?->hasRole('admin')) {
@@ -160,6 +182,7 @@ class AvarewaseSsoController extends Controller
         RashiAvarewaseUserProvisioner $provisioner,
         AvarewaseUserInfo $userInfo,
         AvarewaseTokens $tokens,
+        bool $toWebApp,
     ): RedirectResponse {
         try {
             /** @var User $user */
@@ -167,15 +190,19 @@ class AvarewaseSsoController extends Controller
         } catch (SsoProvisioningException $e) {
             Log::info('Avarewase SSO member login could not be provisioned.', ['error' => $e->getMessage()]);
 
-            return redirect()->route('member.login')->withErrors(['membership_code' => __('auth.failed')]);
+            return redirect()->route($toWebApp ? 'webapp' : 'member.login')
+                ->withErrors(['membership_code' => __('auth.failed')]);
         }
 
-        Auth::guard('member')->login($user);
+        $request->session()->forget('webapp.accounts.'.$user->id);
+
+        // The web app stays signed in, like the mobile app does.
+        Auth::guard('member')->login($user, $toWebApp);
 
         $request->session()->regenerate();
 
         AvarewaseUserAuthenticated::dispatch($user, $userInfo, $tokens);
 
-        return redirect()->route('member.card')->with('just_logged_in', true);
+        return redirect()->route($toWebApp ? 'webapp' : 'member.card')->with('just_logged_in', true);
     }
 }

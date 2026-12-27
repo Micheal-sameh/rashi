@@ -33,7 +33,7 @@ class SettingValidatorRule implements ValidationRule
             }
 
             $rules = match ($setting->name) {
-                'logo' => ['required', 'file', 'mimes:png,svg,jpeg,jpg', 'max:2048'],
+                'logo' => ['required', 'file', 'mimes:png,jpeg,jpg', 'extensions:png,jpeg,jpg', 'max:2048'],
 
                 'android_version' => ['required', 'string', 'regex:/^\d+\.\d+\.\d+$/',
                     function ($attribute, $versionInput, $fail) use ($setting) {

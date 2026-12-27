@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Events\OrderCancelled;
 use App\Events\OrderCreated;
 use App\Events\OrderReceived;
+use App\Exceptions\BusinessRuleException;
 use App\Models\PointHistory;
 use App\Models\Returns;
 use App\Models\Reward;
@@ -46,11 +47,11 @@ class OrderService
             // but that check ran before we held any lock, so it could be
             // stale by the time two concurrent purchases reach here.
             if ($reward->quantity < $quantity) {
-                throw new \Exception(__('messages.quantity_not_enough'));
+                throw new BusinessRuleException(__('messages.quantity_not_enough'));
             }
 
             if ($user->points < $reward->points * $quantity) {
-                throw new \Exception(__('messages.points_not_enough'));
+                throw new BusinessRuleException(__('messages.points_not_enough'));
             }
 
             $order = $this->orderRepository->store($reward, $quantity);
@@ -96,7 +97,7 @@ class OrderService
         $user = User::where('id', $userId)->lockForUpdate()->first();
 
         if (! $reward || ! $user) {
-            throw new \Exception('Reward or user not found.');
+            throw new BusinessRuleException('Reward or user not found.');
         }
 
         return [$reward, $user];

@@ -8,7 +8,7 @@
                     <i class="fas fa-user-shield me-2"></i>{{ __('messages.admin_users') }}
                 </a>
                 <a href="{{ route('users.export', request()->query()) }}" class="btn btn-success">
-                    <i class="fa fa-file-excel me-2"></i>Export to Excel
+                    <i class="fa fa-file-excel me-2"></i>{{ __('messages.export_excel') }}
                 </a>
             </x-slot>
         </x-page-header>
@@ -42,14 +42,14 @@
                     <div class="col-md-6">
                         <label class="rs-label-md">{{ __('messages.filter_by_name') }}</label>
                         <input type="text" id="nameFilter" class="form-control"
-                            placeholder="{{ __('messages.filter_by_name') }}">
+                            placeholder="{{ __('messages.filter_by_name') }}" value="{{ request('name') }}">
                     </div>
                     <div class="col-md-6">
                         <label class="rs-label-md">{{ __('messages.groups') }}</label>
                         <select id="groupFilter" class="form-select">
                             <option value="">{{ __('messages.groups') }}</option>
                             @foreach ($groups as $group)
-                                <option value="{{ $group->id }}">{{ $group->name }}</option>
+                                <option value="{{ $group->id }}" @selected(request('group_id') == $group->id)>{{ $group->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -67,7 +67,7 @@
     <div id="popupModal" class="popup-modal" style="display:none; justify-content:center; align-items:center;">
         <div class="popup-content shadow-lg">
             <span class="popup-close" onclick="closePopup()">&times;</span>
-            <img id="popupImage" src="" alt="Popup Image" />
+            <img id="popupImage" src="" alt="{{ __('messages.image') }}" />
         </div>
     </div>
 
@@ -75,7 +75,7 @@
     <style>
         /* Table hover and styling */
         table.table-hover tbody tr:hover {
-            background-color: #f8f9fa;
+            background-color: var(--color-surface-container);
             cursor: pointer;
             transition: background 0.2s;
         }
@@ -107,7 +107,7 @@
         }
 
         .popup-content {
-            background: #fff;
+            background: var(--color-surface-container-lowest);
             padding: 20px;
             border-radius: 12px;
             max-width: 600px;
@@ -130,7 +130,7 @@
             right: 15px;
             font-size: 28px;
             font-weight: bold;
-            color: #333;
+            color: inherit;
             cursor: pointer;
             transition: color 0.2s;
         }
@@ -222,12 +222,26 @@
             }
             query.append('is_filter', 1);
 
+            const wrapper = document.getElementById('userTableWrapper');
+            wrapper.style.opacity = '0.5';
+            wrapper.setAttribute('aria-busy', 'true');
+
             fetch(`{{ route('users.index') }}?${query.toString()}`)
-                .then(res => res.text())
-                .then(html => {
-                    document.getElementById('userTableWrapper').innerHTML = html;
+                .then(res => {
+                    if (!res.ok) throw new Error(res.status);
+                    return res.text();
                 })
-                .catch(err => console.error(err));
+                .then(html => {
+                    wrapper.innerHTML = html;
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert(@json(__('messages.error_loading_data')));
+                })
+                .finally(() => {
+                    wrapper.style.opacity = '';
+                    wrapper.removeAttribute('aria-busy');
+                });
         }
     </script>
 @endsection

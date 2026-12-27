@@ -148,7 +148,7 @@
 
                                     <div class="mb-2">
                                         <small class="text-muted">{{ __('messages.source') }}:</small>
-                                        <div>{{ $history->source ?? 'N/A' }}</div>
+                                        <div>{{ $history->source ?? __('messages.not_available') }}</div>
                                     </div>
 
                                     <div class="mb-2">

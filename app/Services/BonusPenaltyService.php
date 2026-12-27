@@ -51,7 +51,7 @@ class BonusPenaltyService
         try {
             DB::beginTransaction();
 
-            // Check if creator is admin (cached)
+            // Check if creator is admin
             $isAdmin = $this->isAdmin();
 
             $data['created_by'] = auth()->id() ?? 1;
@@ -187,14 +187,10 @@ class BonusPenaltyService
     }
 
     /**
-     * Check if current user is admin (cached for performance)
+     * Check if current user is admin (not cached, so a demotion takes effect at once)
      */
     protected function isAdmin(): bool
     {
-        return Cache::remember(
-            'user_is_admin_'.auth()->id(),
-            now()->addMinutes(10),
-            fn () => auth()->user()?->hasRole('admin') ?? false
-        );
+        return auth()->user()?->hasRole('admin') ?? false;
     }
 }

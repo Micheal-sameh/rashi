@@ -13,7 +13,7 @@
                         </div>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+                        aria-label="{{ __('messages.close') }}"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div class="mb-4">
@@ -37,7 +37,7 @@
                         {{ __('messages.cancel') }}
                     </button>
                     <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold"
-                        onclick="updateQuantity()">
+                        id="updateQuantityBtn" onclick="updateQuantity()">
                         <i class="fa fa-save me-1"></i>
                         {{ __('messages.update_quantity') }}
                     </button>
@@ -56,7 +56,7 @@
                             <i class="fa fa-image text-primary"></i>
                             <h5 class="modal-title mb-0">{{ $reward->name }}</h5>
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
                     </div>
                     <div class="modal-body p-4 text-center">
                         @if ($reward->hasMedia('rewards_images'))
@@ -87,7 +87,7 @@
                             <h5 class="modal-title mb-0 fw-bold">{{ __('messages.confirmation_required') }}</h5>
                         </div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div class="text-center mb-4">

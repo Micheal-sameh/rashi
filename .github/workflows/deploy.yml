@@ -6,9 +6,19 @@ on:
       - main
 
 jobs:
+  # CI for main runs here, so the deploy can depend on it
+  tests:
+    uses: ./.github/workflows/ci.yml
+
   deploy:
     name: Deploy to Server
+    needs: tests
     runs-on: ubuntu-latest
+
+    # One deploy at a time; never cancel one that is already running
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
 
     steps:
       - name: Deploy to server
@@ -17,17 +27,13 @@ jobs:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
+          command_timeout: 30m
           script: |
             set -euo pipefail
-            cd ${{ secrets.PROJECT_PATH }}
+            cd "${{ secrets.PROJECT_PATH }}"
 
-            echo "📥 Pulling latest changes..."
-            git pull origin main
-
-            echo "📦 Installing dependencies..."
-            docker exec rashi composer install --no-dev --optimize-autoloader
-
-            echo "🗃️ Running migrations..."
-            docker exec rashi php artisan migrate --force
-
-            echo "✅ Deployment completed successfully!"
+            # Run the deploy script of the commit being deployed, before the working
+            # tree changes, so the backup happens first.
+            git fetch origin main
+            git show "${{ github.sha }}:deploy.sh" > .git/deploy-next.sh
+            DEPLOY_DIR="$PWD" DEPLOY_SHA="${{ github.sha }}" bash .git/deploy-next.sh

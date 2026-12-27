@@ -21,6 +21,7 @@ class Kernel extends ConsoleKernel
             $schedule->job(new CheckCompetitionsJob)->dailyAt('17:00'),
             $schedule->job(new CheckTodaysQuizAnswersJob)->dailyAt('17:00'),
             $schedule->job(new DeleteOldNotificationsJob)->daily(),
+            $schedule->command('audit-logs:prune')->daily()->description('audit-logs:prune'),
         ];
 
         // onOneServer() needs a shared cache store; the file driver is local to one machine.

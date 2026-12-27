@@ -223,8 +223,12 @@
             const selectedQuizId = params.get('quiz_id');
 
             if (competitionId) {
+                quizSelect.disabled = true;
                 fetch(`/quizzes/dropdown/${competitionId}`)
-                    .then(response => response.json())
+                    .then(response => {
+                        if (!response.ok) throw new Error(response.status);
+                        return response.json();
+                    })
                     .then(data => {
                         quizSelect.innerHTML = `<option value="">${selectQuizText}</option>`;
                         data.forEach(quiz => {
@@ -239,6 +243,13 @@
                             createQuestionLink.href = `/questions/create?quiz_id=${selectedQuizId}`;
                             createButtonWrapper.style.display = 'block';
                         }
+                    })
+                    .catch(error => {
+                        console.error(error);
+                        alert(@json(__('messages.error_loading_data')));
+                    })
+                    .finally(() => {
+                        quizSelect.disabled = false;
                     });
             }
         });

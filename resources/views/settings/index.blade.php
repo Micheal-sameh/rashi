@@ -69,11 +69,13 @@
             </div>
 
             <!-- Save Button -->
+            @if ($settings->isNotEmpty())
             <div class="text-end mt-4">
                 <button type="submit" class="btn btn-primary px-4 py-2 rounded-3">
                     <i class="fa fa-save me-1"></i> {{ __('messages.save') }}
                 </button>
             </div>
+            @endif
         </form>
 
         <!-- Delete All Tokens Section -->
@@ -101,7 +103,7 @@
                         <h5 class="modal-title text-danger" id="deleteTokensModalLabel">
                             <i class="fa fa-exclamation-triangle me-2"></i> {{ __('messages.confirm_delete_all_tokens') }}
                         </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
                     </div>
                     <form method="POST" action="{{ route('settings.deleteAllTokens') }}">
                         @csrf

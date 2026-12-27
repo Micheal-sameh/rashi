@@ -115,7 +115,7 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <h6 class="card-title mb-0">#{{ $transfer->id }}</h6>
-                            <span class="badge bg-success-subtle text-success">{{ $transfer->points }} pts</span>
+                            <span class="badge bg-success-subtle text-success">{{ $transfer->points }} {{ __('messages.points') }}</span>
                         </div>
                         <div class="mb-2">
                             <strong>{{ __('messages.sender') }}:</strong> {{ $transfer->sender->name }}<br>
@@ -154,7 +154,7 @@
 
         <!-- Pagination -->
         <div class="d-flex justify-content-center mt-4">
-            {{ $transfers->links() }}
+            @include('partials.pagination', ['paginator' => $transfers])
         </div>
     </div>
 @endsection

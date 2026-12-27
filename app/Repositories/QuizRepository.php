@@ -2,11 +2,16 @@
 
 namespace App\Repositories;
 
+use App\Models\QuestionAnswer;
 use App\Models\Quiz;
+use App\Models\QuizQuestion;
+use App\Models\UserAnswer;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class QuizRepository extends BaseRepository
 {
@@ -53,7 +58,7 @@ class QuizRepository extends BaseRepository
             'name' => $input['name'],
             'date' => Carbon::parse($input['date']),
             'competition_id' => $input['competition_id'],
-            'help' => $input['help'],
+            'help' => $input['help'] ?? null,
         ]);
     }
 
@@ -85,21 +90,24 @@ class QuizRepository extends BaseRepository
 
     public function delete($id)
     {
-        $quiz = $this->findById($id);
+        DB::transaction(function () use ($id) {
+            $quiz = $this->model->newQuery()->lockForUpdate()->findOrFail($id);
+            $questionIds = $quiz->questions()->pluck('id');
 
-        // Use eager loading with bulk deletes to prevent N+1
-        $quiz->load('questions.answers');
+            if ($quiz->pointHistories()->exists() || UserAnswer::whereIn('quiz_question_id', $questionIds)->exists()) {
+                throw ValidationException::withMessages([
+                    'id' => __('messages.answered_quiz_cannot_be_deleted'),
+                ]);
+            }
 
-        // Get all IDs at once
-        $questionIds = $quiz->questions->pluck('id');
+            if ($questionIds->isNotEmpty()) {
+                // Bulk delete answers
+                QuestionAnswer::whereIn('quiz_question_id', $questionIds)->delete();
+                // Bulk delete questions
+                QuizQuestion::whereIn('id', $questionIds)->delete();
+            }
 
-        if ($questionIds->isNotEmpty()) {
-            // Bulk delete answers
-            \App\Models\QuestionAnswer::whereIn('quiz_question_id', $questionIds)->delete();
-            // Bulk delete questions
-            \App\Models\QuizQuestion::whereIn('id', $questionIds)->delete();
-        }
-
-        $quiz->delete();
+            $quiz->delete();
+        });
     }
 }

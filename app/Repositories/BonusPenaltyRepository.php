@@ -79,6 +79,7 @@ class BonusPenaltyRepository extends BaseRepository
             ->select(['id', 'user_id', 'type', 'points', 'reason', 'status', 'created_by', 'created_at', 'updated_at'])
             ->with([
                 'user:id,name,membership_code',
+                'user.groups',
                 'user.media' => function ($query) {
                     $query->select('id', 'model_id', 'model_type', 'file_name', 'collection_name');
                 },

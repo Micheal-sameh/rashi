@@ -5,6 +5,8 @@ on:
   push:
     branches-ignore:
       - main
+  # Pushes to main run this through deploy.yml, which deploys only if it passes
+  workflow_call:
 
 jobs:
   tests:
@@ -46,6 +48,12 @@ jobs:
       # The codebase is not pint-clean yet; make this blocking once it is.
       - name: Code style (pint)
         run: vendor/bin/pint --test
+        continue-on-error: true
+
+      # Non-blocking for now: phpstan-baseline.neon may be out of date.
+      # Remove continue-on-error once the analysis passes.
+      - name: Static analysis (phpstan)
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
         continue-on-error: true
 
       - name: Run tests

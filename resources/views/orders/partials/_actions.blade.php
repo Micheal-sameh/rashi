@@ -4,7 +4,10 @@
     class="d-inline receive-order-form">
     @csrf
     @method('PUT')
-    <button type="submit" class="btn btn-success btn-sm">
+    <button type="submit" class="btn btn-success btn-sm"
+        data-confirm="{{ __('messages.confirm_receive_order') }}"
+        data-confirm-label="{{ __('messages.received') }}"
+        data-confirm-style="btn-success">
         <i class="fa fa-check me-1"></i>{{ __('messages.received') }}
     </button>
 </form>

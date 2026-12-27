@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Api;
 use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
 use App\Services\PointTransferService;
+use App\Traits\PreventsDuplicateSubmission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class PointTransferController extends Controller
 {
+    use PreventsDuplicateSubmission;
+
     public function __construct(protected PointTransferService $pointTransferService) {}
 
     /**
@@ -74,7 +77,15 @@ class PointTransferController extends Controller
         $validated['sender_id'] = Auth::id();
 
         try {
-            $transfer = $this->pointTransferService->transferPoints($validated);
+            $transfer = $this->submitOnce('point-transfer', $validated,
+                fn () => $this->pointTransferService->transferPoints($validated));
+
+            if (! $transfer) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __('messages.duplicate_submission'),
+                ], 409);
+            }
 
             return response()->json([
                 'success' => true,
@@ -111,6 +122,9 @@ class PointTransferController extends Controller
         }
 
         $this->authorize('viewAsParticipant', $transfer);
+
+        // Only the columns a participant needs: never the other party's full record.
+        $transfer->load(['sender:id,name,membership_code', 'receiver:id,name,membership_code', 'creator:id,name']);
 
         return response()->json([
             'success' => true,

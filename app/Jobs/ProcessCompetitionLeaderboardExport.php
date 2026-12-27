@@ -33,7 +33,9 @@ class ProcessCompetitionLeaderboardExport implements ShouldQueue
         protected int $competitionId,
         protected array $userIds = [],
         protected $groupId = null
-    ) {}
+    ) {
+        $this->onQueue(config('queue.exports'));
+    }
 
     public function backoff(): array
     {
@@ -84,13 +86,12 @@ class ProcessCompetitionLeaderboardExport implements ShouldQueue
             ExcelWriter::XLSX
         );
 
-        $googleDrive = new GoogleDriveService;
-        $pdfDriveLink = $googleDrive->uploadFile($pdfContent, $pdfFileName, 'application/pdf')['link'] ?? null;
-        $excelDriveLink = $googleDrive->uploadFile(
+        $pdfDriveLink = $this->uploadToDrive($pdfContent, $pdfFileName, 'application/pdf');
+        $excelDriveLink = $this->uploadToDrive(
             $excelContent,
             $excelFileName,
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        )['link'] ?? null;
+        );
 
         $adminQuery = User::query()->role('admin');
         if ($groupId) {
@@ -135,5 +136,21 @@ class ProcessCompetitionLeaderboardExport implements ShouldQueue
 
         Cache::forget($cacheKey);
 
+    }
+
+    /**
+     * Both files are attached to the email, so a Drive failure only costs the link.
+     */
+    private function uploadToDrive(string $content, string $fileName, string $mimeType): ?string
+    {
+        try {
+            return app(GoogleDriveService::class)->uploadFile($content, $fileName, $mimeType)['link'] ?? null;
+        } catch (\Throwable $e) {
+            Log::error('Leaderboard export Drive upload failed: '.$e->getMessage(), [
+                'competition_id' => $this->competitionId,
+            ]);
+
+            return null;
+        }
     }
 }

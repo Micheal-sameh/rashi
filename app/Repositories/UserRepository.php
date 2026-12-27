@@ -60,14 +60,20 @@ class UserRepository extends BaseRepository
     public function profilePic($image)
     {
         $user = $this->findById(Auth::id());
-        $user->addMedia($image)->toMediaCollection('profile_images');
+        // The stored name never comes from the client, so the file cannot be served as HTML or SVG.
+        $media = $user->addMedia($image)
+            ->usingFileName(\Illuminate\Support\Str::random(40).'.'.$image->extension())
+            ->toMediaCollection('profile_images');
+
+        // One picture per user: UserResource shows the first one in the collection.
+        $user->clearMediaCollectionExcept('profile_images', $media);
 
         return $user;
     }
 
     public function updatePoints($data)
     {
-        $user = Cache::get('auth_user_'.auth()->id()) ?? auth()->user();
+        $user = auth()->user();
         // Atomic DB-level increments avoid a lost update when another
         // request (e.g. a transfer, bonus/penalty, or redemption) mutates
         // the same user's balance concurrently.
@@ -105,7 +111,7 @@ class UserRepository extends BaseRepository
 
     public function redeemPoints($points)
     {
-        $user = Cache::get('auth_user_'.auth()->id()) ?? auth()->user();
+        $user = auth()->user();
         $result = $user->decrement('points', $points);
 
         // Clear cache after update

@@ -90,10 +90,33 @@ class BugHuntRegressionTest extends TestCase
     public function test_refresh_and_sso_login_rate_limits_are_per_credential_not_per_ip(): void
     {
         $limiter = RateLimiter::limiter('login');
-        $key = fn (array $body) => $limiter(Request::create('/api/auth/refresh', 'POST', $body))->key;
+        $key = fn (string $uri, array $body) => $limiter(Request::create($uri, 'POST', $body))[0]->key;
 
-        $this->assertNotSame($key(['refresh_token' => 'aaa']), $key(['refresh_token' => 'bbb']));
-        $this->assertNotSame($key(['access_token' => 'aaa']), $key(['access_token' => 'bbb']));
+        $this->assertNotSame($key('/api/auth/refresh', ['refresh_token' => 'aaa']), $key('/api/auth/refresh', ['refresh_token' => 'bbb']));
+        $this->assertNotSame($key('/api/auth/sso/login', ['access_token' => 'aaa']), $key('/api/auth/sso/login', ['access_token' => 'bbb']));
+    }
+
+    public function test_unrelated_fields_cannot_reset_the_login_rate_limit(): void
+    {
+        $limiter = RateLimiter::limiter('login');
+        $key = fn (string $uri, array $body) => $limiter(Request::create($uri, 'POST', $body))[0]->key;
+
+        foreach (['/auth/login' => 'membership_code', '/auth/forgot-password' => 'email', '/auth/reset-password' => 'email'] as $uri => $field) {
+            $base = [$field => 'someone'];
+
+            foreach (['refresh_token', 'access_token', $field === 'email' ? 'membership_code' : 'email'] as $noise) {
+                $this->assertSame($key($uri, $base), $key($uri, $base + [$noise => 'random']), "{$uri} + {$noise}");
+            }
+        }
+    }
+
+    public function test_login_rate_limit_also_caps_each_ip(): void
+    {
+        foreach (range(1, 20) as $i) {
+            $this->post('/auth/forgot-password', ['email' => "user{$i}@example.com"])->assertStatus(302);
+        }
+
+        $this->post('/auth/forgot-password', ['email' => 'another@example.com'])->assertStatus(429);
     }
 
     public function test_api_user_show_returns_404_for_a_missing_user(): void

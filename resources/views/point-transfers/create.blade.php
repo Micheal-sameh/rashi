@@ -157,7 +157,7 @@ $(document).ready(function() {
     $('#loadFamilyBtn').click(function() {
         const familyCode = $('#family_code').val();
         if (!familyCode) {
-            alert('{{ __("messages.please_enter_family_code") }}');
+            alert(@json(__('messages.please_enter_family_code')));
             return;
         }
 
@@ -174,10 +174,12 @@ $(document).ready(function() {
                 if (response.success) {
                     updateMemberDropdowns(response.members);
                     $('#familyMembersSection').slideDown();
+                } else {
+                    alert(response.message || @json(__('messages.error_loading_members')));
                 }
             },
             error: function(xhr) {
-                alert('{{ __("messages.error_loading_members") }}');
+                alert(xhr.responseJSON?.message || @json(__('messages.error_loading_members')));
             },
             complete: function() {
                 $('#loadFamilyBtn').prop('disabled', false).html('<i class="fas fa-sync"></i> {{ __("messages.load_members") }}');
@@ -190,15 +192,17 @@ $(document).ready(function() {
         const senderSelect = $('#sender_id');
         const receiverSelect = $('#receiver_id');
 
-        senderSelect.empty().append('<option value="">{{ __("messages.select_sender") }}</option>');
-        receiverSelect.empty().append('<option value="">{{ __("messages.select_receiver") }}</option>');
+        senderSelect.empty().append(new Option(@json(__('messages.select_sender')), ''));
+        receiverSelect.empty().append(new Option(@json(__('messages.select_receiver')), ''));
 
         members.forEach(member => {
-            const option = `<option value="${member.id}" data-points="${member.points}">
-                ${member.name} (${member.membership_code}) - ${member.points} {{ __("messages.points") }}
-            </option>`;
-            senderSelect.append(option);
-            receiverSelect.append(option);
+            // new Option() treats the name as text, never as markup.
+            const label = `${member.name} (${member.membership_code}) - ${member.points} ${@json(__('messages.points'))}`;
+            [senderSelect, receiverSelect].forEach(select => {
+                const option = new Option(label, member.id);
+                option.setAttribute('data-points', member.points);
+                select.append(option);
+            });
         });
     }
 
@@ -235,6 +239,11 @@ $(document).ready(function() {
             return;
         }
 
+        const summary = $('#validationSummary');
+        summary.removeClass('alert-success alert-danger').addClass('alert-info')
+               .html('<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> ' + @json(e(__('messages.loading'))))
+               .show();
+
         $.ajax({
             url: '{{ route("point-transfers.validate") }}',
             method: 'POST',
@@ -245,18 +254,24 @@ $(document).ready(function() {
                 _token: '{{ csrf_token() }}'
             },
             success: function(response) {
-                const summary = $('#validationSummary');
                 if (response.valid) {
-                    summary.removeClass('alert-danger').addClass('alert-success')
+                    summary.removeClass('alert-info alert-danger').addClass('alert-success')
                            .html('<i class="fas fa-check-circle"></i> {{ __("messages.transfer_valid") }}')
                            .slideDown();
                     $('#submitBtn').prop('disabled', false);
                 } else {
-                    summary.removeClass('alert-success').addClass('alert-danger')
-                           .html('<i class="fas fa-exclamation-circle"></i> ' + response.errors.join('<br>'))
+                    summary.removeClass('alert-info alert-success').addClass('alert-danger')
+                           .html('<i class="fas fa-exclamation-circle"></i> ' + Object.values(response.errors).flat().map(window.escapeHtml).join('<br>'))
                            .slideDown();
                     $('#submitBtn').prop('disabled', true);
                 }
+            },
+            error: function(xhr) {
+                summary.removeClass('alert-info alert-success').addClass('alert-danger')
+                       .text(xhr.responseJSON?.message || @json(__('messages.error_occurred')))
+                       .slideDown();
+                // The server validates again on submit.
+                $('#submitBtn').prop('disabled', false);
             }
         });
     }

@@ -193,7 +193,7 @@ return [
     'no_questions_found' => 'لا توجد اسئلة',
     'edit_competition' => 'تعديل المنافسة',
     'danger_zone' => 'خطر',
-    'logout_all_mobiles' => 'تسجيل خروج كل الموبايلات',
+    'logout_all_mobiles' => 'تسجيل خروج الجميع',
     'bonus-penalties' => 'بونص',
     'leaderboard' => 'الاوائل',
     'logout' => 'تسجيل الخروج',
@@ -203,7 +203,7 @@ return [
     'confirm_delete_competition' => 'هل أنت متأكد من حذف المنافسة ":name"؟ هذا الإجراء لا يمكن التراجع عنه.',
     'confirm_delete_question' => 'هل أنت متأكد من حذف هذا السؤال؟ هذا الإجراء لا يمكن التراجع عنه.',
     'confirm_delete_all_tokens' => 'تأكيد حذف جميع الرموز',
-    'delete_all_tokens_warning' => 'سيؤدي هذا إلى تسجيل خروج جميع المستخدمين من أجهزتهم المحمولة. هذا الإجراء لا يمكن التراجع عنه.',
+    'delete_all_tokens_warning' => 'سيؤدي هذا إلى تسجيل خروج جميع المستخدمين من تطبيق الموبايل والموقع. ستظل أنت مسجل الدخول. هذا الإجراء لا يمكن التراجع عنه.',
     'delete_all_api_tokens' => 'حذف جميع الرموز',
     'enter_password_to_confirm' => 'أدخل كلمة المرور للتأكيد',
     'notifications' => 'اشعارات',
@@ -303,5 +303,8 @@ return [
     'Welcome Bonus' => 'بونص الترحيب',
     'not_available' => 'غير متاح',
     'search_quiz_name' => 'ابحث في اسم الاختبار...',
-
+    'duplicate_submission' => 'تم إرسال هذا الطلب بالفعل. يرجى الانتظار بضع ثوانٍ قبل المحاولة مرة أخرى.',
+    'answered_question_cannot_be_deleted' => 'تمت الإجابة على هذا السؤال ولا يمكن حذفه.',
+    'answered_quiz_cannot_be_deleted' => 'تمت الإجابة على هذا الاختبار ولا يمكن حذفه.',
+    'answered_question_cannot_remove_answers' => 'لا يمكن حذف إجابات من سؤال تمت الإجابة عليه.',
 ];

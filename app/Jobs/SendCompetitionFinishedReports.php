@@ -35,6 +35,7 @@ class SendCompetitionFinishedReports implements ShouldQueue
     public function __construct($competitionId)
     {
         $this->competitionId = $competitionId;
+        $this->onQueue(config('queue.exports'));
     }
 
     public function backoff(): array
@@ -70,9 +71,6 @@ class SendCompetitionFinishedReports implements ShouldQueue
             $excelPath = storage_path('app/temp/'.$excelFileName);
 
             try {
-                // Initialize Google Drive service
-                $googleDrive = new GoogleDriveService;
-
                 // Ensure temp directory exists
                 if (! file_exists(storage_path('app/temp'))) {
                     mkdir(storage_path('app/temp'), 0755, true);
@@ -88,9 +86,15 @@ class SendCompetitionFinishedReports implements ShouldQueue
                 $pdfContent = $mpdf->Output('', \Mpdf\Output\Destination::STRING_RETURN);
                 $pdfFileName = 'competition-rankings-'.$competition->name.'-'.$group->name.'.pdf';
 
-                // Upload PDF to Google Drive
-                $pdfUploadResult = $googleDrive->uploadFile($pdfContent, $pdfFileName, 'application/pdf');
-                $pdfDriveLink = $pdfUploadResult['link'] ?? null;
+                // Upload PDF to Google Drive. Both reports are attached to the email, so a
+                // Drive failure must not stop it.
+                $pdfDriveLink = null;
+                try {
+                    $pdfDriveLink = app(GoogleDriveService::class)
+                        ->uploadFile($pdfContent, $pdfFileName, 'application/pdf')['link'] ?? null;
+                } catch (\Throwable $e) {
+                    Log::error("Drive upload failed for group {$group->id}, sending without link: ".$e->getMessage());
+                }
 
                 // Send email to all admin users in this group
                 foreach ($adminUsers as $admin) {
@@ -101,7 +105,7 @@ class SendCompetitionFinishedReports implements ShouldQueue
 
                     // Sent synchronously: the attachment is a temp file removed in `finally` below.
                     Mail::to($admin->email)->send(
-                        new CompetitionFinishedMail($competition, $group, $excelPath, $pdfDriveLink)
+                        new CompetitionFinishedMail($competition, $group, $excelPath, $pdfDriveLink, $pdfContent)
                     );
 
                     $sent[] = $sentKey;

@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\BonusPenalty;
 use App\Services\BonusPenaltyService;
+use App\Traits\PreventsDuplicateSubmission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class BonusPenaltyController extends BaseController
 {
+    use PreventsDuplicateSubmission;
+
     public function __construct(protected BonusPenaltyService $bonusPenaltyService) {}
 
     public function index(Request $request)
@@ -35,7 +38,12 @@ class BonusPenaltyController extends BaseController
             'reason' => 'required|string|max:255',
         ]);
 
-        $bonusPenalty = $this->bonusPenaltyService->store($validated);
+        $bonusPenalty = $this->submitOnce('bonus-penalty', $validated,
+            fn () => $this->bonusPenaltyService->store($validated));
+
+        if (! $bonusPenalty) {
+            return $this->apiErrorResponse(__('messages.duplicate_submission'), 409);
+        }
 
         return $this->apiResponse(new \App\Http\Resources\BonusPenaltyResource($bonusPenalty));
     }

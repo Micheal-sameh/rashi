@@ -2,10 +2,10 @@
 
 @section('content')
     <div class="container-fluid px-3 px-lg-4 py-4">
-        <x-page-header icon="fa-trophy" :title="__('messages.leaderboard')" subtitle="Top performing members ranked by score and points.">
+        <x-page-header icon="fa-trophy" :title="__('messages.leaderboard')" :subtitle="__('messages.leaderboard_subtitle')">
             <x-slot:actions>
                 <a href="{{ route('users.leaderboard.export', request()->query()) }}" class="btn btn-success">
-                    <i class="fa fa-download me-2"></i>Export to PDF
+                    <i class="fa fa-download me-2"></i>{{ __('messages.export_pdf') }}
                 </a>
             </x-slot>
         </x-page-header>
@@ -35,6 +35,7 @@
         @if ($users->count())
             <!-- Stats -->
             <div class="row g-3 mb-4">
+                @if ($users->currentPage() === 1)
                 <div class="col-6 col-lg-3">
                     <div class="rs-stat-card tone-primary">
                         <div class="rs-stat-top">
@@ -62,16 +63,21 @@
                         <div class="rs-stat-value">{{ $users->first()->points }}</div>
                     </div>
                 </div>
+                @endif
                 <div class="col-6 col-lg-3">
                     <div class="rs-stat-card tone-secondary">
                         <div class="rs-stat-top">
                             <span class="rs-label-md">{{ __('messages.users') }}</span>
                             <div class="rs-stat-icon"><i class="fas fa-users"></i></div>
                         </div>
-                        <div class="rs-stat-value">{{ $users->count() }}</div>
+                        <div class="rs-stat-value">{{ $users->total() }}</div>
                     </div>
                 </div>
             </div>
+
+            @php
+                $avatar = fn ($user) => $user->getFirstMediaUrl('profile_images') ?: asset('images/default-avatar.png');
+            @endphp
 
             <!-- Desktop Table View -->
             <div class="card rounded-4 shadow-soft overflow-hidden d-none d-md-block">
@@ -87,26 +93,22 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($users as $index => $user)
+                            @foreach ($users as $user)
                                 <tr>
                                     <td class="fw-bold">
-                                        @if ($index < 3)
+                                        @if ($user->rank <= 3)
                                             <span class="badge" style="background: rgba(53, 37, 205, 0.1); color: var(--color-primary);">
-                                                <i class="fas fa-trophy me-1"></i>{{ $index + 1 }}
+                                                <i class="fas fa-trophy me-1"></i>{{ $user->rank }}
                                             </span>
                                         @else
-                                            {{ $index + 1 }}
+                                            {{ $user->rank }}
                                         @endif
                                     </td>
                                     <td class="fw-semibold">{{ $user->name }}</td>
                                     <td><span class="badge" style="background: var(--color-warning-container); color: var(--color-warning);">{{ $user->score }}</span></td>
                                     <td><span class="badge" style="background: var(--color-success-container); color: var(--color-on-success-container);">{{ $user->points }}</span></td>
                                     <td>
-                                        @if ($user->image)
-                                            <img src="{{ asset('storage/' . $user->image) }}" alt="{{ $user->name }}" class="zoomable-image" style="width: 44px; height: 44px; object-fit: cover; border-radius: 50%;" onclick="openModal('{{ asset('storage/' . $user->image) }}')">
-                                        @else
-                                            <img src="{{ asset('images/default-avatar.png') }}" alt="Default Avatar" class="zoomable-image" style="width: 44px; height: 44px; object-fit: cover; border-radius: 50%;" onclick="openModal('{{ asset('images/default-avatar.png') }}')">
-                                        @endif
+                                        <img src="{{ $avatar($user) }}" alt="{{ $user->name }}" class="zoomable-image" style="width: 44px; height: 44px; object-fit: cover; border-radius: 50%;" onclick="openModal(this.src)">
                                     </td>
                                 </tr>
                             @endforeach
@@ -117,11 +119,11 @@
 
             <!-- Mobile Card View -->
             <div class="d-md-none">
-                @foreach ($users as $index => $user)
+                @foreach ($users as $user)
                     <div class="card rounded-4 shadow-soft mb-3">
                         <div class="card-body d-flex align-items-center p-4">
                             <div class="me-3">
-                                <span class="badge fs-6 fw-bold" style="background: rgba(53, 37, 205, 0.1); color: var(--color-primary);">{{ $index + 1 }}</span>
+                                <span class="badge fs-6 fw-bold" style="background: rgba(53, 37, 205, 0.1); color: var(--color-primary);">{{ $user->rank }}</span>
                             </div>
                             <div class="flex-grow-1">
                                 <h6 class="card-title mb-1 fw-bold">{{ $user->name }}</h6>
@@ -131,19 +133,19 @@
                                 </div>
                             </div>
                             <div>
-                                @if ($user->image)
-                                    <img src="{{ asset('storage/' . $user->image) }}" alt="{{ $user->name }}" class="zoomable-image rounded-circle" style="width: 60px; height: 60px; object-fit: cover;" onclick="openModal('{{ asset('storage/' . $user->image) }}')">
-                                @else
-                                    <img src="{{ asset('images/default-avatar.png') }}" alt="Default Avatar" class="zoomable-image rounded-circle" style="width: 60px; height: 60px; object-fit: cover;" onclick="openModal('{{ asset('images/default-avatar.png') }}')">
-                                @endif
+                                <img src="{{ $avatar($user) }}" alt="{{ $user->name }}" class="zoomable-image rounded-circle" style="width: 60px; height: 60px; object-fit: cover;" onclick="openModal(this.src)">
                             </div>
                         </div>
                     </div>
                 @endforeach
             </div>
+
+            <div class="d-flex justify-content-center pt-3">
+                @include('partials.pagination', ['paginator' => $users])
+            </div>
         @else
             <div class="alert alert-info">
-                <i class="fa fa-info-circle me-2"></i> No users found.
+                <i class="fa fa-info-circle me-2"></i> {{ __('messages.no_users_found') }}
             </div>
         @endif
     </div>

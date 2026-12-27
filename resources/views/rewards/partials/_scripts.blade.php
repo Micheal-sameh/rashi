@@ -1,6 +1,8 @@
     <script>
         let currentRewardId = null;
         let currentModal = null;
+        let quantityInFlight = false;
+        const statusInFlight = new Set();
 
         function openImageModal(rewardId) {
             const imageModal = new bootstrap.Modal(document.getElementById('imageModal' + rewardId));
@@ -27,20 +29,29 @@
 
             inputElement.classList.remove('is-invalid');
 
+            // A second click would add the stock twice.
+            if (quantityInFlight) return;
+            quantityInFlight = true;
+            const saveButton = document.getElementById('updateQuantityBtn');
+            saveButton.disabled = true;
+            saveButton.insertAdjacentHTML('beforeend',
+                '<span class="spinner-border spinner-border-sm ms-2" aria-hidden="true"></span>');
+
             fetch(`/rewards/${currentRewardId}/add-quantity`, {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
                     },
                     body: JSON.stringify({
                         quantity: parseInt(quantityToAdd)
                     })
                 })
-                .then(res => {
-                    if (!res.ok) throw new Error('Network response was not ok');
-                    return res.json();
-                })
+                .then(res => res.json().then(data => {
+                    if (!res.ok) throw new Error(data.message);
+                    return data;
+                }))
                 .then(data => {
                     if (data.success) {
                         // Update desktop view
@@ -67,7 +78,12 @@
                 })
                 .catch(err => {
                     console.error(err);
-                    showToast('{{ __('messages.error_occurred') }}', 'danger');
+                    showToast(err.message ? escapeHtml(err.message) : '{{ __('messages.error_occurred') }}', 'danger');
+                })
+                .finally(() => {
+                    quantityInFlight = false;
+                    saveButton.disabled = false;
+                    saveButton.querySelector('.spinner-border')?.remove();
                 });
         }
 
@@ -104,18 +120,25 @@
             showConfirmModal(
                 `${options.confirmMessage}<br><strong>"${escapeHtml(rewardName)}"</strong>?`,
                 () => {
+                    if (statusInFlight.has(rewardId)) return;
+                    statusInFlight.add(rewardId);
+                    const badges = document.querySelectorAll(`#status-badge-${rewardId}, #status-badge-mobile-${rewardId}`);
+                    badges.forEach(badge => badge.setAttribute('aria-busy', 'true'));
+                    badges.forEach(badge => badge.style.opacity = '0.4');
+
                     fetch(`/rewards/${rewardId}/${options.action}`, {
                             method: 'PUT',
                             headers: {
                                 'Content-Type': 'application/json',
+                                'Accept': 'application/json',
                                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
                                     'content'),
                             }
                         })
-                        .then(res => {
-                            if (!res.ok) throw new Error('Network response was not ok');
-                            return res.json();
-                        })
+                        .then(res => res.json().then(data => {
+                            if (!res.ok) throw new Error(data.message);
+                            return data;
+                        }))
                         .then(data => {
                             if (data.success) {
                                 updateStatusBadges(rewardId, data.reward.status, data.status_text);
@@ -127,7 +150,14 @@
                         })
                         .catch(err => {
                             console.error(err);
-                            showToast('{{ __('messages.error_occurred') }}', 'danger');
+                            showToast(err.message ? escapeHtml(err.message) : '{{ __('messages.error_occurred') }}', 'danger');
+                        })
+                        .finally(() => {
+                            statusInFlight.delete(rewardId);
+                            badges.forEach(badge => {
+                                badge.removeAttribute('aria-busy');
+                                badge.style.opacity = '';
+                            });
                         });
                 }
             );
@@ -287,7 +317,7 @@
                         <i class="fa fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'times-circle' : 'info-circle'} me-2"></i>
                         ${type === 'success' ? '{{ __('messages.success') }}' : type === 'danger' ? '{{ __('messages.error') }}' : '{{ __('messages.warning') }}'}
                     </strong>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="{{ __('messages.close') }}"></button>
                 </div>
                 <div class="toast-body bg-white">
                     ${message}
@@ -345,7 +375,7 @@
             if (searchInput) {
                 searchInput.addEventListener('input', function(e) {
                     const searchTerm = e.target.value.toLowerCase();
-                    const rows = document.querySelectorAll('[id^="reward-row-"]');
+                    const rows = document.querySelectorAll('[id^="reward-row-"], [id^="reward-card-"]');
 
                     rows.forEach(row => {
                         const text = row.textContent.toLowerCase();

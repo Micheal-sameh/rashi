@@ -3,6 +3,16 @@
 @section('title', __('messages.error_502_heading'))
 
 @section('content')
+@php
+    // Only admins can open the dashboard; everyone else goes somewhere they are allowed.
+    try {
+        $isAdmin = (bool) auth('web')->user()?->hasRole('admin');
+    } catch (\Throwable $e) {
+        $isAdmin = false;
+    }
+    $homeUrl = $isAdmin ? route('competitions.index') : url('/');
+    $homeLabel = $isAdmin ? __('messages.error_back_to_dashboard') : __('messages.error_back_to_home');
+@endphp
 <main class="min-h-screen flex items-center justify-center p-gutter">
     <div class="max-w-2xl w-full bg-surface-container-lowest rounded-2xl shadow-level-1 p-8 md:p-12 text-center flex flex-col items-center justify-center relative overflow-hidden">
         <div class="absolute -top-24 -end-24 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
@@ -27,10 +37,10 @@
                 <span class="material-symbols-outlined text-lg">refresh</span>
                 {{ __('messages.error_try_again') }}
             </button>
-            <a href="{{ route('competitions.index') }}"
+            <a href="{{ $homeUrl }}"
                 class="bg-surface-container-low text-on-surface font-label-md text-label-md px-6 py-3 rounded-lg hover:bg-surface-container-high transition-colors duration-200 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 border border-outline-variant">
                 <span class="material-symbols-outlined text-lg">dashboard</span>
-                {{ __('messages.error_back_to_dashboard') }}
+                {{ $homeLabel }}
             </a>
         </div>
 

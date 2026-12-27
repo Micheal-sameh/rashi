@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\File;
 
 class SyncApiDocs extends Command
 {
@@ -19,29 +18,14 @@ class SyncApiDocs extends Command
      *
      * @var string
      */
-    protected $description = 'Regenerate the Swagger/OpenAPI docs and publish the JSON to public/docs/api.json';
+    protected $description = 'Regenerate the Swagger/OpenAPI JSON in resources/api-docs';
 
     /**
      * Execute the console command.
      */
     public function handle()
     {
-        $this->call('l5-swagger:generate');
-
-        $source = storage_path('api-docs/api-docs.json');
-        $destination = public_path('docs/api.json');
-
-        if (! File::exists($source)) {
-            $this->error("Generated docs not found at {$source}");
-
-            return 1;
-        }
-
-        File::ensureDirectoryExists(dirname($destination));
-        File::copy($source, $destination);
-
-        $this->info("Published API docs to {$destination}");
-
-        return 0;
+        // Written outside public/ and served by l5-swagger behind swagger.auth.
+        return $this->call('l5-swagger:generate');
     }
 }

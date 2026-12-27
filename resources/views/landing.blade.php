@@ -13,12 +13,12 @@
   :root {
     /* Same tokens as the app shell (Vivid Indigo / Teal / Amber) */
     --font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --color-primary: #5a3df0;
-    --color-primary-container: #4730c7;
+    --color-primary: #2e7d32;
+    --color-primary-container: #1b5e20;
     --color-on-primary: #ffffff;
-    --color-secondary: #5c5f78;
-    --color-secondary-container: #e0e2fa;
-    --color-tertiary: #4b4f6b;
+    --color-secondary: #586058;
+    --color-secondary-container: #e8eee8;
+    --color-tertiary: #4d564d;
     --color-accent-2: #0ea894;
     --color-accent-2-container: #dff5f1;
     --color-accent-3: #b4650f;
@@ -29,16 +29,16 @@
     --color-warning: #b4650f;
     --color-warning-container: #fdeed2;
 
-    --color-background: #f3f4fb;
+    --color-background: #f4f7f4;
     --color-surface: #ffffff;
-    --color-surface-container-low: #f5f6fc;
-    --color-surface-container: #f8f9fd;
-    --color-surface-container-high: #e9ebf7;
-    --color-on-surface: #15162c;
-    --color-on-surface-variant: #5c5f78;
-    --color-outline: #8d90a8;
-    --color-outline-variant: #e1e3f1;
-    --color-border: #e1e3f1;
+    --color-surface-container-low: #f8faf8;
+    --color-surface-container: #eef3ee;
+    --color-surface-container-high: #e8eee8;
+    --color-on-surface: #1b1b1b;
+    --color-on-surface-variant: #586058;
+    --color-outline: #878f87;
+    --color-outline-variant: #dfe6df;
+    --color-border: #dfe6df;
 
     --radius-card: 18px;
     --radius-btn: 12px;
@@ -86,7 +86,7 @@
   /* ---------- Nav ---------- */
   nav {
     position: sticky; top: 0; z-index: 40;
-    background: rgba(247, 249, 251, 0.85);
+    background: rgba(244, 247, 244, 0.85);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--color-outline-variant);
   }
@@ -174,7 +174,7 @@
   .feature .icon {
     width: 36px; height: 36px; border-radius: var(--radius-btn);
     display: grid; place-items: center;
-    background: rgba(53, 37, 205, 0.08); color: var(--color-primary);
+    background: var(--color-surface-container-high); color: var(--color-primary);
   }
   .feature h3 { font-size: 16.5px; font-weight: 700; }
   .feature p { font-size: 14.5px; color: var(--color-on-surface-variant); margin: 0; }
@@ -488,11 +488,11 @@
   var bar = 20, gap = 12, top = 12, leftLabel = 92, rightVal = 54;
 
   function draw(t) {
-    var primary = tok('--color-primary', '#5a3df0');
+    var primary = tok('--color-primary', '#2e7d32');
     var success = tok('--color-success', '#0ea894');
-    var ink = tok('--color-on-surface', '#15162c');
-    var inkSoft = tok('--color-on-surface-variant', '#5c5f78');
-    var line = tok('--color-outline-variant', '#e1e3f1');
+    var ink = tok('--color-on-surface', '#1b1b1b');
+    var inkSoft = tok('--color-on-surface-variant', '#586058');
+    var line = tok('--color-outline-variant', '#dfe6df');
 
     ctx.clearRect(0, 0, W, H);
     var maxVal = Math.max.apply(null, members.map(function (m) { return m.target; }));

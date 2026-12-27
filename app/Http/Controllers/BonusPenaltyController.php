@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBonusPenaltyRequest;
 use App\Services\BonusPenaltyService;
+use App\Traits\PreventsDuplicateSubmission;
 use Illuminate\Http\Request;
 
 class BonusPenaltyController extends Controller
 {
+    use PreventsDuplicateSubmission;
+
     public function __construct(protected BonusPenaltyService $bonusPenaltyService) {}
 
     /**
@@ -89,7 +92,12 @@ class BonusPenaltyController extends Controller
      */
     public function store(StoreBonusPenaltyRequest $request)
     {
-        $this->bonusPenaltyService->store($request->validated());
+        $bonusPenalty = $this->submitOnce('bonus-penalty', $request->validated(),
+            fn () => $this->bonusPenaltyService->store($request->validated()));
+
+        if (! $bonusPenalty) {
+            return back()->withInput()->with('error', __('messages.duplicate_submission'));
+        }
 
         return redirect()->route('bonus-penalties.index')->with('success', __('messages.flash_bp_created'));
     }

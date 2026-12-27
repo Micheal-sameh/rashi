@@ -87,29 +87,33 @@ class RewardRepository extends BaseRepository
 
     public function cancel($id)
     {
-        $reward = $this->findById($id);
-        $reward->fill([
-            'status' => RewardStatus::CANCELLED,
-            'quantity' => 0,
-        ]);
+        return DB::transaction(function () use ($id) {
+            $reward = $this->model->whereKey($id)->lockForUpdate()->firstOrFail();
+            $reward->fill([
+                'status' => RewardStatus::CANCELLED,
+                'quantity' => 0,
+            ]);
 
-        RewardHistory::addRecord($reward, $reward->getOriginal('quantity'));
+            RewardHistory::addRecord($reward, $reward->getOriginal('quantity'));
 
-        $reward->save();
+            $reward->save();
 
-        return $reward;
+            return $reward;
+        });
     }
 
     public function activate($id)
     {
-        $reward = $this->findById($id);
-        $reward->update([
-            'status' => RewardStatus::ACTIVE,
-        ]);
+        return DB::transaction(function () use ($id) {
+            $reward = $this->model->whereKey($id)->lockForUpdate()->firstOrFail();
+            $reward->update([
+                'status' => RewardStatus::ACTIVE,
+            ]);
 
-        RewardHistory::addRecord($reward);
+            RewardHistory::addRecord($reward);
 
-        return $reward;
+            return $reward;
+        });
     }
 
     public function redeemPoints($reward, $quantity)

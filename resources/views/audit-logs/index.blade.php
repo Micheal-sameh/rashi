@@ -109,7 +109,7 @@
                             <button type="submit" class="btn btn-primary">
                                 <i class="fa fa-search me-1"></i> {{ __('messages.search') }}
                             </button>
-                            <a href="{{ route('audit-logs.index') }}" class="btn btn-secondary">
+                            <a href="{{ route('audit-logs.index') }}" class="btn btn-secondary" aria-label="{{ __('messages.reset_filters') }}">
                                 <i class="fa fa-redo"></i>
                             </a>
                         </div>
@@ -164,12 +164,12 @@
                                             <small class="text-muted">#{{ $log->model_id }}</small>
                                         @endif
                                     </td>
-                                    <td>{{ $log->user_name ?? 'System' }}</td>
+                                    <td>{{ $log->user_name ?? __('messages.system_user') }}</td>
                                     <td>{{ $log->created_at->format('Y-m-d H:i:s') }}</td>
                                     <td>{{ $log->ip_address }}</td>
                                     <td class="text-center">
                                         <a href="{{ route('audit-logs.show', $log->id) }}"
-                                            class="btn btn-sm btn-outline-primary">
+                                            class="btn btn-sm btn-outline-primary" aria-label="{{ __('messages.view') }}">
                                             <i class="fa fa-eye"></i>
                                         </a>
                                     </td>

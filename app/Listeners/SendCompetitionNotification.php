@@ -18,6 +18,9 @@ class SendCompetitionNotification implements ShouldQueue
 
     protected const CHUNK_SIZE = 500;
 
+    /** Queue only once the status change is committed. */
+    public $afterCommit = true;
+
     public function __construct(
         protected FirebaseService $firebaseService
     ) {}

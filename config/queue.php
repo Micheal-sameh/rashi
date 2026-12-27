@@ -16,6 +16,13 @@ return [
     'default' => env('QUEUE_CONNECTION', 'sync'),
 
     /*
+    | Queue for long report exports. Leave unset (default queue) unless a worker
+    | consumes it; docker-compose.yml sets it together with the `queue-exports` worker.
+    */
+
+    'exports' => env('EXPORTS_QUEUE') ?: null,
+
+    /*
     |--------------------------------------------------------------------------
     | Queue Connections
     |--------------------------------------------------------------------------

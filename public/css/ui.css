@@ -1,0 +1,329 @@
+/* Visual layer: density, hierarchy, Arabic typography and RTL fixes. Loaded after app.css and sidebar.css. */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+:root {
+    --sidebar-width: 248px;
+    --radius-card: 12px;
+    --radius-btn: 8px;
+    --radius-input: 8px;
+    --shadow-1: 0 1px 2px rgba(21, 22, 44, 0.05);
+    --shadow-2: 0 8px 24px -8px rgba(21, 22, 44, 0.18);
+    --font-display: 'Space Grotesk', 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+}
+
+body {
+    font-family: 'Inter', 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+    font-size: 0.9375rem;
+}
+
+/* Spacing: views wrap their content in a second container inside the layout's one */
+.content-wrapper .container-fluid .container-fluid {
+    padding: 0 !important;
+}
+
+*,
+*::-webkit-scrollbar-thumb {
+    scrollbar-color: var(--color-outline-variant) transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--color-outline-variant);
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Top bar */
+.topbar {
+    height: 56px;
+    gap: 8px;
+}
+
+.topbar-icon-btn,
+.lang-switch-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+}
+
+.lang-switch-btn {
+    width: auto;
+}
+
+/* Page header */
+.rs-page-header {
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.rs-page-header .rs-page-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.05rem;
+}
+
+.rs-headline-lg {
+    font-size: 1.5rem;
+    letter-spacing: 0;
+}
+
+.rs-page-header .rs-body-lg {
+    font-size: 0.875rem;
+}
+
+/* Cards: a hairline border instead of a large soft shadow; only interactive cards react to hover */
+.card {
+    border: 1px solid var(--color-outline-variant);
+}
+
+.card:hover {
+    box-shadow: var(--card-shadow);
+}
+
+.card.hover-lift:hover {
+    box-shadow: var(--shadow-2);
+}
+
+.card-header {
+    padding: 0.875rem 1.25rem;
+}
+
+.card-body {
+    padding: 1.25rem;
+}
+
+/* Stat cards: icon, then label over value, in one compact row */
+.rs-stat-card {
+    min-height: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--color-outline-variant);
+    height: 100%;
+}
+
+.rs-stat-card .rs-stat-top {
+    display: contents;
+}
+
+.rs-stat-card {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    column-gap: 12px;
+    align-content: center;
+    justify-content: stretch;
+}
+
+.rs-stat-card .rs-stat-icon {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 40px;
+    height: 40px;
+}
+
+.rs-stat-card .rs-label-md {
+    grid-column: 2;
+    grid-row: 1;
+    line-height: 1.4;
+}
+
+.rs-stat-card .rs-stat-value {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Labels and tables: readable size, no uppercase micro-text */
+.rs-label-md,
+.table thead th {
+    font-size: 0.8125rem;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+label,
+.form-label {
+    font-size: 0.875rem;
+}
+
+.table-responsive {
+    border: 1px solid var(--color-outline-variant);
+}
+
+.card .table-responsive {
+    border: 0;
+    border-radius: 0;
+}
+
+.table thead th {
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--color-outline-variant);
+}
+
+.table tbody td {
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Let the row and header backgrounds show through, while keeping Bootstrap's row tints */
+.table {
+    --bs-table-bg: transparent;
+}
+
+.table thead.table-light {
+    --bs-table-bg: var(--color-surface-container-low);
+    --bs-table-color: var(--color-on-surface-variant);
+}
+
+/* Outranks a page-local hard-coded light hover colour that is unreadable in dark mode */
+.content-wrapper table.table-hover tbody tr:hover {
+    background-color: var(--color-surface-container-low);
+}
+
+.table-responsive > .table {
+    background: var(--color-surface-container-lowest);
+}
+
+/* Controls */
+.btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    transition: background-color .15s ease, filter .15s ease;
+}
+
+.btn-sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+}
+
+/* app.css removes every button border, which leaves outline buttons looking like plain text */
+.btn[class*="btn-outline-"] {
+    border: 1px solid var(--bs-btn-border-color);
+}
+
+.btn[class*="btn-outline-"]:hover {
+    border-color: var(--bs-btn-hover-border-color);
+}
+
+.form-control,
+.form-select {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+.badge {
+    padding: 0.3rem 0.6rem;
+}
+
+/* Arabic is a joined script: letter-spacing and uppercase break it */
+[dir="rtl"] * {
+    letter-spacing: 0 !important;
+}
+
+
+/* Mobile: put the account controls in the header instead of stacking a second bar under it */
+@media (max-width: 991px) {
+    .topbar {
+        position: fixed;
+        top: 0;
+        inset-inline: 60px;
+        height: var(--mobile-header-height);
+        padding: 0;
+        z-index: 1051;
+        background: transparent;
+        backdrop-filter: none;
+        border: 0;
+    }
+
+    .topbar .user-menu-toggle {
+        padding: 4px;
+    }
+
+    .rs-stat-card {
+        padding: 12px;
+    }
+}
+
+.table .btn,
+.card-body form .btn {
+    white-space: nowrap;
+}
+
+/* app.css darkened the warning colour, so dark text on solid warning is unreadable */
+.badge.bg-warning.text-dark {
+    background: var(--color-warning-container) !important;
+    color: var(--color-warning) !important;
+}
+
+/* The drawer opens below the fixed header instead of underneath it */
+@media (max-width: 991px) {
+    .sidebar {
+        top: var(--mobile-header-height);
+        height: calc(100dvh - var(--mobile-header-height));
+    }
+}
+
+/* Header dropdowns span the screen instead of hanging off its edge */
+@media (max-width: 575px) {
+    .topbar .dropdown-menu {
+        position: fixed !important;
+        inset: var(--mobile-header-height) 8px auto 8px !important;
+        transform: none !important;
+        min-width: 0;
+        max-width: none;
+        max-height: calc(100dvh - var(--mobile-header-height) - 16px);
+        overflow-y: auto;
+    }
+}
+
+/* Small laptops: give wide tables back some room */
+@media (min-width: 992px) and (max-width: 1199px) {
+    :root {
+        --sidebar-width: 212px;
+    }
+
+    .table thead th,
+    .table tbody td {
+        padding-inline: 0.5rem;
+        font-size: 0.8125rem;
+    }
+}
+
+/* Row actions: quiet icons that keep their meaning colour; only the hovered one is filled */
+.table .btn-group {
+    gap: 2px;
+}
+
+.table .btn-group .btn[class*="btn-outline-"] {
+    border-color: transparent;
+    border-radius: var(--radius-btn) !important;
+    margin: 0;
+}
+
+.table .btn-group .btn:not(.btn-outline-danger):not(:hover):not(:focus-visible) {
+    color: var(--color-on-surface-variant);
+}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+    .table .btn-group {
+        gap: 0;
+    }
+
+    .table .btn-group .btn {
+        padding-inline: 0.35rem;
+    }
+
+    .table thead th,
+    .table tbody td {
+        padding-inline: 0.375rem;
+    }
+
+    .table .badge {
+        padding-inline: 0.4rem;
+    }
+}

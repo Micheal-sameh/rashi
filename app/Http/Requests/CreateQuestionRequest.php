@@ -10,7 +10,7 @@ class CreateQuestionRequest extends FormRequest
     {
         return [
             'question' => 'nullable|string|required_without:question_image|prohibits:question_image',
-            'question_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048|required_without:question|prohibits:question',
+            'question_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|extensions:jpeg,png,jpg,gif|max:2048|required_without:question|prohibits:question',
             'quiz_id' => 'required|integer|exists:quizzes,id',
             'points' => 'required|integer|min:1',
             'answers' => 'required|array|min:2|max:4',

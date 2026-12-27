@@ -2,14 +2,20 @@
 
 namespace App\Imports;
 
+use App\Exceptions\BusinessRuleException;
+use App\Models\Competition;
 use App\Models\QuestionAnswer;
 use App\Models\Quiz;
 use App\Models\QuizQuestion;
+use App\Rules\QuizDateWithinCompetitionRule;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class QuizImport implements ToCollection, WithHeadingRow, WithValidation
 {
@@ -26,23 +32,24 @@ class QuizImport implements ToCollection, WithHeadingRow, WithValidation
             $currentQuiz = null;
             $currentQuizName = null;
 
-            foreach ($rows as $row) {
+            foreach ($rows as $index => $row) {
+                $rowNumber = $index + 2; // heading row, then 1-based
                 $quizName = trim($row['quiz_name']);
 
                 // Quiz name changed (or first row): fetch or create the quiz
                 if ($quizName !== $currentQuizName && ! empty($quizName)) {
-                    $currentQuiz = $this->findOrCreateQuiz($quizName, $row);
+                    $currentQuiz = $this->findOrCreateQuiz($quizName, $row, $rowNumber);
                     $currentQuizName = $quizName;
                 }
 
                 if ($currentQuiz) {
-                    $this->importQuestion($currentQuiz, $row);
+                    $this->importQuestion($currentQuiz, $row, $rowNumber);
                 }
             }
         });
     }
 
-    protected function findOrCreateQuiz(string $quizName, $row): Quiz
+    protected function findOrCreateQuiz(string $quizName, $row, int $rowNumber): Quiz
     {
         $quiz = Quiz::where('name', $quizName)
             ->where('competition_id', $this->competitionId)
@@ -54,30 +61,49 @@ class QuizImport implements ToCollection, WithHeadingRow, WithValidation
 
         return Quiz::create([
             'name' => $quizName,
-            'date' => $this->parseDate($row['date'] ?? null),
+            'date' => $this->parseDate($row['date'] ?? null, $rowNumber),
             'competition_id' => $this->competitionId,
             'help' => isset($row['help']) ? trim($row['help']) : null,
         ]);
     }
 
-    protected function parseDate($quizDate)
+    protected function parseDate($quizDate, int $rowNumber): Carbon
     {
         if (! $quizDate) {
-            return now();
+            $this->failRow($rowNumber, __('validation.required', ['attribute' => 'date']));
         }
 
         try {
-            if (is_numeric($quizDate)) {
-                return \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($quizDate);
-            }
-
-            return \Carbon\Carbon::parse($quizDate);
+            $date = is_numeric($quizDate)
+                ? Carbon::instance(Date::excelToDateTimeObject($quizDate))
+                : Carbon::parse($quizDate);
         } catch (\Exception $e) {
-            return now();
+            $this->failRow($rowNumber, __('validation.date', ['attribute' => 'date']));
         }
+
+        $validator = Validator::make(
+            ['date' => $date->toDateString()],
+            ['date' => new QuizDateWithinCompetitionRule(Competition::find($this->competitionId))]
+        );
+
+        if ($validator->fails()) {
+            $this->failRow($rowNumber, $validator->errors()->first());
+        }
+
+        return $date;
     }
 
-    protected function importQuestion(Quiz $quiz, $row): void
+    /**
+     * Abort the whole import; the surrounding transaction rolls everything back.
+     */
+    protected function failRow(int $rowNumber, string $error): never
+    {
+        throw new BusinessRuleException(__('messages.excel_validation_errors', [
+            'errors' => __('messages.excel_row_error', ['row' => $rowNumber, 'errors' => $error]),
+        ]));
+    }
+
+    protected function importQuestion(Quiz $quiz, $row, int $rowNumber): void
     {
         if (empty(trim($row['question']))) {
             return;
@@ -91,6 +117,10 @@ class QuizImport implements ToCollection, WithHeadingRow, WithValidation
 
         if ($exists) {
             return;
+        }
+
+        if (trim((string) ($row['answer_'.(int) trim($row['correct'])] ?? '')) === '') {
+            $this->failRow($rowNumber, __('validation.in', ['attribute' => 'correct']));
         }
 
         $question = QuizQuestion::create([

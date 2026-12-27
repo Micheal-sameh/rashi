@@ -45,26 +45,22 @@ class CompetitionRankingPDF
         $users = $this->group->users;
         $rankings = [];
 
+        // One grouped query for the whole group instead of two queries per member.
+        $totals = DB::table('user_answers')
+            ->join('quiz_questions', 'user_answers.quiz_question_id', '=', 'quiz_questions.id')
+            ->join('quizzes', 'quiz_questions.quiz_id', '=', 'quizzes.id')
+            ->where('quizzes.competition_id', $this->competition->id)
+            ->whereIn('user_answers.user_id', $users->pluck('id'))
+            ->groupBy('user_answers.user_id')
+            ->selectRaw('user_answers.user_id, SUM(user_answers.points) as total_points, COUNT(DISTINCT quizzes.id) as quizzes_solved')
+            ->get()
+            ->keyBy('user_id');
+
         foreach ($users as $user) {
-            $totalPoints = DB::table('user_answers')
-                ->join('quiz_questions', 'user_answers.quiz_question_id', '=', 'quiz_questions.id')
-                ->join('quizzes', 'quiz_questions.quiz_id', '=', 'quizzes.id')
-                ->where('quizzes.competition_id', $this->competition->id)
-                ->where('user_answers.user_id', $user->id)
-                ->sum('user_answers.points');
-
-            $quizzesSolved = DB::table('user_answers')
-                ->join('quiz_questions', 'user_answers.quiz_question_id', '=', 'quiz_questions.id')
-                ->join('quizzes', 'quiz_questions.quiz_id', '=', 'quizzes.id')
-                ->where('quizzes.competition_id', $this->competition->id)
-                ->where('user_answers.user_id', $user->id)
-                ->distinct('quizzes.id')
-                ->count('quizzes.id');
-
             $rankings[] = [
                 'user' => $user,
-                'total_points' => $totalPoints,
-                'quizzes_solved' => $quizzesSolved,
+                'total_points' => (int) ($totals[$user->id]->total_points ?? 0),
+                'quizzes_solved' => (int) ($totals[$user->id]->quizzes_solved ?? 0),
             ];
         }
 

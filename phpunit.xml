@@ -6,7 +6,8 @@
 >
     <testsuites>
         <testsuite name="Unit">
-            <directory>tests/Unit</directory>
+            <!-- The wildcard keeps PHPUnit from failing while tests/Unit does not exist -->
+            <directory>tests/Unit*</directory>
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>

@@ -29,18 +29,28 @@ class RouteServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('login', function (Request $request) {
-            $identifier = strtolower((string) ($request->input('membership_code') ?? $request->input('email') ?? ''));
+            // Key on the one field this route authenticates with. Reading any other field would
+            // let a caller add a random value to get a fresh bucket on every request.
+            // Refresh and SSO login are keyed on their credential so users behind one IP
+            // (church Wi-Fi, carrier NAT) don't share a bucket.
+            $field = match (true) {
+                $request->is('api/auth/refresh') => 'refresh_token',
+                $request->is('api/auth/sso/login') => 'access_token',
+                $request->is('auth/login') => 'membership_code',
+                default => 'email',
+            };
 
-            // Refresh and SSO login carry no membership_code/email; key them on their
-            // credential so users behind one IP (church Wi-Fi, carrier NAT) don't share a bucket.
-            foreach (['refresh_token' => 'rt', 'access_token' => 'sso'] as $field => $tag) {
-                $value = $request->input($field);
-                if (is_string($value) && $value !== '') {
-                    $identifier .= "|{$tag}:".hash('sha256', $value);
-                }
-            }
+            $value = $request->input($field);
+            $value = is_string($value) ? $value : '';
+            $identifier = $request->is('api/*') ? hash('sha256', $value) : strtolower($value);
 
-            return Limit::perMinute(5)->by($identifier.'|'.$request->ip());
+            // The caller chooses the identifier, so also cap each IP.
+            [$scope, $perIp] = $request->is('api/*') ? ['api', 60] : ['web', 20];
+
+            return [
+                Limit::perMinute(5)->by($field.'|'.$identifier.'|'.$request->ip()),
+                Limit::perMinute($perIp)->by('ip|'.$scope.'|'.$request->ip()),
+            ];
         });
 
         $this->routes(function () {

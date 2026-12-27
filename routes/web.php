@@ -20,6 +20,7 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SocialMediaController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserHistoryController;
+use App\Http\Controllers\WebAppController;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
@@ -66,13 +67,28 @@ Route::get('/manifest.webmanifest', function () {
         'scope' => '/',
         'display' => 'standalone',
         'background_color' => '#f7f9fb',
-        'theme_color' => '#5a3df0',
+        'theme_color' => '#2e7d32',
         'icons' => [
             ['src' => $absoluteLogoUrl, 'sizes' => '192x192', 'type' => 'image/png'],
             ['src' => $absoluteLogoUrl, 'sizes' => '512x512', 'type' => 'image/png'],
         ],
     ])->header('Content-Type', 'application/manifest+json');
 })->name('pwa.manifest');
+
+// The web version of the mobile app. Its screens are in the URL fragment, so this
+// is the only page under /app. Its helpers live under /me because the production
+// proxy sends paths below /app/ to the websocket server.
+Route::get('/app', [WebAppController::class, 'show'])->name('webapp');
+
+Route::prefix('me/app')->group(function () {
+    Route::get('/login', [AvarewaseSsoController::class, 'redirectWebApp'])->name('webapp.login');
+
+    Route::middleware('auth:member')->group(function () {
+        Route::post('/token', [WebAppController::class, 'token'])->name('webapp.token');
+        Route::post('/switch', [WebAppController::class, 'switchAccount'])->name('webapp.switch');
+        Route::post('/logout', [WebAppController::class, 'logout'])->name('webapp.logout');
+    });
+});
 
 // Members' page: their points card and the wallet buttons. Uses its own guard.
 Route::prefix('me')->group(function () {

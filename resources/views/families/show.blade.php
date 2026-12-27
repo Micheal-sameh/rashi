@@ -11,7 +11,7 @@
             :subtitle="__('messages.members') . ': ' . count($membersData)">
             <x-slot:actions>
                 <a href="{{ route('families.export', $familyCode) }}" class="btn btn-success">
-                    <i class="fa fa-file-excel me-1"></i>Export to Excel
+                    <i class="fa fa-file-excel me-1"></i>{{ __('messages.export_excel') }}
                 </a>
                 <a href="{{ route('families.index') }}" class="btn btn-secondary">
                     <i class="fa fa-arrow-left me-1"></i>{{ __('messages.back') }}

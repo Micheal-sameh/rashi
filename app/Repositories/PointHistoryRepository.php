@@ -2,8 +2,10 @@
 
 namespace App\Repositories;
 
+use App\Enums\BonusPenaltyType;
 use App\Models\BonusPenalty;
 use App\Models\PointHistory;
+use App\Models\PointTransfer;
 use App\Models\Quiz;
 use App\Models\Returns;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,15 +40,21 @@ class PointHistoryRepository extends BaseRepository
      */
     public function totalsForUser($userId): array
     {
-        $creditTypes = [BonusPenalty::class, Quiz::class, Returns::class];
-        $placeholders = implode(',', array_fill(0, count($creditTypes), '?'));
+        // Credit: quiz scores, returns, bonuses and received transfers.
+        // Debit: everything else, including penalties and sent transfers and their fees.
+        $isCredit = '(subject_type IN (?, ?)
+            OR (subject_type = ? AND NOT EXISTS (SELECT 1 FROM bonuses_penalties
+                WHERE bonuses_penalties.id = point_histories.subject_id AND bonuses_penalties.type = ?))
+            OR (subject_type = ? AND EXISTS (SELECT 1 FROM point_transfers
+                WHERE point_transfers.id = point_histories.subject_id AND point_transfers.receiver_id = point_histories.user_id)))';
+        $bindings = [Quiz::class, Returns::class, BonusPenalty::class, BonusPenaltyType::PENALTY, PointTransfer::class];
 
         $totals = $this->model->newQuery()
             ->where('user_id', $userId)
             ->selectRaw(
-                "COALESCE(SUM(CASE WHEN subject_type IN ($placeholders) THEN amount ELSE 0 END), 0) AS total_credit,
-                 COALESCE(SUM(CASE WHEN subject_type NOT IN ($placeholders) THEN amount ELSE 0 END), 0) AS total_debit",
-                [...$creditTypes, ...$creditTypes]
+                "COALESCE(SUM(CASE WHEN $isCredit THEN amount ELSE 0 END), 0) AS total_credit,
+                 COALESCE(SUM(CASE WHEN $isCredit THEN 0 ELSE amount END), 0) AS total_debit",
+                [...$bindings, ...$bindings]
             )
             ->first();
 

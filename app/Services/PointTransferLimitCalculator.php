@@ -36,8 +36,8 @@ class PointTransferLimitCalculator
     protected function getLastMonthDateRange(): array
     {
         return [
-            now()->subMonth()->startOfMonth(),
-            now()->subMonth()->endOfMonth(),
+            now()->subMonthNoOverflow()->startOfMonth(),
+            now()->subMonthNoOverflow()->endOfMonth(),
         ];
     }
 
@@ -110,21 +110,15 @@ class PointTransferLimitCalculator
     }
 
     /**
-     * Get transfers sent by user in current month
+     * Get transfers sent by user in current month.
+     * Fees are not counted: the cap applies to the points sent, both for past
+     * transfers and for the new one.
      */
     public function getTransfersSentThisMonth(int $userId): int
     {
-        $startOfMonth = now()->startOfMonth();
-        $now = now();
-
-        return PointHistory::where('point_histories.user_id', $userId)
-            ->where('point_histories.subject_type', PointTransfer::class)
-            ->whereBetween('point_histories.created_at', [$startOfMonth, $now])
-            ->join('point_transfers', function ($join) use ($userId) {
-                $join->on('point_histories.subject_id', '=', 'point_transfers.id')
-                    ->where('point_transfers.sender_id', '=', $userId);
-            })
-            ->sum('point_histories.amount');
+        return (int) PointTransfer::where('sender_id', $userId)
+            ->whereBetween('created_at', [now()->startOfMonth(), now()])
+            ->sum('points');
     }
 
     /**

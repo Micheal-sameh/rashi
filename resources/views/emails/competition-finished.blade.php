@@ -78,12 +78,14 @@
             <p>Please find the reports:</p>
             <ul>
                 <li><strong>Competition Results (Excel):</strong> Attached to this email - A detailed report showing which users solved each quiz, with statistics</li>
-                <li><strong>User Rankings (PDF):</strong> Available on Google Drive</li>
+                <li><strong>User Rankings (PDF):</strong> Attached to this email</li>
             </ul>
 
-            <div style="text-align: center;">
-                <a href="{{ $pdfLink }}" class="download-btn">Download Rankings PDF from Google Drive</a>
-            </div>
+            @if ($pdfLink)
+                <div style="text-align: center;">
+                    <a href="{{ $pdfLink }}" class="download-btn">Download Rankings PDF from Google Drive</a>
+                </div>
+            @endif
 
             <p>Thank you for managing this competition!</p>
 

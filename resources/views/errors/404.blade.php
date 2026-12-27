@@ -3,6 +3,16 @@
 @section('title', __('messages.error_404_heading'))
 
 @section('content')
+@php
+    // Only admins can open the dashboard; everyone else goes somewhere they are allowed.
+    try {
+        $isAdmin = (bool) auth('web')->user()?->hasRole('admin');
+    } catch (\Throwable $e) {
+        $isAdmin = false;
+    }
+    $homeUrl = $isAdmin ? route('competitions.index') : url('/');
+    $homeLabel = $isAdmin ? __('messages.error_back_to_dashboard') : __('messages.error_back_to_home');
+@endphp
 <main class="min-h-screen flex items-center justify-center p-gutter relative overflow-hidden">
     <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary-container opacity-10 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-secondary-container opacity-20 rounded-full blur-3xl pointer-events-none"></div>
@@ -20,10 +30,10 @@
         </p>
 
         <div class="flex flex-col sm:flex-row items-center justify-center gap-stack_md">
-            <a href="{{ route('competitions.index') }}"
+            <a href="{{ $homeUrl }}"
                 class="inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-title-lg text-title-lg px-8 py-3 rounded-lg shadow-sm hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 w-full sm:w-auto">
                 <span class="material-symbols-outlined">dashboard</span>
-                {{ __('messages.error_go_to_dashboard') }}
+                {{ $homeLabel }}
             </a>
             <a href="mailto:{{ config('mail.from.address') }}"
                 class="inline-flex items-center justify-center gap-2 bg-surface-container-lowest border border-surface-variant text-on-surface font-title-lg text-title-lg px-8 py-3 rounded-lg shadow-level-1 hover:bg-surface-container-high transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 w-full sm:w-auto">

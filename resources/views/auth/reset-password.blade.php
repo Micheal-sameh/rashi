@@ -54,7 +54,7 @@
                     <input id="{{ $field['id'] }}" type="password" name="{{ $field['id'] }}" required
                         class="form-control @error($field['id']) is-invalid @enderror">
                     <button class="btn btn-outline-secondary js-toggle-password" type="button" id="{{ $field['toggle'] }}"
-                        data-target="{{ $field['id'] }}">
+                        data-target="{{ $field['id'] }}" aria-label="{{ __('messages.toggle_password') }}">
                         <i class="bi bi-eye"></i>
                     </button>
                     @error($field['id'])
