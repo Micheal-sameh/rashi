@@ -46,7 +46,7 @@
                     @endif
                     <div class="col-md-6">
                         <label for="user_ids" class="form-label">{{ __('messages.select_users') }}</label>
-                        <x-select name="user_ids[]" id="user_ids" multiple>
+                        <x-select name="user_ids[]" id="user_ids" multiple data-placeholder="{{ __('messages.select_users') }}">
                             @foreach($users as $user)
                                 @php
                                     $fullUser = \App\Models\User::with('groups', 'services')->find($user->id);
@@ -60,7 +60,6 @@
                                 </option>
                             @endforeach
                         </x-select>
-                        <small class="text-muted">{{ __('messages.hold_ctrl_select_multiple') }}</small>
                     </div>
                     <div class="col-md-2 d-flex align-items-end">
                         <button type="submit" class="btn btn-primary w-100">

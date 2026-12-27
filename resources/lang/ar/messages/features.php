@@ -158,7 +158,6 @@ return [
     'export_leaderboard_pdf' => 'تصدير ترتيب المتصدرين PDF',
     'select_users' => 'اختر المستخدمين',
     'apply_filters' => 'تطبيق الفلاتر',
-    'hold_ctrl_select_multiple' => 'اضغط Ctrl لاختيار عدة مستخدمين',
     'download_template' => 'تحميل الملف النموذجي ',
     'upload' => 'رفع',
     'excel_format_guide' => 'دليل تنسيق إكسل',

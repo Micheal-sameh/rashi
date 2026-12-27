@@ -147,7 +147,6 @@ return [
     'export_leaderboard_pdf' => 'Export Leaderboard PDF',
     'select_users' => 'Select Users',
     'apply_filters' => 'Apply Filters',
-    'hold_ctrl_select_multiple' => 'Hold Ctrl to select multiple',
     'download_template' => 'Download Template',
     'upload' => 'Upload',
     'excel_format_guide' => 'Excel Format Guide',

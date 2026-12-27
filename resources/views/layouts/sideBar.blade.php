@@ -576,6 +576,7 @@
     @endauth
 
     <script src="{{ asset('js/sidebar.js') }}" defer></script>
+    <script src="{{ asset('js/select.js') }}?v={{ filemtime(public_path('js/select.js')) }}" defer></script>
     @stack('scripts')
 
     <!-- Pusher-protocol client & Laravel Echo, connected to Laravel Reverb -->
