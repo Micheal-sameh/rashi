@@ -15,7 +15,7 @@
                                                     <small class="text-muted">#{{ $reward->id }}</small></br>
                                                     <small class="text-muted">{{ __('messages.group_label') }} {{ $reward->group->name }}</small>
                                                 </div>
-                                                @include('rewards._status_badge', ['reward' => $reward, 'badgeId' => 'status-badge-mobile-' . $reward->id, 'compact' => true])
+                                                @include('rewards._status_badge', ['reward' => $reward, 'badgeId' => 'status-badge-mobile-' . $reward->id])
                                             </div>
 
                                             <div class="row g-2 mb-3">
@@ -33,7 +33,7 @@
                                                             class="text-muted d-block">{{ __('messages.points') }}</small>
                                                         <span class="fw-bold fs-5 text-warning">
                                                             <i class="fa fa-star fa-xs"></i>
-                                                            {{ $reward->points }}
+                                                            {{ $reward->points + 0 }}
                                                         </span>
                                                     </div>
                                                 </div>

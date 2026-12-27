@@ -45,7 +45,7 @@
                     <td>{{ $bonusPenalty->points }}</td>
                     <td>{{ $bonusPenalty->reason }}</td>
                     <td>{{ $bonusPenalty->creator->name ?? '' }}</td>
-                    <td>{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</td>
+                    <td><bdi dir="ltr">{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</bdi></td>
                     <td>
                         @include('bonus-penalties._decision_forms', ['mobile' => false])
                     </td>
@@ -77,7 +77,7 @@
                         @include('bonus-penalties._mobile_details', ['creatorLabel' => 'messages.created_by'])
 
                         <div class="mb-3">
-                            <small class="text-muted">{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</small>
+                            <small class="text-muted"><bdi dir="ltr">{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</bdi></small>
                         </div>
 
                         <div class="d-flex gap-2">

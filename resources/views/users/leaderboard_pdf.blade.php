@@ -35,7 +35,7 @@
             <tr>
                 <th>{{ __('messages.rank') }}</th>
                 <th>{{ __('messages.name') }}</th>
-                <th>{{ __('messages.points') }}</th>
+                <th>{{ __('messages.score') }}</th>
             </tr>
         </thead>
         <tbody>

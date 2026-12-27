@@ -56,7 +56,7 @@
                         <p class="rs-label-md mb-1">{{ __('messages.role') }}</p>
                         <div class="fw-semibold">
                             <span id="userRoleText">
-                                {{ $user->roles->pluck('name')->join(', ') ?: __('messages.not_assigned') }}
+                                {{ $user->roles->pluck('name')->map(fn ($n) => Lang::has('messages.role_'.$n) ? __('messages.role_'.$n) : $n)->join(', ') ?: __('messages.not_assigned') }}
                             </span>
                             <button type="button" class="btn btn-sm btn-secondary ms-2" data-bs-toggle="modal" data-bs-target="#updateRoleModal">
                                 <i class="fa fa-edit me-1"></i>{{ __('messages.edit') }}
@@ -68,7 +68,7 @@
                 <div class="row gy-4 mt-1">
                     <div class="col-md-4">
                         <p class="rs-label-md mb-1">{{ __('messages.created_at') }}</p>
-                        <div class="fw-semibold">{{ $user->created_at->format('Y-m-d') }}</div>
+                        <div class="fw-semibold"><bdi dir="ltr">{{ $user->created_at->format('Y-m-d') }}</bdi></div>
                     </div>
                 </div>
             </div>
@@ -95,7 +95,7 @@
                         <tbody>
                             @forelse ($points as $point)
                                 <tr>
-                                    <td>{{ $point->created_at->format('Y-m-d') }}</td>
+                                    <td><bdi dir="ltr">{{ $point->created_at->format('Y-m-d') }}</bdi></td>
                                     <td>{{ $point->amount }}</td>
                                     <td><span class="badge" style="background: var(--color-success-container); color: var(--color-on-success-container);">{{ $point->points }}</span></td>
                                     <td><span class="badge" style="background: var(--color-warning-container); color: var(--color-warning);">{{ $point->score }}</span></td>
@@ -196,7 +196,7 @@
                         <select class="form-select" name="role" required>
                             @foreach ($roles as $role)
                                 <option value="{{ $role }}" {{ $user->roles->pluck('name')->contains($role) ? 'selected' : '' }}>
-                                    {{ $role }}
+                                    {{ Lang::has('messages.role_'.$role) ? __('messages.role_'.$role) : $role }}
                                 </option>
                             @endforeach
                         </select>

@@ -183,10 +183,10 @@ class CompetitionFlowchartLayout
     private function statusStyle(int $status): array
     {
         return match ($status) {
-            CompetitionStatus::FINISHED => ['fill' => '#f0fdf4', 'stroke' => '#22c55e', 'hdr' => '#dcfce7', 'txt' => '#15803d', 'label' => 'Finished'],
-            CompetitionStatus::ACTIVE => ['fill' => '#fefce8', 'stroke' => '#eab308', 'hdr' => '#fef9c3', 'txt' => '#a16207', 'label' => 'Active'],
-            CompetitionStatus::CANCELLED => ['fill' => '#fff1f2', 'stroke' => '#f43f5e', 'hdr' => '#ffe4e6', 'txt' => '#be123c', 'label' => 'Cancelled'],
-            default => ['fill' => '#eff6ff', 'stroke' => '#3b82f6', 'hdr' => '#dbeafe', 'txt' => '#1d4ed8', 'label' => 'Upcoming'],
+            CompetitionStatus::FINISHED => ['fill' => '#f0fdf4', 'stroke' => '#22c55e', 'hdr' => '#dcfce7', 'txt' => '#15803d', 'label' => __('messages.flow_finished')],
+            CompetitionStatus::ACTIVE => ['fill' => '#fefce8', 'stroke' => '#eab308', 'hdr' => '#fef9c3', 'txt' => '#a16207', 'label' => __('messages.flow_active')],
+            CompetitionStatus::CANCELLED => ['fill' => '#fff1f2', 'stroke' => '#f43f5e', 'hdr' => '#ffe4e6', 'txt' => '#be123c', 'label' => __('messages.flow_cancelled')],
+            default => ['fill' => '#eff6ff', 'stroke' => '#3b82f6', 'hdr' => '#dbeafe', 'txt' => '#1d4ed8', 'label' => __('messages.flow_future')],
         };
     }
 

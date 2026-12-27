@@ -35,9 +35,9 @@
                                     <th class="ps-4 py-3 rs-label-md" style="width: 50px;">
                                         <i class="fa fa-grip-vertical"></i>
                                     </th>
-                                    <th class="py-3 rs-label-md">{{ __('messages.rank') }}</th>
+                                    <th class="py-3 rs-label-md d-none d-md-table-cell">{{ __('messages.rank') }}</th>
                                     <th class="py-3 rs-label-md">{{ __('messages.name') }}</th>
-                                    <th class="py-3 rs-label-md">{{ __('messages.link') }}</th>
+                                    <th class="py-3 rs-label-md d-none d-md-table-cell">{{ __('messages.link') }}</th>
                                     <th class="py-3 rs-label-md">{{ __('messages.status') }}</th>
                                     <th class="pe-4 py-3 rs-label-md text-end">{{ __('messages.actions') }}</th>
                                 </tr>
@@ -48,13 +48,13 @@
                                         <td class="ps-4 py-3">
                                             <i class="fa fa-grip-vertical text-muted"></i>
                                         </td>
-                                        <td class="py-3">
+                                        <td class="py-3 d-none d-md-table-cell">
                                             <span class="badge bg-light text-dark border px-3 py-2">{{ $video->rank }}</span>
                                         </td>
                                         <td class="py-3">
                                             <span class="rs-title-lg">{{ $video->name }}</span>
                                         </td>
-                                        <td class="py-3">
+                                        <td class="py-3 d-none d-md-table-cell">
                                             <a href="{{ $video->link }}" target="_blank" class="text-decoration-none">
                                                 {{ Str::limit($video->link, 40) }}
                                             </a>

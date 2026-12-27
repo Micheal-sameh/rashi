@@ -37,7 +37,7 @@
                     <td>{{ $bonusPenalty->reason }}</td>
                     <td>{{ $bonusPenalty->creator->name ?? '' }}</td>
                     <td>{{ $bonusPenalty->approver->name ?? '-' }}</td>
-                    <td>{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</td>
+                    <td><bdi dir="ltr">{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</bdi></td>
                     <td>
                         <a href="{{ route('bonus-penalties.show', $bonusPenalty->id) }}"
                             class="btn btn-info btn-sm">
@@ -65,7 +65,7 @@
                         @include('bonus-penalties._mobile_details', ['creatorLabel' => 'messages.creator'])
 
                         <div class="d-flex justify-content-between align-items-center">
-                            <small class="text-muted">{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</small>
+                            <small class="text-muted"><bdi dir="ltr">{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</bdi></small>
                             <a href="{{ route('bonus-penalties.show', $bonusPenalty->id) }}" class="btn btn-info btn-sm">
                                 <i class="fa fa-eye me-1"></i>{{ __('messages.view') }}
                             </a>

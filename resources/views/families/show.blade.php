@@ -76,7 +76,7 @@
                                 @if ($memberData['last_quiz'])
                                     <p class="mb-1"><strong>{{ $memberData['last_quiz']['name'] }}</strong></p>
                                     <small
-                                        class="text-muted">{{ $memberData['last_quiz']['date'] ? Carbon::parse($memberData['last_quiz']['date'])->format('Y-m-d H:i') : 'N/A' }}</small>
+                                        class="text-muted"><bdi dir="ltr">{{ $memberData['last_quiz']['date'] ? Carbon::parse($memberData['last_quiz']['date'])->format('Y-m-d H:i') : 'N/A' }}</bdi></small>
                                 @else
                                     <p class="mb-0 text-muted">{{ __('messages.no_data') }}</p>
                                 @endif
@@ -90,7 +90,7 @@
                                 @if ($memberData['last_order'])
                                     <p class="mb-1"><strong>{{ $memberData['last_order']['reward'] }}</strong></p>
                                     <small
-                                        class="text-muted">{{ Carbon::parse($memberData['last_order']['date'])->format('Y-m-d H:i') }}</small>
+                                        class="text-muted"><bdi dir="ltr">{{ Carbon::parse($memberData['last_order']['date'])->format('Y-m-d H:i') }}</bdi></small>
                                 @else
                                     <p class="mb-0 text-muted">{{ __('messages.no_data') }}</p>
                                 @endif
@@ -105,7 +105,7 @@
                                     <p class="mb-1" style="color: var(--color-success);"><strong>+{{ $memberData['last_bonus']['value'] }}
                                             {{ __('messages.points') }}</strong></p>
                                     <small
-                                        class="text-muted">{{ Carbon::parse($memberData['last_bonus']['date'])->format('Y-m-d H:i') }}</small>
+                                        class="text-muted"><bdi dir="ltr">{{ Carbon::parse($memberData['last_bonus']['date'])->format('Y-m-d H:i') }}</bdi></small>
                                 @else
                                     <p class="mb-0 text-muted">{{ __('messages.no_data') }}</p>
                                 @endif
@@ -120,7 +120,7 @@
                                     <p class="mb-1" style="color: var(--color-error);"><strong>-{{ $memberData['last_penalty']['value'] }}
                                             {{ __('messages.points') }}</strong></p>
                                     <small
-                                        class="text-muted">{{ Carbon::parse($memberData['last_penalty']['date'])->format('Y-m-d H:i') }}</small>
+                                        class="text-muted"><bdi dir="ltr">{{ Carbon::parse($memberData['last_penalty']['date'])->format('Y-m-d H:i') }}</bdi></small>
                                 @else
                                     <p class="mb-0 text-muted">{{ __('messages.no_data') }}</p>
                                 @endif
@@ -134,7 +134,7 @@
                                 @if ($memberData['last_competition'])
                                     <p class="mb-1"><strong>{{ $memberData['last_competition']['name'] }}</strong></p>
                                     <small
-                                        class="text-muted">{{ $memberData['last_competition']['date'] ? Carbon::parse($memberData['last_competition']['date'])->format('Y-m-d H:i') : 'N/A' }}</small>
+                                        class="text-muted"><bdi dir="ltr">{{ $memberData['last_competition']['date'] ? Carbon::parse($memberData['last_competition']['date'])->format('Y-m-d H:i') : 'N/A' }}</bdi></small>
                                 @else
                                     <p class="mb-0 text-muted">{{ __('messages.no_data') }}</p>
                                 @endif
@@ -147,7 +147,7 @@
                                 <h6 class="rs-label-md mb-2">{{ __('messages.groups') }}</h6>
                                 @if ($memberData['groups']->isNotEmpty())
                                     @foreach ($memberData['groups'] as $group)
-                                        <span class="badge me-1" style="background: var(--color-on-primary-container); color: var(--color-primary);">{{ $group->name }}</span>
+                                        <span class="badge me-1" style="background: var(--color-primary-soft); color: var(--color-primary);">{{ $group->name }}</span>
                                     @endforeach
                                 @else
                                     <p class="mb-0 text-muted">{{ __('messages.no_groups') }}</p>

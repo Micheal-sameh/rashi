@@ -90,7 +90,7 @@
                                     <div class="d-flex align-items-center">
                                         <div>
                                             <div class="fw-semibold">{{ $admin->name }}</div>
-                                            <span class="badge mt-1" style="background: rgba(53, 37, 205, 0.1); color: var(--color-primary);">
+                                            <span class="badge mt-1" style="background: rgba(46, 125, 50, 0.1); color: var(--color-primary);">
                                                 <i class="fas fa-shield-alt me-1"></i>{{ __('messages.admin_role') }}
                                             </span>
                                         </div>
@@ -164,7 +164,7 @@
                             @endif
                             <div class="flex-grow-1">
                                 <h6 class="fw-bold mb-2">{{ $admin->name }}</h6>
-                                <span class="badge" style="background: rgba(53, 37, 205, 0.1); color: var(--color-primary);">
+                                <span class="badge" style="background: rgba(46, 125, 50, 0.1); color: var(--color-primary);">
                                     <i class="fas fa-shield-alt me-1"></i>{{ __('messages.admin_role') }}
                                 </span>
                             </div>

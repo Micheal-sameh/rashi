@@ -70,7 +70,7 @@ class SecurityHeaders
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com {$cdns}",
             "font-src 'self' data: https://fonts.gstatic.com {$cdns}",
             "img-src 'self' data: blob: https:",
-            "media-src 'self' blob: https:",
+            "media-src 'self' data: blob: https:",
             "connect-src 'self' ws: wss: https://*.pusher.com https://*.tiny.cloud {$cdns}",
             'frame-src https:',
             "worker-src 'self' blob:",

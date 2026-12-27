@@ -58,7 +58,7 @@
             @foreach ($competition->quizzes as $quiz)
                 <div class="card mb-4">
                     <div class="card-header rs-title-lg">
-                        {{ $quiz->name }} ({{ \Carbon\Carbon::parse($quiz->date)->format('d M Y') }})
+                        {{ $quiz->name }} ({{ \Carbon\Carbon::parse($quiz->date)->translatedFormat('d M Y') }})
                     </div>
                     <div class="card-body">
                         @if ($quiz->questions->count())

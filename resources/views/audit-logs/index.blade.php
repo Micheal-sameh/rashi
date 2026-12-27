@@ -165,7 +165,7 @@
                                         @endif
                                     </td>
                                     <td>{{ $log->user_name ?? __('messages.system_user') }}</td>
-                                    <td>{{ $log->created_at->format('Y-m-d H:i:s') }}</td>
+                                    <td><bdi dir="ltr">{{ $log->created_at->format('Y-m-d H:i:s') }}</bdi></td>
                                     <td>{{ $log->ip_address }}</td>
                                     <td class="text-center">
                                         <a href="{{ route('audit-logs.show', $log->id) }}"

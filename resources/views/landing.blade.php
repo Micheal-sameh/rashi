@@ -19,13 +19,13 @@
     --color-secondary: #586058;
     --color-secondary-container: #e8eee8;
     --color-tertiary: #4d564d;
-    --color-accent-2: #0ea894;
-    --color-accent-2-container: #dff5f1;
+    --color-accent-2: #2e7d32;
+    --color-accent-2-container: #e3f1e4;
     --color-accent-3: #b4650f;
     --color-accent-3-container: #fdeed2;
-    --color-success: #0ea894;
-    --color-success-container: #dff5f1;
-    --color-on-success-container: #0a5c52;
+    --color-success: #2e7d32;
+    --color-success-container: #e3f1e4;
+    --color-on-success-container: #1b5e20;
     --color-warning: #b4650f;
     --color-warning-container: #fdeed2;
 
@@ -101,6 +101,8 @@
   .navlinks a { text-decoration: none; }
   .navlinks a:hover { color: var(--color-primary); }
   @media (max-width: 720px) { .navlinks { display: none; } }
+  nav .brand, nav .btn { white-space: nowrap; }
+  @media (max-width: 480px) { nav .brand { font-size: 17px; gap: 8px; } nav .btn { padding: 0.5rem 0.75rem; } }
 
   .btn {
     display: inline-flex; align-items: center; gap: 8px;
@@ -489,7 +491,7 @@
 
   function draw(t) {
     var primary = tok('--color-primary', '#2e7d32');
-    var success = tok('--color-success', '#0ea894');
+    var success = tok('--color-success', '#2e7d32');
     var ink = tok('--color-on-surface', '#1b1b1b');
     var inkSoft = tok('--color-on-surface-variant', '#586058');
     var line = tok('--color-outline-variant', '#dfe6df');

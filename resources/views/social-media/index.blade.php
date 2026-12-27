@@ -22,24 +22,24 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead class="bg-light">
                                 <tr>
-                                    <th class="ps-4 py-3 rs-label-md">{{ __('messages.id') }}</th>
+                                    <th class="ps-4 py-3 rs-label-md d-none d-md-table-cell">{{ __('messages.id') }}</th>
                                     <th class="py-3 rs-label-md">{{ __('messages.name') }}</th>
                                     <th class="py-3 rs-label-md">{{ __('messages.icon') }}</th>
-                                    <th class="py-3 rs-label-md">{{ __('messages.link') }}</th>
+                                    <th class="py-3 rs-label-md d-none d-md-table-cell">{{ __('messages.link') }}</th>
                                     <th class="pe-4 py-3 rs-label-md text-end">{{ __('messages.actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach ($socialMedia as $social)
                                     <tr class="border-bottom border-light">
-                                        <td class="ps-4 py-3">{{ $social->id }}</td>
+                                        <td class="ps-4 py-3 d-none d-md-table-cell">{{ $social->id }}</td>
                                         <td class="py-3">
                                             <span class="rs-title-lg">{{ $social->name }}</span>
                                         </td>
                                         <td class="py-3">
                                             <i class="fa {{ $social->icon }} fa-2x text-gradient"></i>
                                         </td>
-                                        <td class="py-3">
+                                        <td class="py-3 d-none d-md-table-cell">
                                             <a href="{{ $social->link }}" target="_blank" class="text-decoration-none">
                                                 {{ Str::limit($social->link, 50) }}
                                             </a>

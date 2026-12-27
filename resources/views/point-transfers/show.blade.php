@@ -82,7 +82,7 @@
                             </div>
                             <div class="col-md-6">
                                 <strong><i class="fas fa-calendar me-2"></i>{{ __('messages.transfer_date') }}:</strong>
-                                <p>{{ $transfer->created_at->format('Y-m-d H:i:s') }}</p>
+                                <p><bdi dir="ltr">{{ $transfer->created_at->format('Y-m-d H:i:s') }}</bdi></p>
                             </div>
                         </div>
 

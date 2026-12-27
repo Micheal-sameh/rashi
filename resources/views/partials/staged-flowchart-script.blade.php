@@ -133,6 +133,11 @@
         mermaid.initialize({
             startOnLoad: false,
             securityLevel: 'loose',
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#e3f1e4', primaryBorderColor: '#2e7d32', primaryTextColor: '#1a1c1a',
+                lineColor: '#6b756b', clusterBkg: '#f4f7f4', clusterBorder: '#c3ccc3',
+            },
         });
 
         return { safeLabel, wrapText, build };

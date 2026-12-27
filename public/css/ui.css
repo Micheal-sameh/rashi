@@ -305,7 +305,7 @@ label,
     margin: 0;
 }
 
-.table .btn-group .btn:not(.btn-outline-danger):not(:hover):not(:focus-visible) {
+.table .btn-group .btn[class*="btn-outline-"]:not(.btn-outline-danger):not(:hover):not(:focus-visible) {
     color: var(--color-on-surface-variant);
 }
 
@@ -325,5 +325,25 @@ label,
 
     .table .badge {
         padding-inline: 0.4rem;
+    }
+}
+
+/* Phones: tighter cells so row actions stay on screen */
+@media (max-width: 575px) {
+    .table thead th,
+    .table tbody td {
+        padding-inline: 0.4rem;
+    }
+}
+
+bdi[dir="ltr"] {
+    white-space: nowrap;
+}
+
+/* Phones: stat cards two to a row on every page */
+@media (max-width: 575px) {
+    .row > [class*="col"]:has(> .rs-stat-card) {
+        flex: 0 0 50%;
+        width: 50%;
     }
 }

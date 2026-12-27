@@ -47,16 +47,16 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead class="text-center">
                             <tr>
-                                <th style="width: 60px;">{{ __('messages.id') }}</th>
+                                <th class="d-none d-md-table-cell" style="width: 60px;">{{ __('messages.id') }}</th>
                                 <th>{{ __('messages.message') }}</th>
-                                <th style="width: 120px;">{{ __('messages.type') }}</th>
-                                <th style="width: 180px;">{{ __('messages.created_at') }}</th>
+                                <th>{{ __('messages.type') }}</th>
+                                <th>{{ __('messages.created_at') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($notifications as $notification)
                                 <tr class="text-center">
-                                    <td class="fw-semibold">{{ $notification->id }}</td>
+                                    <td class="fw-semibold d-none d-md-table-cell">{{ $notification->id }}</td>
                                     <td class="text-start">
                                         <span class="d-block text-truncate" style="max-width: 400px;">
                                             {{ $notification->message }}
@@ -73,10 +73,10 @@
                                         @endphp
                                         <span
                                             class="badge bg-{{ $badgeColors[$notification->type] ?? 'secondary' }} text-uppercase">
-                                            {{ $notification->type }}
+                                            {{ Lang::has('messages.'.$notification->type) ? __('messages.'.$notification->type) : str_replace('_', ' ', $notification->type) }}
                                         </span>
                                     </td>
-                                    <td>{{ $notification->created_at->format('Y-m-d H:i') }}</td>
+                                    <td><bdi dir="ltr">{{ $notification->created_at->format('Y-m-d') }}</bdi> <bdi dir="ltr">{{ $notification->created_at->format('H:i') }}</bdi></td>
                                 </tr>
                             @empty
                                 <tr>

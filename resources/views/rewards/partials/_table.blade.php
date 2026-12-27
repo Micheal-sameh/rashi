@@ -51,7 +51,7 @@
                                                 <span
                                                     class="badge bg-warning-subtle text-warning px-3 py-2">
                                                     <i class="fa fa-star me-1"></i>
-                                                    {{ $reward->points }}
+                                                    {{ $reward->points + 0 }}
                                                 </span>
                                             </td>
                                             <td class="py-3">

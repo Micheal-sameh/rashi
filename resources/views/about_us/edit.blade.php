@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="container-fluid px-3 px-lg-4 py-4">
-    <x-page-header icon="fa-edit" :title="__('messages.edit') . ' ' . __('messages.about_us')">
+    <x-page-header icon="fa-edit" :title="__('messages.edit') . ' ' . __($route === 'terms' ? 'messages.terms' : 'messages.about_us')">
         <x-slot:actions>
             <a href="{{ route("$route.show") }}" class="btn btn-secondary">
                 <i class="fas fa-arrow-left me-1"></i> {{ __('messages.back') }}
@@ -16,7 +16,7 @@
                 @csrf
                 @method('put')
 
-                <label class="form-label rs-label-md">{{ __('messages.about_us') }}</label>
+                <label class="form-label rs-label-md">{{ __($route === 'terms' ? 'messages.terms' : 'messages.about_us') }}</label>
                 <!-- Pre-fill the textarea with old value or model value -->
                 <textarea id="value" name="value">{{ old('value', $aboutUs->value ?? '') }}</textarea>
 

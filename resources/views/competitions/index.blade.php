@@ -73,12 +73,12 @@
                                     </td>
                                     <td>
                                         <span class="badge bg-light text-dark">
-                                            {{ \Carbon\Carbon::parse($competition->start_at)->format('d M Y') }}
+                                            {{ \Carbon\Carbon::parse($competition->start_at)->translatedFormat('d M Y') }}
                                         </span>
                                     </td>
                                     <td>
                                         <span class="badge bg-light text-dark">
-                                            {{ \Carbon\Carbon::parse($competition->end_at)->format('d M Y') }}
+                                            {{ \Carbon\Carbon::parse($competition->end_at)->translatedFormat('d M Y') }}
                                         </span>
                                     </td>
                                     <td>
@@ -214,12 +214,12 @@
                                 <p class="mb-1">
                                     <i class="fas fa-calendar-start text-primary me-2"></i>
                                     <strong>{{ __('messages.start_at') }}:</strong>
-                                    {{ \Carbon\Carbon::parse($competition->start_at)->format('d M Y') }}
+                                    {{ \Carbon\Carbon::parse($competition->start_at)->translatedFormat('d M Y') }}
                                 </p>
                                 <p class="mb-0">
                                     <i class="fas fa-calendar-check text-success me-2"></i>
                                     <strong>{{ __('messages.end_at') }}:</strong>
-                                    {{ \Carbon\Carbon::parse($competition->end_at)->format('d M Y') }}
+                                    {{ \Carbon\Carbon::parse($competition->end_at)->translatedFormat('d M Y') }}
                                 </p>
                             </div>
 

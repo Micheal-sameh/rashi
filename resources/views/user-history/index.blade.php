@@ -101,7 +101,7 @@
                                             $credit = ['Bonus', 'Return', 'Quiz'];
                                         @endphp
                                         <tr>
-                                            <td>{{ $history->created_at->format('Y-m-d H:i') }}</td>
+                                            <td><bdi dir="ltr">{{ $history->created_at->format('Y-m-d H:i') }}</bdi></td>
                                             <td>
                                                 <span class="badge" style="{{ in_array($history->type, $credit) ? 'background: var(--color-success-container); color: var(--color-on-success-container);' : 'background: var(--color-error-container); color: var(--color-on-error-container);' }}">
                                                     {{ ucfirst($history->type) }}
@@ -143,7 +143,7 @@
                                         <span class="badge" style="{{ $history->type == 'credit' ? 'background: var(--color-success-container); color: var(--color-on-success-container);' : 'background: var(--color-error-container); color: var(--color-on-error-container);' }}">
                                             {{ ucfirst($history->type) }}
                                         </span>
-                                        <small class="text-muted">{{ $history->created_at->format('Y-m-d H:i') }}</small>
+                                        <small class="text-muted"><bdi dir="ltr">{{ $history->created_at->format('Y-m-d H:i') }}</bdi></small>
                                     </div>
 
                                     <div class="mb-2">

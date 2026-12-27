@@ -73,7 +73,7 @@
                         @forelse($transfers as $transfer)
                             <tr>
                                 <td>{{ $transfer->id }}</td>
-                                <td>{{ $transfer->created_at->format('Y-m-d H:i') }}</td>
+                                <td><bdi dir="ltr">{{ $transfer->created_at->format('Y-m-d H:i') }}</bdi></td>
                                 <td>
                                     <div class="fw-semibold">{{ $transfer->sender->name }}</div>
                                     <small class="text-muted">{{ $transfer->sender->membership_code }}</small>
@@ -135,7 +135,7 @@
                         <div class="mb-2">
                             <small class="text-muted">
                                 {{ __('messages.created_by') }}: {{ $transfer->creator->name }} |
-                                {{ $transfer->created_at->format('Y-m-d H:i') }}
+                                <bdi dir="ltr">{{ $transfer->created_at->format('Y-m-d H:i') }}</bdi>
                             </small>
                         </div>
                         <a href="{{ route('point-transfers.show', $transfer->id) }}"

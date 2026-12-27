@@ -9,14 +9,14 @@
         body {
             font-family: DejaVu Sans, sans-serif;
             font-size: 12px;
-            color: #5a3df0;
-            background: #f1f5f9;
+            color: #1a1c1a;
+            background: #f4f7f4;
             padding: 24px;
         }
 
         /* ── Header ─────────────────────────────────────── */
         .header-wrap {
-            background: #5a3df0;
+            background: #2e7d32;
             border-radius: 12px;
             padding: 0;
             margin-bottom: 18px;
@@ -24,7 +24,7 @@
         }
         .header-accent {
             height: 5px;
-            background: linear-gradient(90deg, #4730c7 0%, #5a3df0 50%, #0ea894 100%);
+            background: #1b5e20;
         }
         .header-body {
             padding: 16px 20px 18px 20px;
@@ -38,9 +38,9 @@
         .header-icon {
             width: 44px;
             height: 44px;
-            background: #5a3df0;
+            background: #2e7d32;
             border-radius: 10px;
-            border: 1px solid #5a3df0;
+            border: 1px solid #2e7d32;
             text-align: center;
             vertical-align: middle;
             padding-top: 4px;
@@ -52,29 +52,26 @@
             font-size: 20px;
             font-weight: bold;
             color: #f8fafc;
-            letter-spacing: 0.3px;
         }
         .header-subtitle {
             font-size: 12px;
-            color: #94a3b8;
+            color: #e3f1e4;
             margin-top: 3px;
         }
         .header-badge {
-            background: #5a3df0;
-            border: 1px solid #5a3df0;
+            background: #2e7d32;
+            border: 1px solid #2e7d32;
             border-radius: 6px;
             padding: 5px 10px;
             text-align: right;
         }
         .header-badge-label {
             font-size: 9px;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            color: #e3f1e4;
         }
         .header-badge-date {
             font-size: 11px;
-            color: #cbd5e1;
+            color: #ffffff;
             margin-top: 2px;
         }
 
@@ -84,7 +81,6 @@
             font-weight: bold;
             color: #94a3b8;
             text-transform: uppercase;
-            letter-spacing: 1px;
             margin-bottom: 8px;
         }
 
@@ -130,7 +126,6 @@
             font-size: 10px;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
             opacity: 0.75;
         }
         .card-finished .card-value,
@@ -182,7 +177,6 @@
             font-weight: bold;
             color: #94a3b8;
             text-transform: uppercase;
-            letter-spacing: 1px;
             margin-bottom: 8px;
         }
         .chart-wrap {
@@ -216,8 +210,8 @@
                     <td style="width:44px;">
                         <div class="header-icon">
                             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#5a3df0" stroke-width="1.8" stroke-linejoin="round"/>
-                                <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="#5a3df0" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#2e7d32" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="#2e7d32" stroke-width="1.8" stroke-linejoin="round"/>
                             </svg>
                         </div>
                     </td>
@@ -227,7 +221,7 @@
                     </td>
                     <td style="text-align:right;">
                         <div class="header-badge">
-                            <div class="header-badge-label">Generated</div>
+                            <div class="header-badge-label">{{ __('messages.pdf_generated') }}</div>
                             <div class="header-badge-date">{{ $generatedAt }}</div>
                         </div>
                     </td>
@@ -237,7 +231,7 @@
     </div>
 
     {{-- ── Summary Cards ────────────────────────────────────── --}}
-    <div class="section-label">Overview</div>
+    <div class="section-label">{{ __('messages.pdf_overview') }}</div>
     <table class="summary-table" cellpadding="0" cellspacing="0">
         <tr>
             <td class="card-finished">
@@ -273,7 +267,7 @@
     @if(empty($chartData['nodes']))
         <p style="color:#64748b; padding:20px; text-align:center;">{{ __('messages.no_competitions') }}</p>
     @else
-        <div class="chart-section-label">Competition Flow</div>
+        <div class="chart-section-label">{{ __('messages.pdf_competition_flow') }}</div>
         <div class="chart-wrap">
             <svg class="flowchart-svg" viewBox="0 0 {{ $chartData['chartWidth'] }} {{ $chartData['chartHeight'] }}" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -393,7 +387,7 @@
                             y="{{ $node['y'] + $chartData['nodeHeight'] - 10 }}"
                             font-size="9"
                             fill="#64748b"
-                        >📅 {{ $node['dateText'] }}</text>
+                        >{{ $node['dateText'] }}</text>
                     @endforeach
                 @endforeach
             </svg>

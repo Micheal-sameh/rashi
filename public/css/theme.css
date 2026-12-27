@@ -223,3 +223,36 @@
     --bs-btn-border-color: var(--color-success);
 }
 
+
+/* "Info" and the second accent were teal, left over from the previous palette */
+:root {
+    --color-accent-2: #1b5e20;
+    --color-accent-2-soft: #e3f1e4;
+    --bs-info: #1b5e20;
+    --bs-info-rgb: 27, 94, 32;
+    --bs-info-text-emphasis: #0f3d13;
+    --bs-info-bg-subtle: #e3f1e4;
+    --bs-info-border-subtle: #b7d9b9;
+}
+
+:root[data-theme="dark"] {
+    --color-accent-2: #a5d6a7;
+    --color-accent-2-soft: #17321a;
+    --bs-info: #a5d6a7;
+    --bs-info-rgb: 165, 214, 167;
+    --bs-info-text-emphasis: #d5ecd6;
+    --bs-info-bg-subtle: #17321a;
+    --bs-info-border-subtle: #2c5230;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --color-accent-2: #a5d6a7;
+        --color-accent-2-soft: #17321a;
+        --bs-info: #a5d6a7;
+        --bs-info-rgb: 165, 214, 167;
+        --bs-info-text-emphasis: #d5ecd6;
+        --bs-info-bg-subtle: #17321a;
+        --bs-info-border-subtle: #2c5230;
+    }
+}

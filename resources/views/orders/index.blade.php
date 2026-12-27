@@ -111,7 +111,7 @@
                                     {{ $order->relationloaded('servant') ? $order->servant?->name : '' }}
                                 </span>
                             </td>
-                            <td>{{ $order->created_at->format('d-m-Y') }}</td>
+                            <td><bdi dir="ltr">{{ $order->created_at->format('d-m-Y') }}</bdi></td>
                             <td>
                                 @if ($order->status !== \App\Enums\OrderStatus::COMPLETED && $order->status !== \App\Enums\OrderStatus::CANCELLED)
                                     @include('orders.partials._actions')
@@ -155,7 +155,7 @@
                             </div>
                             <div class="col-6">
                                 <strong>{{ __('messages.ordered_at') }}:</strong><br>
-                                {{ $order->created_at->format('d-m-Y') }}
+                                <bdi dir="ltr">{{ $order->created_at->format('d-m-Y') }}</bdi>
                             </div>
                         </div>
                         <div class="row mt-2">

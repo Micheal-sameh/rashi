@@ -42,7 +42,7 @@
                     </div>
                     <div class="col-md-6">
                         <h5 class="rs-label-md">{{ __('messages.date_time') }}</h5>
-                        <p class="rs-body-lg mb-0">{{ $auditLog->created_at->format('Y-m-d H:i:s') }}</p>
+                        <p class="rs-body-lg mb-0"><bdi dir="ltr">{{ $auditLog->created_at->format('Y-m-d H:i:s') }}</bdi></p>
                     </div>
                 </div>
 

@@ -76,7 +76,7 @@
             </div>
 
             @php
-                $avatar = fn ($user) => $user->getFirstMediaUrl('profile_images') ?: asset('images/default-avatar.png');
+                $avatar = fn ($user) => $user->getFirstMediaUrl('profile_images') ?: asset('images/default-avatar.svg');
             @endphp
 
             <!-- Desktop Table View -->
@@ -97,7 +97,7 @@
                                 <tr>
                                     <td class="fw-bold">
                                         @if ($user->rank <= 3)
-                                            <span class="badge" style="background: rgba(53, 37, 205, 0.1); color: var(--color-primary);">
+                                            <span class="badge" style="background: rgba(46, 125, 50, 0.1); color: var(--color-primary);">
                                                 <i class="fas fa-trophy me-1"></i>{{ $user->rank }}
                                             </span>
                                         @else
@@ -123,7 +123,7 @@
                     <div class="card rounded-4 shadow-soft mb-3">
                         <div class="card-body d-flex align-items-center p-4">
                             <div class="me-3">
-                                <span class="badge fs-6 fw-bold" style="background: rgba(53, 37, 205, 0.1); color: var(--color-primary);">{{ $user->rank }}</span>
+                                <span class="badge fs-6 fw-bold" style="background: rgba(46, 125, 50, 0.1); color: var(--color-primary);">{{ $user->rank }}</span>
                             </div>
                             <div class="flex-grow-1">
                                 <h6 class="card-title mb-1 fw-bold">{{ $user->name }}</h6>

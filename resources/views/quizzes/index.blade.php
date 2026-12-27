@@ -72,7 +72,7 @@
                                             -
                                         @endif
                                     </td>
-                                    <td>{{ \Carbon\Carbon::parse($quiz->date)->format('d M Y') }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($quiz->date)->translatedFormat('d M Y') }}</td>
                                     <td class="text-center">
                                         <div class="btn-group" role="group">
                                             <a href="{{ route('quizzes.edit', $quiz->id) }}"
@@ -119,7 +119,7 @@
                             <p class="mb-1"><strong>{{ __('messages.competition') }}:</strong>
                                 {{ $quiz->competition->name ?? '-' }}</p>
                             <p class="mb-3"><strong>{{ __('messages.date') }}:</strong>
-                                {{ \Carbon\Carbon::parse($quiz->date)->format('d M Y') }}</p>
+                                {{ \Carbon\Carbon::parse($quiz->date)->translatedFormat('d M Y') }}</p>
                             <div class="d-flex justify-content-end gap-2">
                                 <a href="{{ route('quizzes.edit', $quiz->id) }}" class="btn btn-sm btn-outline-primary" aria-label="{{ __('messages.edit') }}">
                                     <i class="fa fa-edit"></i>

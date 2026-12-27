@@ -260,7 +260,7 @@
 
 <style>
     .bg-gradient-primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: var(--color-primary);
     }
 
     .bg-gradient-success {
@@ -280,8 +280,8 @@
     }
 
     .form-control:focus, .form-select:focus {
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        border-color: var(--color-primary);
     }
 
     .input-group-text {
@@ -289,12 +289,12 @@
     }
 
     .input-group:focus-within .input-group-text {
-        background-color: rgba(102, 126, 234, 0.1);
-        border-color: #667eea;
+        background-color: rgba(46, 125, 50, 0.1);
+        border-color: var(--color-primary);
     }
 
     .text-purple {
-        color: #764ba2;
+        color: var(--color-primary);
     }
 
     #imageUploadArea {
@@ -303,13 +303,13 @@
     }
 
     #imageUploadArea:hover {
-        border-color: #667eea !important;
-        background-color: rgba(102, 126, 234, 0.05);
+        border-color: var(--color-primary) !important;
+        background-color: rgba(46, 125, 50, 0.05);
     }
 
     #imageUploadArea.dragover {
-        border-color: #667eea !important;
-        background-color: rgba(102, 126, 234, 0.1);
+        border-color: var(--color-primary) !important;
+        background-color: rgba(46, 125, 50, 0.1);
     }
 </style>
 
@@ -347,7 +347,7 @@
                     imagePreview.classList.remove('d-none');
                     uploadPlaceholder.classList.add('d-none');
                     imageUploadArea.style.borderStyle = 'solid';
-                    imageUploadArea.style.backgroundColor = 'rgba(102, 126, 234, 0.05)';
+                    imageUploadArea.style.backgroundColor = 'rgba(46, 125, 50, 0.05)';
                 };
                 reader.readAsDataURL(file);
             }

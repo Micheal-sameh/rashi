@@ -48,7 +48,7 @@
                     <!-- Created At -->
                     <div class="col-md-6">
                         <label class="form-label">{{ __('messages.created_at') }}</label>
-                        <p class="mb-0">{{ $bonusPenalty->created_at->format('Y-m-d H:i:s') }}</p>
+                        <p class="mb-0"><bdi dir="ltr">{{ $bonusPenalty->created_at->format('Y-m-d H:i:s') }}</bdi></p>
                     </div>
                 </div>
             </div>
