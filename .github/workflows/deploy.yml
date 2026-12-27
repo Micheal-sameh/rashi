@@ -43,7 +43,20 @@ jobs:
             cd "${{ secrets.PROJECT_PATH }}"
             git rev-parse --is-inside-work-tree
 
-      - name: Check server is on ar-sso
+      - name: Diagnose - server branch is main
+        if: ${{ !cancelled() }}
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.PROJECT_PATH }}"
+            test "$(git rev-parse --abbrev-ref HEAD)" = main
+
+      - name: Diagnose - server branch is ar-sso
+        if: ${{ !cancelled() }}
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -54,7 +67,8 @@ jobs:
             cd "${{ secrets.PROJECT_PATH }}"
             test "$(git rev-parse --abbrev-ref HEAD)" = ar-sso
 
-      - name: Check git fetch
+      - name: Diagnose - git fetch works
+        if: ${{ !cancelled() }}
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -65,7 +79,8 @@ jobs:
             cd "${{ secrets.PROJECT_PATH }}"
             git fetch origin ar-sso
 
-      - name: Check server can fast-forward
+      - name: Diagnose - server has no commits of its own
+        if: ${{ !cancelled() }}
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -76,7 +91,8 @@ jobs:
             cd "${{ secrets.PROJECT_PATH }}"
             git merge-base --is-ancestor HEAD origin/ar-sso
 
-      - name: Check server has no edited files
+      - name: Diagnose - server has no edited files
+        if: ${{ !cancelled() }}
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -87,7 +103,8 @@ jobs:
             cd "${{ secrets.PROJECT_PATH }}"
             git diff --quiet HEAD
 
-      - name: Check Docker access
+      - name: Diagnose - docker compose works
+        if: ${{ !cancelled() }}
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -98,7 +115,8 @@ jobs:
             cd "${{ secrets.PROJECT_PATH }}"
             docker compose ps -q
 
-      - name: Check app container
+      - name: Diagnose - app container runs commands
+        if: ${{ !cancelled() }}
         uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.SERVER_HOST }}
