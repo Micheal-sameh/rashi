@@ -4,8 +4,8 @@ on:
   pull_request:
   push:
     branches-ignore:
-      - ar-sso
-  # Pushes to ar-sso run this through deploy.yml, which deploys only if it passes
+      - main
+  # Pushes to main run this through deploy.yml, which deploys only if it passes
   workflow_call:
 
 jobs:

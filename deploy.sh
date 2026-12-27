@@ -14,11 +14,11 @@
 #   KEEP_BACKUPS  number of dumps to keep             (default: 14)
 #   BACKUP_IMAGE  image that provides mysqldump       (default: mysql:8)
 #   SKIP_BACKUP   "true" to deploy without a dump     (first install only)
-#   DEPLOY_SHA    commit to deploy                    (default: latest origin/ar-sso)
+#   DEPLOY_SHA    commit to deploy                    (default: latest origin/main)
 #   DEPLOY_DIR    project directory                   (default: the folder of this script)
 #
 # Rolling back code (the previous SHA of each deploy is in deploys.log):
-#   Preferred: `git revert` the bad commit on ar-sso and let the deploy run.
+#   Preferred: `git revert` the bad commit on main and let the deploy run.
 #   Emergency, on the server:
 #     git reset --hard <previous-sha>
 #     docker compose up -d
@@ -27,7 +27,7 @@
 #     docker compose exec -T app php artisan queue:restart
 #     docker compose restart reverb
 #     npm ci && npm run build
-#   The next deploy brings ar-sso back, so revert the bad commit there first.
+#   The next deploy brings main back, so revert the bad commit there first.
 #
 # Restoring the database (loses data written since the dump):
 #   docker compose exec -T app php artisan down
@@ -39,7 +39,7 @@
 
 set -euo pipefail
 
-BRANCH="ar-sso"
+BRANCH="main"
 IMAGE="rashi-php"
 APP_CONTAINER="rashi"
 KEEP_BUILDS=2
