@@ -21,6 +21,94 @@ jobs:
       cancel-in-progress: false
 
     steps:
+      # Read-only checks, one per step, so a failed run shows what is wrong on the server.
+      - name: Check SSH login
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            true
+
+      - name: Check project folder
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.PROJECT_PATH }}"
+            git rev-parse --is-inside-work-tree
+
+      - name: Check server is on ar-sso
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.PROJECT_PATH }}"
+            test "$(git rev-parse --abbrev-ref HEAD)" = ar-sso
+
+      - name: Check git fetch
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.PROJECT_PATH }}"
+            git fetch origin ar-sso
+
+      - name: Check server can fast-forward
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.PROJECT_PATH }}"
+            git merge-base --is-ancestor HEAD origin/ar-sso
+
+      - name: Check server has no edited files
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.PROJECT_PATH }}"
+            git diff --quiet HEAD
+
+      - name: Check Docker access
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.PROJECT_PATH }}"
+            docker compose ps -q
+
+      - name: Check app container
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.PROJECT_PATH }}"
+            docker compose exec -T app true
+
       - name: Deploy to server
         uses: appleboy/ssh-action@v1.0.0
         with:
