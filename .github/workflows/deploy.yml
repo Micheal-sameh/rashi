@@ -3,10 +3,10 @@ name: Deploy on Merge
 on:
   push:
     branches:
-      - main
+      - ar-sso
 
 jobs:
-  # CI for main runs here, so the deploy can depend on it
+  # CI for ar-sso runs here, so the deploy can depend on it
   tests:
     uses: ./.github/workflows/ci.yml
 
@@ -34,6 +34,6 @@ jobs:
 
             # Run the deploy script of the commit being deployed, before the working
             # tree changes, so the backup happens first.
-            git fetch origin main
+            git fetch origin ar-sso
             git show "${{ github.sha }}:deploy.sh" > .git/deploy-next.sh
             DEPLOY_DIR="$PWD" DEPLOY_SHA="${{ github.sha }}" bash .git/deploy-next.sh
