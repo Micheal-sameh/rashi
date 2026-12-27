@@ -4,7 +4,7 @@
     const boot = JSON.parse(document.getElementById('boot').textContent);
     const root = document.getElementById('app');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
-    const APP_VERSION = '1.0.14';
+    const APP_VERSION = '1.0.15';
     const PRIVACY_URL = 'https://www.freeprivacypolicy.com/live/e746b1e5-2f1f-40e0-a59b-6b28e20fca6f';
     const VIDEO_URL = 'https://firebasestorage.googleapis.com/v0/b/ar-rashi.appspot.com/o/onboarding.mp4?alt=media&token=e02d33bf-3141-4360-a9d9-26a8dcc16c64';
     const asset = (path) => `${boot.assets}/img/${path}`;
@@ -124,7 +124,12 @@
     function refreshToken() {
         tokenRequest ||= session(boot.urls.token).then((data) => {
             // Another tab switched accounts: start over rather than mix two members' data.
-            if (state.userId && state.userId !== data.user_id) location.reload();
+            if (state.userId && state.userId !== data.user_id) {
+                location.reload();
+                // reload() does not stop the script, so never settle: a waiting request must
+                // not be sent, or retried, as the other member.
+                return new Promise(() => {});
+            }
             Object.assign(state, { token: data.token, userId: data.user_id, accounts: data.accounts });
         }).finally(() => { tokenRequest = null; });
         return tokenRequest;
