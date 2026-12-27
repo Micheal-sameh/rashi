@@ -2,8 +2,6 @@
 
 namespace App\Traits;
 
-use Illuminate\Support\Facades\DB;
-
 trait ResponseHandler
 {
     /**
@@ -74,8 +72,6 @@ trait ResponseHandler
     public function respondResource($resource, $metaData = [], $status = 200, $message = null, $additional_data = [])
     {
         $message ?? trans('messages.success');
-
-        DB::commit();
 
         return optional($resource)->additional([
             'status_code' => $this->statusCode,

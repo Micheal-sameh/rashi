@@ -49,7 +49,7 @@ class SecurityHeadersTest extends TestCase
 
     public function test_pinned_assets_have_integrity_hashes(): void
     {
-        $html = $this->get(route('loginPage'))->getContent();
+        $html = $this->get(route('password.request'))->getContent();
 
         preg_match_all('#<(?:script|link)\b[^>]*https://(?:cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)[^>]*>#', $html, $m);
 
