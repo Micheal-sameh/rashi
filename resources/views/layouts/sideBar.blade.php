@@ -105,6 +105,7 @@
                         </li>
                     </ul>
                 </div>
+                @if ($isAdmin)
                 <div class="dropdown">
                     <button class="topbar-icon-btn" type="button" id="notificationsToggle" data-bs-toggle="dropdown"
                         aria-expanded="false" title="{{ __('messages.notifications') }}" aria-label="{{ __('messages.notifications') }}">
@@ -133,6 +134,7 @@
                         </li>
                     </ul>
                 </div>
+                @endif
                 <div class="dropdown">
                     <button class="user-menu-toggle" type="button" id="userMenuToggle" data-bs-toggle="dropdown"
                         aria-expanded="false">
@@ -144,7 +146,7 @@
                         @endif
                         <span class="d-none d-sm-flex flex-column align-items-start">
                             <span class="user-name">{{ auth()->user()->name }}</span>
-                            <span class="user-role">{{ __('messages.admin_users') }}</span>
+                            <span class="user-role">{{ $panelRoleLabel }}</span>
                         </span>
                         <i class="fas fa-chevron-down"></i>
                     </button>
@@ -154,6 +156,7 @@
                         <li>
                             <hr class="dropdown-divider">
                         </li>
+                        @if ($isAdmin)
                         <li>
                             <a class="dropdown-item" href="{{ route('users.show', auth()->id()) }}">
                                 <i class="fas fa-user"></i> {{ __('messages.view_profile') }}
@@ -162,6 +165,7 @@
                         <li>
                             <hr class="dropdown-divider">
                         </li>
+                        @endif
                         <li>
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf
@@ -291,6 +295,10 @@
                 document.getElementById('deleteModalMessage').textContent = data.confirm || data.message || defaults.message;
                 confirmDeleteBtn.textContent = data.confirmLabel || (isDelete ? defaults.label : @json(__('messages.confirm')));
                 confirmDeleteBtn.className = 'btn ' + (data.confirmStyle || defaults.style);
+                // Red heading and warning sign only for actions with a red button.
+                const danger = confirmDeleteBtn.classList.contains('btn-danger');
+                titleEl.parentElement.classList.toggle('text-danger', danger);
+                titleEl.previousElementSibling.classList.toggle('d-none', !danger);
                 dismissBtn.textContent = data.confirmDismiss || defaults.dismiss;
                 pendingForm = btn.closest('form');
                 deleteModal.show();

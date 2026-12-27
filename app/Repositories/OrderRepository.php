@@ -32,14 +32,16 @@ class OrderRepository extends BaseRepository
         return $this->execute($query);
     }
 
-    public function store($reward, $quantity)
+    public function store($reward, $quantity, ?int $userId = null, ?int $servantId = null)
     {
         $order = $this->model->create([
             'reward_id' => $reward->id,
             'quantity' => $quantity,
             'points' => $reward->points * $quantity,
-            'status' => OrderStatus::PENDING,
-            'user_id' => Auth::id(),
+            // With a servant it was handed over on the spot.
+            'status' => $servantId ? OrderStatus::COMPLETED : OrderStatus::PENDING,
+            'user_id' => $userId ?? Auth::id(),
+            'servant_id' => $servantId,
         ]);
         RewardHistory::addRecord($order);
 

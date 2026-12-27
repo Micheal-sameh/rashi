@@ -15,6 +15,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PointTransferController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizQuestionController;
+use App\Http\Controllers\RedeemController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SettingController;
@@ -51,7 +52,7 @@ Route::middleware(['auth', 'role:admin'])->get('/oauth2callback', function () {
 Route::get('/', fn () => redirect()->route('webapp'));
 
 // The admin dashboard. Signing in and the admin check happen on the page it opens.
-Route::get('/admin', fn () => redirect()->route('competitions.index'));
+Route::get('/admin', fn () => redirect()->to(auth()->user()?->panelHome() ?? route('competitions.index')));
 
 Route::get('/manifest.webmanifest', function () {
     $logoUrl = Cache::remember('app_logo_url', 3600, function () {
@@ -143,6 +144,14 @@ Route::group(['middleware' => ['setlocale']], function () {
         'section' => 'users|competitions|quizzes|questions|settings|services|groups|rewards|orders|bonus-penalties|point-transfers|notifications|about_us|terms|audit-logs|social-media|info-videos|families|user-history',
         'rest' => '.*',
     ]);
+
+    // Open to reward agents as well as admins.
+    Route::prefix('admin')->middleware(['auth', 'role:admin|reward_agent'])->group(function () {
+        Route::get('/redeem', [RedeemController::class, 'show'])->name('redeem.show');
+        Route::post('/redeem', [RedeemController::class, 'store'])->name('redeem.store');
+        // The address on members' wallet cards, so it stays. It forwards a scan to the redeem page.
+        Route::get('/bonus-penalties/create', [BonusPenaltyController::class, 'create'])->name('bonus-penalties.create');
+    });
 
     // The dashboard.
     Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
@@ -241,7 +250,6 @@ Route::group(['middleware' => ['setlocale']], function () {
             Route::get('/pending', [BonusPenaltyController::class, 'pendingList'])->name('bonus-penalties.pending');
             Route::post('/{id}/approve', [BonusPenaltyController::class, 'approve'])->name('bonus-penalties.approve');
             Route::delete('/{id}/reject', [BonusPenaltyController::class, 'reject'])->name('bonus-penalties.reject');
-            Route::get('/create', [BonusPenaltyController::class, 'create'])->name('bonus-penalties.create');
             Route::post('/', [BonusPenaltyController::class, 'store'])->name('bonus-penalties.store');
             Route::get('/{id}', [BonusPenaltyController::class, 'show'])->name('bonus-penalties.show');
         });

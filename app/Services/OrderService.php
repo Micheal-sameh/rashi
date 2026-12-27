@@ -72,6 +72,37 @@ class OrderService
         return $order;
     }
 
+    /**
+     * An agent hands one reward to a member at the counter: points and stock
+     * come off and the order is recorded as already received.
+     */
+    public function redeemAtCounter(User $member, int $rewardId, User $agent)
+    {
+        $order = DB::transaction(function () use ($member, $rewardId, $agent) {
+            [$reward, $user] = $this->lockRewardAndUser($rewardId, $member->id);
+
+            if (! Reward::availableTo($user)->whereKey($reward->id)->exists()) {
+                throw new BusinessRuleException(__('messages.redeem_not_available'));
+            }
+
+            if ($user->points < $reward->points) {
+                throw new BusinessRuleException(__('messages.points_not_enough'));
+            }
+
+            $order = $this->orderRepository->store($reward, 1, $user->id, $agent->id);
+            $this->rewardRepository->redeemPoints($reward, 1);
+            $this->userRepository->redeemPoints($order->points, $user);
+
+            PointHistory::addRecord($order);
+
+            return $order;
+        });
+
+        $this->dispatchEvent(new OrderReceived($order->load('user', 'servant', 'reward')));
+
+        return $order;
+    }
+
     protected function dispatchEvent(object $event): void
     {
         try {

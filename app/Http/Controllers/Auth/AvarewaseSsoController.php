@@ -21,9 +21,9 @@ use Illuminate\Support\Facades\Log;
 /**
  * Custom web login flow for the SSO — kept separate from the package's own
  * routes/controller (config('avarewase-sso.routes.enabled') is false, see
- * AppServiceProvider) because rashi's web dashboard is admin-only: a
- * successfully authenticated Avarewase identity that doesn't hold the
- * "admin" role locally must be rejected here rather than logged in, which
+ * AppServiceProvider) because rashi's web dashboard is for staff only: a
+ * successfully authenticated Avarewase identity that holds none of
+ * User::PANEL_ROLES locally must be rejected here rather than logged in, which
  * the package's default controller has no hook for.
  */
 class AvarewaseSsoController extends Controller
@@ -148,7 +148,7 @@ class AvarewaseSsoController extends Controller
             return $this->loginMember($request, $provisioner, $userInfo, $tokens, $toWebApp);
         }
 
-        if (! $provisioner->findLocalUser($userInfo)?->hasRole('admin')) {
+        if (! $provisioner->findLocalUser($userInfo)?->hasRole(User::PANEL_ROLES)) {
             return redirect()->route($loginRoute)
                 ->withErrors(['membership_code' => __('messages.unauthorized')]);
         }
@@ -163,7 +163,7 @@ class AvarewaseSsoController extends Controller
                 ->withErrors(['membership_code' => __('auth.failed')]);
         }
 
-        if (! $user->hasRole('admin')) {
+        if (! $user->hasRole(User::PANEL_ROLES)) {
             return redirect()->route($loginRoute)
                 ->withErrors(['membership_code' => __('messages.unauthorized')]);
         }
@@ -174,7 +174,8 @@ class AvarewaseSsoController extends Controller
 
         AvarewaseUserAuthenticated::dispatch($user, $userInfo, $tokens);
 
-        return redirect()->intended(route('competitions.index'))->with('success', __('messages.flash_welcome_admin'));
+        return redirect()->intended($user->panelHome())
+            ->with('success', __($user->hasRole('admin') ? 'messages.flash_welcome_admin' : 'messages.welcome_back'));
     }
 
     protected function loginMember(

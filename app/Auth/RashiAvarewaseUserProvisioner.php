@@ -47,7 +47,7 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
         }
 
         // Email is only trusted once the SSO has verified it, never for
-        // admin accounts, and never against a conflicting membership_code.
+        // admin or reward agent accounts, and never against a conflicting membership_code.
         if (! $user && $userInfo->email && $userInfo->emailVerified) {
             $candidate = User::query()
                 ->whereNull('avarewase_sub')
@@ -55,7 +55,7 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
                 ->first();
 
             if ($candidate
-                && ! $candidate->hasRole('admin')
+                && ! $candidate->hasRole(User::PANEL_ROLES)
                 && (! $userInfo->membershipCode || $candidate->membership_code === $userInfo->membershipCode)) {
                 $user = $candidate;
             }

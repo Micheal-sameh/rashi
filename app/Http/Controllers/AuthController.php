@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Auth\AvarewaseSsoController;
 use App\Http\Requests\AdminLoginRequest;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,7 +27,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $remember)) {
             $user = Auth::user();
-            if (! $user->hasRole(['admin'])) {
+            if (! $user->hasRole(User::PANEL_ROLES)) {
                 Auth::logout();
 
                 return redirect()->back()
@@ -36,8 +37,8 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
-            return redirect()->intended(route('competitions.index'))
-                ->with('success', __('messages.welcome_back_admin'))
+            return redirect()->intended($user->panelHome())
+                ->with('success', __($user->hasRole('admin') ? 'messages.welcome_back_admin' : 'messages.welcome_back'))
                 ->with('show_install_prompt', true);
         }
 

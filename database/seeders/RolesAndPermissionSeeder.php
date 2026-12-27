@@ -21,6 +21,9 @@ class RolesAndPermissionSeeder extends Seeder
             $view_all_orders_permission,
         ]);
 
+        // Hands rewards to members; see the redeem page.
+        Role::firstOrCreate(['name' => 'reward_agent']);
+
         $user = Role::firstOrCreate(['name' => 'user']);
         $user->givePermissionTo([
 

@@ -6,12 +6,12 @@
 @php
     // Only admins can open the dashboard; everyone else goes somewhere they are allowed.
     try {
-        $isAdmin = (bool) auth('web')->user()?->hasRole('admin');
+        $panelHome = auth('web')->user()?->panelHome();
     } catch (\Throwable $e) {
-        $isAdmin = false;
+        $panelHome = null;
     }
-    $homeUrl = $isAdmin ? route('competitions.index') : url('/');
-    $homeLabel = $isAdmin ? __('messages.error_back_to_dashboard') : __('messages.error_back_to_home');
+    $homeUrl = $panelHome ?? url('/');
+    $homeLabel = $panelHome ? __('messages.error_back_to_dashboard') : __('messages.error_back_to_home');
 @endphp
 <main class="min-h-screen flex items-center justify-center p-gutter">
     <div class="max-w-2xl w-full bg-surface-container-lowest rounded-2xl shadow-level-1 p-8 md:p-12 text-center flex flex-col items-center justify-center relative overflow-hidden">

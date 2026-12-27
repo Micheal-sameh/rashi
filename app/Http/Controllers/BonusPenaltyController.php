@@ -85,7 +85,13 @@ class BonusPenaltyController extends Controller
      */
     public function create(Request $request)
     {
-        // A scanned member card carries the member's card code.
+        // A scanned member card opens the redeem page. Admins come back here from it.
+        if ($request->filled('card') && ! $request->boolean('manual')) {
+            return redirect()->route('redeem.show', ['card' => $request->query('card')]);
+        }
+
+        abort_unless($request->user()->hasRole('admin'), 403);
+
         $selectedUserId = User::where('card_code', (string) $request->string('card'))->value('id');
 
         return view('bonus-penalties.create', compact('selectedUserId'));

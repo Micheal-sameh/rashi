@@ -215,6 +215,8 @@ class WalletCardTest extends TestCase
         $this->get($path)->assertRedirect();
         $this->actingAs($this->makeUser(), 'web')->get($path)->assertForbidden();
         $this->actingAs($this->makeAdmin(), 'web')->get($path)
+            ->assertRedirect(route('redeem.show', ['card' => $member->cardCode()]));
+        $this->get($path.'&manual=1')
             ->assertOk()
             ->assertSee('value="'.$member->id.'" selected', false);
 
@@ -223,7 +225,7 @@ class WalletCardTest extends TestCase
             ->assertRedirect('/admin/bonus-penalties/create?card='.$member->cardCode());
 
         // A code that matches nobody selects nobody.
-        $this->get('/admin/bonus-penalties/create?card=unknown')
+        $this->get('/admin/bonus-penalties/create?card=unknown&manual=1')
             ->assertOk()
             ->assertDontSee('value="'.$member->id.'" selected', false);
     }

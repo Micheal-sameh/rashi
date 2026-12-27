@@ -11,7 +11,7 @@
             <img src="{{ $faviconUrl }}" alt="App Logo" data-fallback="{{ mb_substr(config('app.name', 'Rashi'), 0, 1) }}">
             <div>
                 <p class="brand-title">{{ config('app.name', 'Rashi') }}</p>
-                <p class="brand-subtitle">{{ __('messages.admin_users') }}</p>
+                <p class="brand-subtitle">{{ $panelRoleLabel }}</p>
             </div>
         </div>
     </div>
@@ -46,6 +46,7 @@
                     'icon' => 'fa-coins',
                     'label' => 'messages.points_rewards',
                     'items' => array_values(array_filter([
+                        ['route' => 'redeem.show', 'icon' => 'fa-qrcode', 'label' => 'messages.redeem_reward', 'active' => request()->routeIs('redeem.*')],
                         ['route' => 'bonus-penalties.index', 'icon' => 'fa-balance-scale', 'label' => 'messages.bonus-penalties', 'active' => $activeRoutes['bonus-penalties']],
                         $isAdmin ? ['route' => 'bonus-penalties.pending', 'icon' => 'fa-clock', 'label' => 'messages.pending_approvals', 'active' => request()->routeIs('bonus-penalties.pending'), 'badge' => $pendingApprovals, 'badgeClass' => 'bg-danger'] : null,
                         $isAdmin ? ['route' => 'point-transfers.index', 'icon' => 'fa-exchange-alt', 'label' => 'messages.point_transfers', 'active' => request()->routeIs('point-transfers.*')] : null,
@@ -77,6 +78,16 @@
                     ],
                 ],
             ];
+
+            // A reward agent has the redeem page and nothing else.
+            if (! $isAdmin) {
+                $navSections = [[
+                    'key' => 'points-rewards',
+                    'icon' => 'fa-coins',
+                    'label' => 'messages.points_rewards',
+                    'items' => [['route' => 'redeem.show', 'icon' => 'fa-qrcode', 'label' => 'messages.redeem_reward', 'active' => request()->routeIs('redeem.*')]],
+                ]];
+            }
         @endphp
         <nav>
             <div class="nav-sections">

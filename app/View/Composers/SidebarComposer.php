@@ -46,8 +46,9 @@ class SidebarComposer
             'activeRoutes' => $this->activeRoutes(),
             'isAdmin' => $isAdmin,
             'pendingApprovals' => $isAdmin ? $this->pendingApprovals() : 0,
-            'pendingOrdersCount' => $user ? $this->pendingOrders() : 0,
-            'recentNotifications' => $user ? Notification::latest()->take(5)->get() : collect(),
+            'pendingOrdersCount' => $isAdmin ? $this->pendingOrders() : 0,
+            'recentNotifications' => $isAdmin ? Notification::latest()->take(5)->get() : collect(),
+            'panelRoleLabel' => __($isAdmin ? 'messages.admin_users' : 'messages.role_reward_agent'),
         ]);
     }
 

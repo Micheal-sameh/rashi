@@ -135,6 +135,19 @@ class User extends Authenticatable implements HasMedia
     }
 
     /** Encoded in the wallet card QR code: opens the add/deduct points form for this member. */
+    /** Roles that may sign in to the dashboard. A reward agent only reaches the redeem page. */
+    public const PANEL_ROLES = ['admin', 'reward_agent'];
+
+    /** Where this user lands in the dashboard, or null if they have no access to it. */
+    public function panelHome(): ?string
+    {
+        return match (true) {
+            $this->hasRole('admin') => route('competitions.index'),
+            $this->hasRole('reward_agent') => route('redeem.show'),
+            default => null,
+        };
+    }
+
     public function pointsUrl(): string
     {
         return rtrim((string) config('app.url'), '/').'/admin/bonus-penalties/create?card='.$this->cardCode();

@@ -98,9 +98,9 @@ class UserRepository extends BaseRepository
         return $user;
     }
 
-    public function redeemPoints($points)
+    public function redeemPoints($points, ?User $user = null)
     {
-        $user = auth()->user();
+        $user ??= auth()->user();
         $result = $user->decrement('points', $points);
 
         // Clear cache after update
