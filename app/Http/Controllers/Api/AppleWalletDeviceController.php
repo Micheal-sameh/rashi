@@ -50,6 +50,6 @@ class AppleWalletDeviceController extends BaseController
             401
         );
 
-        return User::findOrFail($this->appleWallet->userIdFromSerial($serial));
+        return User::where('card_code', $this->appleWallet->cardCodeFromSerial($serial))->firstOrFail();
     }
 }

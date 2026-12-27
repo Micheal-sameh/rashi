@@ -57,7 +57,7 @@ class GoogleWalletService
         $points = (int) $user->score;
 
         return [
-            'id' => "{$issuer}.rashi_user_{$user->id}",
+            'id' => "{$issuer}.rashi_card_{$user->cardCode()}",
             'classId' => "{$issuer}.rashi_points",
             'state' => 'ACTIVE',
             'cardTitle' => $text(config('wallet.organization_name')),

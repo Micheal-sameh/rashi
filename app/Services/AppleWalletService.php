@@ -19,12 +19,12 @@ class AppleWalletService
 
     public function serialNumber(User $user): string
     {
-        return "rashi-user-{$user->id}";
+        return "rashi-card-{$user->cardCode()}";
     }
 
-    public function userIdFromSerial(string $serial): int
+    public function cardCodeFromSerial(string $serial): string
     {
-        return (int) str_replace('rashi-user-', '', $serial);
+        return str_replace('rashi-card-', '', $serial);
     }
 
     public function authenticationToken(string $serial): string

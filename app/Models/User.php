@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -42,6 +43,7 @@ class User extends Authenticatable implements HasMedia
     protected $hidden = [
         'password',
         'remember_token',
+        'card_code',
     ];
 
     /**
@@ -126,6 +128,20 @@ class User extends Authenticatable implements HasMedia
     /** Encoded in the wallet card QR code: opens the add/deduct points form for this member. */
     public function pointsUrl(): string
     {
-        return rtrim((string) config('app.url'), '/').'/bonus-penalties/create?user_id='.$this->id;
+        return rtrim((string) config('app.url'), '/').'/bonus-penalties/create?card='.$this->cardCode();
+    }
+
+    /** Random code that identifies this member on their card, so the QR never shows the database id. */
+    public function cardCode(): string
+    {
+        // Read from the raw attributes: the column is not loaded on a just-created model.
+        if (empty($this->attributes['card_code'])) {
+            // Only fills an empty column, so two requests at once end up with the same code.
+            static::whereKey($this->id)->whereNull('card_code')->toBase()->update(['card_code' => Str::random(32)]);
+            $this->attributes['card_code'] = static::whereKey($this->id)->value('card_code');
+            $this->syncOriginalAttribute('card_code');
+        }
+
+        return $this->attributes['card_code'];
     }
 }

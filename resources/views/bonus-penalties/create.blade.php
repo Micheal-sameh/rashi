@@ -24,7 +24,7 @@
                                     <select name="user_id" id="user_id" class="form-select @error('user_id') is-invalid @enderror" required>
                                         <option value="">{{ __('messages.select_user') }}</option>
                                         @foreach (App\Models\User::OrderBy('name')->get() as $user)
-                                            <option value="{{ $user->id }}" {{ old('user_id', request('user_id')) == $user->id ? 'selected' : '' }}>
+                                            <option value="{{ $user->id }}" {{ old('user_id', $selectedUserId) == $user->id ? 'selected' : '' }}>
                                                 {{ $user->name }} ({{ $user->membership_code }})
                                             </option>
                                         @endforeach

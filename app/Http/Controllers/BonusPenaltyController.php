@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBonusPenaltyRequest;
+use App\Models\User;
 use App\Services\BonusPenaltyService;
 use App\Traits\PreventsDuplicateSubmission;
 use Illuminate\Http\Request;
@@ -82,9 +83,12 @@ class BonusPenaltyController extends Controller
     /**
      * Show create form
      */
-    public function create()
+    public function create(Request $request)
     {
-        return view('bonus-penalties.create');
+        // A scanned member card carries the member's card code.
+        $selectedUserId = User::where('card_code', (string) $request->string('card'))->value('id');
+
+        return view('bonus-penalties.create', compact('selectedUserId'));
     }
 
     /**

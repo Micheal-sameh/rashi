@@ -59,7 +59,7 @@ class WalletCardTest extends TestCase
 
         $this->assertLessThan(1800, strlen($url));
         $claims = JWT::decode(basename($url), new Key($public, 'RS256'));
-        $this->assertSame("3388000000012345678.rashi_user_{$user->id}", $claims->payload->genericObjects[0]->id);
+        $this->assertSame("3388000000012345678.rashi_card_{$user->cardCode()}", $claims->payload->genericObjects[0]->id);
         Http::assertSent(fn ($request) => $request->method() === 'POST'
             && str_ends_with($request->url(), '/genericObject')
             && $request['subheader']['defaultValue']['value'] === 'مينا عبدالمسيح اسكندر ميخائيل'
@@ -198,8 +198,12 @@ class WalletCardTest extends TestCase
     {
         $member = User::factory()->create();
         $url = $member->pointsUrl();
-        $path = '/bonus-penalties/create?user_id='.$member->id;
+        $path = '/bonus-penalties/create?card='.$member->cardCode();
         $this->assertStringEndsWith($path, $url);
+        $this->assertSame(32, strlen($member->cardCode()));
+        $this->assertStringNotContainsString('user_id', $url);
+        $this->assertSame($url, User::findOrFail($member->id)->pointsUrl(), 'the code must not change');
+        $this->assertArrayNotHasKey('card_code', $member->toArray());
         $this->assertSame($url, app(AppleWalletService::class)->passData($member)['barcodes'][0]['message']);
         $this->assertSame($url, app(\App\Services\GoogleWalletService::class)->object($member)['barcode']['value']);
 
@@ -208,5 +212,10 @@ class WalletCardTest extends TestCase
         $this->actingAs($this->makeAdmin(), 'web')->get($path)
             ->assertOk()
             ->assertSee('value="'.$member->id.'" selected', false);
+
+        // A code that matches nobody selects nobody.
+        $this->get('/bonus-penalties/create?card=unknown')
+            ->assertOk()
+            ->assertDontSee('value="'.$member->id.'" selected', false);
     }
 }
