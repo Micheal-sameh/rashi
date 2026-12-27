@@ -49,9 +49,9 @@ class UserService
         return $user;
     }
 
-    public function leaderboard($groupId = null, bool $all = false)
+    public function leaderboard($groupId = null, bool $all = false, ?int $serviceId = null)
     {
-        $users = $this->userRepository->leaderboard($groupId, $all);
+        $users = $this->userRepository->leaderboard($groupId, $all, $serviceId);
 
         return $users;
     }

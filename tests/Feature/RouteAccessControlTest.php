@@ -53,7 +53,7 @@ class RouteAccessControlTest extends TestCase
             $response = $this->call($method, $uri);
 
             $this->assertSame(302, $response->getStatusCode(), "Guest {$method} {$uri} should redirect");
-            $this->assertStringContainsString('/auth/login', $response->headers->get('Location'), "Guest {$method} {$uri}");
+            $this->assertStringContainsString('/admin/auth/login', $response->headers->get('Location'), "Guest {$method} {$uri}");
         }
     }
 

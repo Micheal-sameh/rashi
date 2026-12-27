@@ -31,6 +31,14 @@
                                     {{ __('messages.group') }}
                                 </label>
                             </div>
+                            @if ($services->isNotEmpty())
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="target_type" id="service" value="service" {{ old('target_type') === 'service' ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="service">
+                                        {{ __('messages.service') }}
+                                    </label>
+                                </div>
+                            @endif
                         </div>
 
                         <div class="mb-4" id="user-select">
@@ -49,6 +57,16 @@
                                 <option value="">{{ __('messages.choose_a_group') }}</option>
                                 @foreach($groups as $group)
                                     <option value="{{ $group->id }}" {{ old('group_id') == $group->id ? 'selected' : '' }}>{{ $group->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-4" id="service-select" style="display: none;">
+                            <label for="service_id" class="form-label rs-label-md">{{ __('messages.choose_a_service') }}</label>
+                            <select name="service_id" class="form-select">
+                                <option value="">{{ __('messages.choose_a_service') }}</option>
+                                @foreach($services as $service)
+                                    <option value="{{ $service->id }}" {{ old('service_id') == $service->id ? 'selected' : '' }}>{{ $service->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -72,40 +90,27 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const userRadio = document.getElementById('user');
-    const groupRadio = document.getElementById('group');
-    const userSelect = document.getElementById('user-select');
-    const groupSelect = document.getElementById('group-select');
     const targetTypeHidden = document.getElementById('target_type_hidden');
+    // The service choice is only on the page when there are services.
+    const types = ['user', 'group', 'service'].filter(type => document.getElementById(type));
 
     function toggleSelect() {
-        if (userRadio.checked) {
-            userSelect.style.display = 'block';
-            groupSelect.style.display = 'none';
-            userSelect.querySelector('select').setAttribute('required', 'required');
-            groupSelect.querySelector('select').removeAttribute('required');
-            targetTypeHidden.value = 'user';
-        } else {
-            userSelect.style.display = 'none';
-            groupSelect.style.display = 'block';
-            groupSelect.querySelector('select').setAttribute('required', 'required');
-            userSelect.querySelector('select').removeAttribute('required');
-            targetTypeHidden.value = 'group';
-        }
+        const chosen = types.find(type => document.getElementById(type).checked) || 'user';
+
+        ['user', 'group', 'service'].forEach(type => {
+            const box = document.getElementById(type + '-select');
+            box.style.display = type === chosen ? 'block' : 'none';
+            box.querySelector('select').toggleAttribute('required', type === chosen);
+        });
+        targetTypeHidden.value = chosen;
     }
 
     // Set initial state based on old input or default
-    const oldTargetType = '{{ old("target_type", "user") }}';
-    if (oldTargetType === 'group') {
-        groupRadio.checked = true;
-        toggleSelect();
-    } else {
-        userRadio.checked = true;
-        toggleSelect();
-    }
+    const oldTargetType = @json(old('target_type', 'user'));
+    document.getElementById(types.includes(oldTargetType) ? oldTargetType : 'user').checked = true;
+    toggleSelect();
 
-    userRadio.addEventListener('change', toggleSelect);
-    groupRadio.addEventListener('change', toggleSelect);
+    types.forEach(type => document.getElementById(type).addEventListener('change', toggleSelect));
 });
 </script>
 @endsection

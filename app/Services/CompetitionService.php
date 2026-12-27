@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Service;
 use App\Models\User;
 use App\Repositories\CompetitionRepository;
 use Illuminate\Support\Carbon;
@@ -60,9 +61,9 @@ class CompetitionService
         return $this->competitionRepository->getUsersForCompetition($competition, $groupId);
     }
 
-    public function getUsersForCompetitionById($competitionId, $groupId = null)
+    public function getUsersForCompetitionById($competitionId, $groupId = null, ?int $serviceId = null)
     {
-        return $this->competitionRepository->getUsersForCompetitionById($competitionId, $groupId);
+        return $this->competitionRepository->getUsersForCompetitionById($competitionId, $groupId, $serviceId);
     }
 
     public function getCompetitionWithUserAnswers($competitionId, array $userIds = [])
@@ -111,10 +112,10 @@ class CompetitionService
         return $this->competitionRepository->getCompetitionCounts();
     }
 
-    public function getUserAnswersViewData($competitionId, array $userIds = [], $groupId = null): array
+    public function getUserAnswersViewData($competitionId, array $userIds = [], $groupId = null, ?int $serviceId = null): array
     {
         $competition = $this->getCompetitionWithUserAnswers($competitionId, $userIds);
-        $users = $this->getUsersForCompetitionById($competitionId, $groupId);
+        $users = $this->getUsersForCompetitionById($competitionId, $groupId, $serviceId);
 
         $quizStats = [];
         foreach ($competition->quizzes as $quiz) {
@@ -124,10 +125,10 @@ class CompetitionService
         return compact('competition', 'users', 'quizStats');
     }
 
-    public function getLeaderboardExportData($competitionId, array $userIds = [], $groupId = null): array
+    public function getLeaderboardExportData($competitionId, array $userIds = [], $groupId = null, ?int $serviceId = null): array
     {
-        if (empty($userIds) && $groupId) {
-            $userIds = $this->getUsersForCompetitionById($competitionId, $groupId)
+        if (empty($userIds) && ($groupId || $serviceId)) {
+            $userIds = $this->getUsersForCompetitionById($competitionId, $groupId, $serviceId)
                 ->pluck('id')
                 ->toArray();
 
@@ -138,7 +139,7 @@ class CompetitionService
             }
         }
 
-        $competition = $this->getCompetitionWithUserAnswers($competitionId, $userIds)->load('groups');
+        $competition = $this->getCompetitionWithUserAnswers($competitionId, $userIds)->load('groups', 'services');
 
         $userStats = $this->sortByPoints($this->totalStatsPerUser($competition, $userIds));
         $userStats = $this->addPrimaryGroup($userStats, $competition);
@@ -147,6 +148,10 @@ class CompetitionService
         $selectedGroupName = null;
         if ($groupId) {
             $selectedGroupName = optional($competition->groups->firstWhere('id', (int) $groupId))->name;
+        }
+
+        if ($serviceId) {
+            $selectedGroupName = collect([$selectedGroupName, Service::find($serviceId)?->name])->filter()->join(' + ');
         }
 
         $baseFileName = trim($competition->name.($selectedGroupName ? ' - '.$selectedGroupName : ''));
@@ -198,23 +203,28 @@ class CompetitionService
     }
 
     /**
-     * Tag each user with their first group among the competition's groups.
+     * Tag each user with their first group among the competition's groups, or with
+     * their service when they take part through one.
      */
     private function addPrimaryGroup(array $userStats, $competition): array
     {
         $competitionGroupIds = $competition->groups->pluck('id');
+        $competitionServiceIds = $competition->services->pluck('id');
         $usersWithGroups = User::query()
             ->whereIn('id', array_keys($userStats))
             ->with(['groups' => function ($query) use ($competitionGroupIds) {
                 $query->whereIn('groups.id', $competitionGroupIds);
+            }, 'services' => function ($query) use ($competitionServiceIds) {
+                $query->whereIn('services.id', $competitionServiceIds);
             }])
             ->get()
             ->keyBy('id');
 
         foreach ($userStats as $userId => &$stats) {
             $primaryGroup = optional($usersWithGroups->get($userId))->groups->first();
-            $stats['group_id'] = $primaryGroup?->id;
-            $stats['group_name'] = $primaryGroup?->name ?? 'غير محدد';
+            $primaryService = $primaryGroup ? null : $usersWithGroups->get($userId)?->services->first();
+            $stats['group_id'] = $primaryGroup?->id ?? ($primaryService ? 'service-'.$primaryService->id : null);
+            $stats['group_name'] = $primaryGroup?->name ?? $primaryService?->name ?? 'غير محدد';
         }
         unset($stats);
 

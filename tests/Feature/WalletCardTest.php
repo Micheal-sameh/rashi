@@ -203,7 +203,7 @@ class WalletCardTest extends TestCase
     {
         $member = User::factory()->create();
         $url = $member->pointsUrl();
-        $path = '/bonus-penalties/create?card='.$member->cardCode();
+        $path = '/admin/bonus-penalties/create?card='.$member->cardCode();
         $this->assertStringEndsWith($path, $url);
         $this->assertSame(32, strlen($member->cardCode()));
         $this->assertStringNotContainsString('user_id', $url);
@@ -218,8 +218,12 @@ class WalletCardTest extends TestCase
             ->assertOk()
             ->assertSee('value="'.$member->id.'" selected', false);
 
+        // A card saved before the dashboard moved under /admin.
+        $this->get('/bonus-penalties/create?card='.$member->cardCode())
+            ->assertRedirect('/admin/bonus-penalties/create?card='.$member->cardCode());
+
         // A code that matches nobody selects nobody.
-        $this->get('/bonus-penalties/create?card=unknown')
+        $this->get('/admin/bonus-penalties/create?card=unknown')
             ->assertOk()
             ->assertDontSee('value="'.$member->id.'" selected', false);
     }

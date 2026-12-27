@@ -7,9 +7,9 @@
         <div class="card border-0 mb-4">
             <div class="card-body">
                 <form method="GET" action="{{ route('groups.competitions') }}" class="row g-3 align-items-end">
-                    <div class="col-md-8">
+                    <div class="{{ $services->isNotEmpty() ? 'col-md-4' : 'col-md-8' }}">
                         <label for="group_id" class="form-label">{{ __('messages.select_group_for_flowchart') }}</label>
-                        <select id="group_id" name="group_id" class="form-select" required>
+                        <select id="group_id" name="group_id" class="form-select">
                             <option value="">{{ __('messages.choose_a_group') }}</option>
                             @foreach($groups as $group)
                                 <option value="{{ $group->id }}" @selected(optional($selectedGroup)->id === $group->id)>
@@ -18,12 +18,25 @@
                             @endforeach
                         </select>
                     </div>
+                    @if ($services->isNotEmpty())
+                        <div class="col-md-4">
+                            <label for="service_id" class="form-label">{{ __('messages.service') }}</label>
+                            <select id="service_id" name="service_id" class="form-select">
+                                <option value="">{{ __('messages.choose_a_service') }}</option>
+                                @foreach($services as $service)
+                                    <option value="{{ $service->id }}" @selected($selectedService?->id === $service->id)>
+                                        {{ $service->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                     <div class="col-md-4 d-flex gap-2">
                         <button type="submit" class="btn btn-primary w-100">
                             <i class="fas fa-project-diagram me-1"></i>{{ __('messages.show_flowchart') }}
                         </button>
-                        @if($selectedGroup)
-                            <a href="{{ route('groups.competitions.exportPdf', ['group_id' => $selectedGroup->id]) }}"
+                        @if($selectionName)
+                            <a href="{{ route('groups.competitions.exportPdf', array_filter(['group_id' => $selectedGroup?->id, 'service_id' => $selectedService?->id])) }}"
                                 class="btn btn-danger w-100">
                                 <i class="fas fa-file-pdf me-1"></i>{{ __('messages.export_pdf') }}
                             </a>
@@ -33,7 +46,7 @@
             </div>
         </div>
 
-        @if($selectedGroup)
+        @if($selectionName)
             @php
                 $finishedCount = $competitions->where('status', App\Enums\CompetitionStatus::FINISHED)->count();
                 $activeCount = $competitions->where('status', App\Enums\CompetitionStatus::ACTIVE)->count();
@@ -83,7 +96,7 @@
                 <div class="card-header">
                     <h4 class="rs-title-lg mb-0">
                         <i class="fas fa-layer-group me-2"></i>
-                        {{ $selectedGroup->name }}
+                        {{ $selectionName }}
                     </h4>
                 </div>
                 <div class="card-body">
@@ -108,7 +121,7 @@
             </div>
         @endif
 
-        @if(!$selectedGroup)
+        @if(!$selectionName)
             <div class="alert alert-info" role="alert">
                 <i class="fas fa-info-circle me-2"></i>{{ __('messages.select_group_to_view_flowchart') }}
             </div>

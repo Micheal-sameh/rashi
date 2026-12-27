@@ -124,7 +124,7 @@
 
                     const modal = new bootstrap.Modal(document.getElementById('editGroupModal'));
                     document.getElementById('group_name').value = groupNameText;
-                    document.getElementById('editGroupForm').action = '/groups/' + groupId;
+                    document.getElementById('editGroupForm').action = '/admin/groups/' + groupId;
 
                     modal.show();
                 });

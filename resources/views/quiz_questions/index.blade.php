@@ -209,7 +209,7 @@
             if (competitionId) {
                 const query = new URLSearchParams();
                 query.set('competition_id', competitionId);
-                window.location.href = `/questions?${query.toString()}`;
+                window.location.href = `/admin/questions?${query.toString()}`;
             } else {
                 quizSelect.innerHTML = `<option value="">${selectQuizText}</option>`;
                 createButtonWrapper.style.display = 'none';
@@ -224,7 +224,7 @@
 
             if (competitionId) {
                 quizSelect.disabled = true;
-                fetch(`/quizzes/dropdown/${competitionId}`)
+                fetch(`/admin/quizzes/dropdown/${competitionId}`)
                     .then(response => {
                         if (!response.ok) throw new Error(response.status);
                         return response.json();
@@ -240,7 +240,7 @@
 
                         if (selectedQuizId) {
                             quizSelect.value = selectedQuizId;
-                            createQuestionLink.href = `/questions/create?quiz_id=${selectedQuizId}`;
+                            createQuestionLink.href = `/admin/questions/create?quiz_id=${selectedQuizId}`;
                             createButtonWrapper.style.display = 'block';
                         }
                     })
@@ -262,7 +262,7 @@
             if (quizId) query.set('quiz_id', quizId);
             if (competitionId) query.set('competition_id', competitionId);
 
-            window.location.href = `/questions?${query.toString()}`;
+            window.location.href = `/admin/questions?${query.toString()}`;
         });
 
         function openModal(src) {
@@ -286,7 +286,7 @@
             if (quizId) query.set('quiz_id', quizId);
             if (this.checked) query.set('archive', isArchived);
 
-            window.location.href = `/questions?${query.toString()}`;
+            window.location.href = `/admin/questions?${query.toString()}`;
         });
     </script>
 @endsection

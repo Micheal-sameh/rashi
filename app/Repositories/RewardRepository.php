@@ -17,7 +17,7 @@ class RewardRepository extends BaseRepository
 
     public function index()
     {
-        $query = $this->model->query()->with(['media', 'group']);
+        $query = $this->model->query()->with(['media', 'group', 'service']);
 
         if (request()->is('api/*')) {
             $this->pagination = false;
@@ -25,8 +25,9 @@ class RewardRepository extends BaseRepository
             // Eager load groups to prevent N+1
             $user->loadMissing('groups');
             $groupIds = $user->groups->pluck('id')->toArray();
-            if ($user && $user->groups->isNotEmpty()) {
-                $query->whereIn('group_id', $groupIds);
+            $serviceIds = $user->services()->pluck('services.id');
+            if ($groupIds || $serviceIds->isNotEmpty()) {
+                $query->forMember($groupIds, $serviceIds);
             }
             $query->where('status', RewardStatus::ACTIVE);
 
@@ -43,7 +44,9 @@ class RewardRepository extends BaseRepository
             'quantity' => $input->quantity,
             'status' => $input->status ?? RewardStatus::ACTIVE,
             'points' => $input->points,
-            'group_id' => $input->group_id,
+            // With neither chosen it stays in group 1, which everyone is in.
+            'group_id' => $input->group_id ?? (isset($input->service_id) ? null : 1),
+            'service_id' => $input->service_id ?? null,
         ]);
         RewardHistory::addRecord($reward);
         if ($image) {

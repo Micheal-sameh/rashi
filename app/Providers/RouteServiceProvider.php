@@ -17,7 +17,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @var string
      */
-    public const HOME = '/competitions';
+    public const HOME = '/admin/competitions';
 
     /**
      * Define your route model bindings, pattern filters, and other route configuration.
@@ -36,7 +36,7 @@ class RouteServiceProvider extends ServiceProvider
             $field = match (true) {
                 $request->is('api/auth/refresh', 'api/v1/auth/refresh') => 'refresh_token',
                 $request->is('api/auth/sso/login', 'api/v1/auth/sso/login') => 'access_token',
-                $request->is('auth/login') => 'membership_code',
+                $request->is('admin/auth/login') => 'membership_code',
                 default => 'email',
             };
 

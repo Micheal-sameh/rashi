@@ -37,7 +37,7 @@ class CheckTodaysQuizAnswersJob implements ShouldQueue
             ->whereHas('competition', function ($query) {
                 $query->where('status', CompetitionStatus::ACTIVE);
             })
-            ->with(['competition.groups.users', 'questions'])
+            ->with(['competition', 'questions'])
             ->get();
 
         if ($todaysQuizzes->isEmpty()) {
@@ -54,8 +54,8 @@ class CheckTodaysQuizAnswersJob implements ShouldQueue
             $totalQuestions = $quiz->questions->count();
             Log::info("Total questions: {$totalQuestions}");
 
-            // Get all users in the groups associated with this competition
-            $usersInGroups = $quiz->competition->groups->flatMap->users->unique('id');
+            // Get all users in the competition's groups and services
+            $usersInGroups = $quiz->competition->audience()->get(['users.id']);
 
             // One grouped query for all users instead of one count per user
             $answeredByUser = DB::table('user_answers')

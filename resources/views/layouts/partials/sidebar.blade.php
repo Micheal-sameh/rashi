@@ -59,6 +59,7 @@
                     'label' => 'messages.system_settings',
                     'items' => [
                         ['route' => 'settings.index', 'icon' => 'fa-cog', 'label' => 'messages.settings', 'active' => $activeRoutes['settings']],
+                        ['route' => 'services.index', 'icon' => 'fa-church', 'label' => 'messages.services', 'active' => request()->routeIs('services.*')],
                         ['route' => 'groups.index', 'icon' => 'fa-layer-group', 'label' => 'messages.groups', 'active' => $activeRoutes['groups']],
                         ['route' => 'groups.competitions', 'icon' => 'fa-project-diagram', 'label' => 'messages.groups_competitions', 'active' => request()->routeIs('groups.competitions*')],
                         ['route' => 'notifications.index', 'icon' => 'fa-bell', 'label' => 'messages.notifications', 'active' => $activeRoutes['notifications']],

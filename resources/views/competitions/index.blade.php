@@ -406,7 +406,7 @@
 
         function openCloneModal(competitionId, competitionName) {
             document.getElementById('cloneCompetitionName').textContent = competitionName;
-            document.getElementById('cloneCompetitionForm').action = `/competitions/${competitionId}/clone`;
+            document.getElementById('cloneCompetitionForm').action = `/admin/competitions/${competitionId}/clone`;
             const modal = new bootstrap.Modal(document.getElementById('cloneCompetitionModal'));
             modal.show();
         }
@@ -423,7 +423,7 @@
             submitBtn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-2"></i>{{ __("messages.uploading") }}...');
 
             $.ajax({
-                url: `/competitions/${currentCompetitionId}/upload-quizzes`,
+                url: `/admin/competitions/${currentCompetitionId}/upload-quizzes`,
                 type: 'POST',
                 data: formData,
                 processData: false,

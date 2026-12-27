@@ -86,7 +86,6 @@
                     <div class="col-12">
                         <label class="form-label fw-semibold">
                             <i class="fas fa-users me-2 text-warning"></i>{{ __('messages.select_groups') }}
-                            <span class="text-danger">*</span>
                         </label>
                         <div class="card border-0 bg-light">
                             <div class="card-body p-3" style="max-height: 300px; overflow-y: auto;" id="groupsContainer">
@@ -120,6 +119,37 @@
                             {{ __('messages.select_multiple_groups_tip') }}
                         </small>
                     </div>
+
+                    <!-- Services -->
+                    @if ($services->isNotEmpty())
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-church me-2 text-warning"></i>{{ __('messages.select_services') }}
+                            </label>
+                            <div class="card border-0 bg-light">
+                                <div class="card-body p-3" style="max-height: 300px; overflow-y: auto;">
+                                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                                        @foreach ($services as $service)
+                                            <div class="col">
+                                                <div class="group-checkbox-wrapper">
+                                                    <input class="btn-check group-checkbox" type="checkbox" name="services[]"
+                                                        value="{{ $service->id }}" id="service_{{ $service->id }}"
+                                                        {{ in_array($service->id, old('services', [])) ? 'checked' : '' }}>
+                                                    <label class="btn btn-outline-primary w-100 text-start group-label"
+                                                        for="service_{{ $service->id }}">
+                                                        <i class="fas fa-church me-2"></i>{{ $service->name }}
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-lightbulb me-1"></i>{{ __('messages.competition_audience_tip') }}
+                            </small>
+                        </div>
+                    @endif
 
                     <!-- Submit Buttons -->
                     <div class="col-12">
@@ -211,8 +241,8 @@
                                 }
                             }
 
-                            // Check if at least one group is selected
-                            const checkedGroups = document.querySelectorAll('input[name="groups[]"]:checked');
+                            // Check if at least one group or service is selected
+                            const checkedGroups = document.querySelectorAll('input[name="groups[]"]:checked, input[name="services[]"]:checked');
                             if (checkedGroups.length === 0) {
                                 e.preventDefault();
                                 alert(@json(__('messages.select_at_least_one_group')));

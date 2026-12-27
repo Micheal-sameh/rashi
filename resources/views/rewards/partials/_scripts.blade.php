@@ -37,7 +37,7 @@
             saveButton.insertAdjacentHTML('beforeend',
                 '<span class="spinner-border spinner-border-sm ms-2" aria-hidden="true"></span>');
 
-            fetch(`/rewards/${currentRewardId}/add-quantity`, {
+            fetch(`/admin/rewards/${currentRewardId}/add-quantity`, {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json',
@@ -126,7 +126,7 @@
                     badges.forEach(badge => badge.setAttribute('aria-busy', 'true'));
                     badges.forEach(badge => badge.style.opacity = '0.4');
 
-                    fetch(`/rewards/${rewardId}/${options.action}`, {
+                    fetch(`/admin/rewards/${rewardId}/${options.action}`, {
                             method: 'PUT',
                             headers: {
                                 'Content-Type': 'application/json',

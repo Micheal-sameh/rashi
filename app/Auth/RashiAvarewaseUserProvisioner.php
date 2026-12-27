@@ -2,8 +2,10 @@
 
 namespace App\Auth;
 
+use App\Enums\ServiceRole;
 use App\Exceptions\SsoProvisioningException;
 use App\Models\Group;
+use App\Models\Service;
 use App\Models\Stage;
 use App\Models\User;
 use Avarewase\SsoClient\Contracts\ProvisionsAvarewaseUsers;
@@ -21,9 +23,8 @@ use Throwable;
  * exist by those keys (e.g. legacy local accounts), and backfills
  * `avarewase_sub` on them so future logins match directly.
  *
- * Also keeps the user's stage and group memberships in sync with the SSO on
- * every login — the SSO is the source of truth for both, since rashi has no
- * UI of its own for assigning either to a user.
+ * Also keeps the user's stage, groups and services in sync with the SSO on
+ * every login — the SSO is the source of truth for all three.
  */
 class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
 {
@@ -107,6 +108,7 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
         }
 
         $this->syncGroups($user, $userInfo->raw['groups'] ?? null);
+        $this->syncServices($user, $userInfo->raw['services'] ?? null);
 
         if ($userInfo->picture) {
             $this->syncAvatarFromSso($user, $userInfo->picture);
@@ -211,5 +213,36 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
             ->all();
 
         $user->groups()->sync(array_unique(array_merge([1], $groupIds)));
+    }
+
+    /**
+     * Copies the SSO's services, and the user's role in each, onto the user.
+     * Matched by the SSO's id, so a renamed service stays the same service.
+     * No claim means the SSO does not send services to this app, so nothing
+     * changes; an empty list means the user is in none. The role describes the
+     * user's place in a service and grants nothing in rashi.
+     */
+    protected function syncServices(User $user, ?array $ssoServices): void
+    {
+        if ($ssoServices === null) {
+            return;
+        }
+
+        $memberships = [];
+        foreach ($ssoServices as $ssoService) {
+            $role = ServiceRole::tryFrom($ssoService['role'] ?? '');
+
+            if (! $role || empty($ssoService['id']) || empty($ssoService['name'])) {
+                continue;
+            }
+
+            $service = Service::query()->updateOrCreate(
+                ['sso_id' => $ssoService['id']],
+                ['name' => $ssoService['name'], 'abbreviation' => $ssoService['abbreviation'] ?? null],
+            );
+            $memberships[$service->id] = ['role' => $role->value];
+        }
+
+        $user->services()->sync($memberships);
     }
 }

@@ -52,7 +52,7 @@ class BugHuntRegressionTest extends TestCase
         $user = User::factory()->create();
         $token = Password::createToken($user);
 
-        $this->post('/auth/reset-password', [
+        $this->post('/admin/auth/reset-password', [
             'token' => $token,
             'email' => $user->email,
             'password' => 'N3w-Passw0rd!x',
@@ -101,7 +101,7 @@ class BugHuntRegressionTest extends TestCase
         $limiter = RateLimiter::limiter('login');
         $key = fn (string $uri, array $body) => $limiter(Request::create($uri, 'POST', $body))[0]->key;
 
-        foreach (['/auth/login' => 'membership_code', '/auth/forgot-password' => 'email', '/auth/reset-password' => 'email'] as $uri => $field) {
+        foreach (['/admin/auth/login' => 'membership_code', '/admin/auth/forgot-password' => 'email', '/admin/auth/reset-password' => 'email'] as $uri => $field) {
             $base = [$field => 'someone'];
 
             foreach (['refresh_token', 'access_token', $field === 'email' ? 'membership_code' : 'email'] as $noise) {
@@ -113,10 +113,10 @@ class BugHuntRegressionTest extends TestCase
     public function test_login_rate_limit_also_caps_each_ip(): void
     {
         foreach (range(1, 20) as $i) {
-            $this->post('/auth/forgot-password', ['email' => "user{$i}@example.com"])->assertStatus(302);
+            $this->post('/admin/auth/forgot-password', ['email' => "user{$i}@example.com"])->assertStatus(302);
         }
 
-        $this->post('/auth/forgot-password', ['email' => 'another@example.com'])->assertStatus(429);
+        $this->post('/admin/auth/forgot-password', ['email' => 'another@example.com'])->assertStatus(429);
     }
 
     public function test_api_user_show_returns_404_for_a_missing_user(): void
@@ -131,7 +131,7 @@ class BugHuntRegressionTest extends TestCase
     public function test_only_real_connection_failures_render_the_database_down_page(): void
     {
         $handler = app(ExceptionHandler::class);
-        $request = Request::create('/competitions');
+        $request = Request::create('/admin/competitions');
 
         $constraint = new QueryException('mysql', 'insert into x', [], new PDOException('SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry'));
         $refused = new QueryException('mysql', 'select 1', [], new PDOException('SQLSTATE[HY000] [2002] Connection refused'));
@@ -152,9 +152,9 @@ class BugHuntRegressionTest extends TestCase
         Setting::whereIn('name', ['about_us', 'terms'])->delete();
 
         foreach (['about_us', 'terms'] as $page) {
-            $this->actingAs($admin)->get("/{$page}/show")->assertOk();
-            $this->actingAs($admin)->get("/{$page}/edit")->assertOk();
-            $this->actingAs($admin)->put("/{$page}/update", ['value' => '<p>Hi</p>'])->assertRedirect();
+            $this->actingAs($admin)->get("/admin/{$page}/show")->assertOk();
+            $this->actingAs($admin)->get("/admin/{$page}/edit")->assertOk();
+            $this->actingAs($admin)->put("/admin/{$page}/update", ['value' => '<p>Hi</p>'])->assertRedirect();
             $this->assertSame('<p>Hi</p>', Setting::where('name', $page)->value('value'));
         }
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\DTOs\RewardCreateDTO;
 use App\Http\Requests\AddQuantityRequest;
 use App\Http\Requests\RewardCreateRequest;
+use App\Models\Service;
 use App\Repositories\GroupRepository;
 use App\Services\RewardService;
 
@@ -30,14 +31,17 @@ class RewardController extends Controller
     {
         $groups = $this->groupRepository->dropdown();
 
-        return view('rewards.create', compact('groups'));
+        $services = Service::orderBy('name')->get();
+
+        return view('rewards.create', compact('groups', 'services'));
     }
 
     public function store(RewardCreateRequest $request)
     {
-        $input = new RewardCreateDTO(...$request->only(
-            'name', 'quantity', 'points', 'status', 'group_id'
-        ));
+        // An unchosen group or service arrives as null, which the DTO does not take.
+        $input = new RewardCreateDTO(...array_filter($request->only(
+            'name', 'quantity', 'points', 'status', 'group_id', 'service_id'
+        ), fn ($value) => $value !== null));
 
         try {
             $reward = $this->rewardService->store($input, $request->image);

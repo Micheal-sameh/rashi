@@ -18,8 +18,10 @@ class CreateCompetitionRequest extends FormRequest
             // On update the form omits unchanged dates, so the range is checked in withValidator().
             'end_at' => ($isUpdate ? '' : 'required').'|date'.($isUpdate ? '' : '|after_or_equal:start_at'),
             'image' => 'image|mimes:png,jpg'.(! $isUpdate ? '|required' : ''),
-            'groups' => 'required|array|min:1',
+            'groups' => 'required_without:services|array',
             'groups.*' => 'required|integer|exists:groups,id',
+            'services' => 'array',
+            'services.*' => 'required|integer|exists:services,id',
         ];
     }
 

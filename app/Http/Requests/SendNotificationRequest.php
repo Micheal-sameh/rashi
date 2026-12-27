@@ -22,7 +22,8 @@ class SendNotificationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'target_type' => 'required|in:user,group',
+            'target_type' => 'required|in:user,group,service',
+            'service_id' => 'nullable|required_if:target_type,service|integer|exists:services,id',
             'user_id' => 'nullable|required_if:target_type,user|integer|exists:users,id',
             'group_id' => 'nullable|required_if:target_type,group|integer|exists:groups,id',
             'message' => 'required|string|max:1000',
@@ -43,6 +44,7 @@ class SendNotificationRequest extends FormRequest
             'user_id.exists' => 'The selected user does not exist.',
             'group_id.required_if' => 'Please select a group to send the notification to.',
             'group_id.exists' => 'The selected group does not exist.',
+            'service_id.required_if' => 'Please select a service to send the notification to.',
             'message.required' => 'Please enter a notification message.',
             'message.max' => 'The message cannot exceed 1000 characters.',
         ];

@@ -124,9 +124,9 @@ class PointsEconomyFixesTest extends TestCase
     {
         $this->actingAs($this->makeAdmin());
 
-        $this->putJson('/orders/received/999999')->assertStatus(404);
-        $this->putJson('/orders/cancel/999999')->assertStatus(404);
-        $this->putJson('/rewards/999999/cancel')->assertStatus(404);
-        $this->putJson('/rewards/999999/activate')->assertStatus(404);
+        $this->putJson('/admin/orders/received/999999')->assertStatus(404);
+        $this->putJson('/admin/orders/cancel/999999')->assertStatus(404);
+        $this->putJson('/admin/rewards/999999/cancel')->assertStatus(404);
+        $this->putJson('/admin/rewards/999999/activate')->assertStatus(404);
     }
 }

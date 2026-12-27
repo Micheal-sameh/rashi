@@ -26,8 +26,10 @@ class CompetitionRepository extends BaseRepository
                 $user = Cache::get('auth_user_'.auth()->id()) ?? auth()->user();
                 $userGroupIds = $user->groups->pluck('id') ?? [];
 
-                if ($userGroupIds->isNotEmpty()) {
-                    $query->whereHas('groups', fn ($q) => $q->whereIn('groups.id', $userGroupIds));
+                $userServiceIds = $user->services()->pluck('services.id');
+
+                if (count($userGroupIds) > 0 || $userServiceIds->isNotEmpty()) {
+                    $query->openTo($userGroupIds, $userServiceIds);
                 }
                 $query->where('status', '!=', CompetitionStatus::FINISHED)->orderBy('start_at', 'asc');
             })
@@ -75,6 +77,7 @@ class CompetitionRepository extends BaseRepository
         ]);
         $competition->addMedia($image)->toMediaCollection('competitions_images');
         $competition->groups()->sync($input->groups);
+        $competition->services()->sync($input->services);
 
         return $competition;
     }
@@ -101,6 +104,7 @@ class CompetitionRepository extends BaseRepository
         }
 
         $competition->groups()->sync($input->groups);
+        $competition->services()->sync($input->services);
 
         return $competition;
     }
@@ -233,7 +237,7 @@ class CompetitionRepository extends BaseRepository
         }
     }
 
-    public function getUsersForCompetition($competition, $groupId = null)
+    public function getUsersForCompetition($competition, $groupId = null, ?int $serviceId = null)
     {
         $query = $competition->quizzes()
             ->join('quiz_questions', 'quizzes.id', '=', 'quiz_questions.quiz_id')
@@ -247,14 +251,18 @@ class CompetitionRepository extends BaseRepository
                 ->where('user_groups.group_id', $groupId);
         }
 
+        if ($serviceId) {
+            $query->whereIn('users.id', DB::table('service_user')->where('service_id', $serviceId)->select('user_id'));
+        }
+
         return $query->orderBy('users.name')->get();
     }
 
-    public function getUsersForCompetitionById($competitionId, $groupId = null)
+    public function getUsersForCompetitionById($competitionId, $groupId = null, ?int $serviceId = null)
     {
         $competition = $this->findById($competitionId);
 
-        return $this->getUsersForCompetition($competition, $groupId);
+        return $this->getUsersForCompetition($competition, $groupId, $serviceId);
     }
 
     public function getCompetitionCounts()
@@ -270,9 +278,11 @@ class CompetitionRepository extends BaseRepository
         ];
     }
 
-    public function getByGroup($groupId)
+    /** Competitions linked to the group, to the service, or to both when both are given. */
+    public function getByGroupAndService($groupId, $serviceId)
     {
         return $this->model->query()
-            ->whereHas('groups', fn ($q) => $q->where('groups.id', $groupId));
+            ->when($groupId, fn ($q) => $q->whereHas('groups', fn ($g) => $g->where('groups.id', $groupId)))
+            ->when($serviceId, fn ($q) => $q->whereHas('services', fn ($s) => $s->where('services.id', $serviceId)));
     }
 }

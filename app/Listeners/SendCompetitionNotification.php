@@ -35,11 +35,7 @@ class SendCompetitionNotification implements ShouldQueue
         $title = __('messages.competition_activated');
         $body = __('messages.competition_activated_body', ['name' => $competition->name]);
 
-        $userIds = DB::table('user_groups')
-            ->join('competition_groups', 'competition_groups.group_id', '=', 'user_groups.group_id')
-            ->where('competition_groups.competition_id', $competition->id)
-            ->distinct()
-            ->pluck('user_groups.user_id');
+        $userIds = $competition->audience()->pluck('users.id');
 
         // Notification and recipient rows are written atomically so a queue
         // retry after a failure never leaves duplicates behind.

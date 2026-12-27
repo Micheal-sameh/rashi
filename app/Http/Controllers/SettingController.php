@@ -43,7 +43,7 @@ class SettingController extends Controller
 
     public function aboutUs()
     {
-        $route = request()->segment(1);
+        $route = request()->segment(2);
         $aboutUs = $this->settingService->contentPage($route);
 
         return view('about_us.show', compact('aboutUs', 'route'));
@@ -51,7 +51,7 @@ class SettingController extends Controller
 
     public function editAboutUs()
     {
-        $route = request()->segment(1);
+        $route = request()->segment(2);
         $aboutUs = $this->settingService->contentPage($route);
 
         return view('about_us.edit', compact('aboutUs', 'route'));
@@ -59,7 +59,7 @@ class SettingController extends Controller
 
     public function updateAboutUs(UpdateContentPageRequest $request)
     {
-        $route = request()->segment(1);
+        $route = request()->segment(2);
 
         $aboutUsSetting = $this->settingService->contentPage($route);
         $aboutUsSetting->update([
@@ -71,7 +71,7 @@ class SettingController extends Controller
 
     public function terms()
     {
-        $route = request()->segment(1);
+        $route = request()->segment(2);
         $aboutUs = $this->settingService->contentPage($route);
 
         return view('about_us.show', compact('aboutUs', 'route'));
@@ -79,7 +79,7 @@ class SettingController extends Controller
 
     public function editTerms()
     {
-        $route = request()->segment(1);
+        $route = request()->segment(2);
         $aboutUs = $this->settingService->contentPage($route);
 
         return view('about_us.edit', compact('aboutUs', 'route'));
@@ -87,7 +87,7 @@ class SettingController extends Controller
 
     public function updateTerms(UpdateContentPageRequest $request)
     {
-        $route = request()->segment(1);
+        $route = request()->segment(2);
 
         $termsSetting = $this->settingService->contentPage($route);
         $termsSetting->update([

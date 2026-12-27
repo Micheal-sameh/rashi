@@ -83,11 +83,11 @@ class LazyLoadingGuardTest extends TestCase
         foreach ([
             'users', 'users/admins', 'users/leaderboard', 'competitions', 'quizzes', 'questions', 'rewards',
             'orders', 'bonus-penalties', 'bonus-penalties/pending', 'point-transfers', 'groups',
-            'groups/competitions', 'notifications', 'info-videos', 'audit-logs', 'user-history?search='.$admin->name,
+            'groups/competitions', 'services', 'notifications', 'info-videos', 'audit-logs', 'user-history?search='.$admin->name,
             'users/'.$admin->id.'/show', 'competitions/'.$competition->id.'/user-answers',
             'competitions/'.$competition->id.'/quizzes-flowchart', 'bonus-penalties/'.BonusPenalty::first()->id,
         ] as $path) {
-            $this->get('/'.$path)->assertSuccessful();
+            $this->get('/admin/'.$path)->assertSuccessful();
         }
 
         Sanctum::actingAs(User::first(), ['*']);

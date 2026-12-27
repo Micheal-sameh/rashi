@@ -39,12 +39,12 @@
         <div class="card rounded-4 shadow-soft mb-4">
             <div class="card-body">
                 <div class="row g-3">
-                    <div class="col-md-6">
+                    <div class="{{ $services->isNotEmpty() ? 'col-md-4' : 'col-md-6' }}">
                         <label class="rs-label-md">{{ __('messages.filter_by_name') }}</label>
                         <input type="text" id="nameFilter" class="form-control"
                             placeholder="{{ __('messages.filter_by_name') }}" value="{{ request('name') }}">
                     </div>
-                    <div class="col-md-6">
+                    <div class="{{ $services->isNotEmpty() ? 'col-md-4' : 'col-md-6' }}">
                         <label class="rs-label-md">{{ __('messages.groups') }}</label>
                         <select id="groupFilter" class="form-select">
                             <option value="">{{ __('messages.groups') }}</option>
@@ -53,6 +53,17 @@
                             @endforeach
                         </select>
                     </div>
+                    @if ($services->isNotEmpty())
+                        <div class="col-md-4">
+                            <label class="rs-label-md">{{ __('messages.services') }}</label>
+                            <select id="serviceFilter" class="form-select">
+                                <option value="">{{ __('messages.all_services') }}</option>
+                                @foreach ($services as $service)
+                                    <option value="{{ $service->id }}" @selected(request('service_id') == $service->id)>{{ $service->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -198,6 +209,7 @@
         });
 
         document.getElementById('groupFilter').addEventListener('change', applyFilters);
+        document.getElementById('serviceFilter')?.addEventListener('change', applyFilters);
 
         function applySort(column) {
             if (currentSortBy === column) {
@@ -216,6 +228,8 @@
 
             if (name) query.append('name', name);
             if (group) query.append('group_id', group);
+            const service = document.getElementById('serviceFilter')?.value;
+            if (service) query.append('service_id', service);
             if (currentSortBy) {
                 query.append('sort_by', currentSortBy);
                 query.append('direction', currentSortDirection);

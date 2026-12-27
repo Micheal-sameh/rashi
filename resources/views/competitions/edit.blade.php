@@ -78,6 +78,29 @@
                         </div>
                     </div>
 
+                    @if ($services->isNotEmpty())
+                        <div class="mt-3">
+                            <label class="form-label">{{ __('messages.select_services') }}</label>
+                            <div class="border rounded-3 p-3 bg-light" style="max-height: 280px; overflow-y: auto;">
+                                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-2">
+                                    @foreach ($services as $service)
+                                        <div class="col">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="services[]"
+                                                    value="{{ $service->id }}" id="service_{{ $service->id }}"
+                                                    {{ $competition->services->contains($service->id) ? 'checked' : '' }}>
+                                                <label class="form-check-label" for="service_{{ $service->id }}">
+                                                    {{ $service->name }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ __('messages.competition_audience_tip') }}</small>
+                        </div>
+                    @endif
+
                     <!-- Actions -->
                     <div class="mt-4 d-flex justify-content-between">
                         <a href="{{ route('competitions.index') }}" class="btn btn-secondary">

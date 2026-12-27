@@ -36,6 +36,34 @@ class Competition extends Model implements HasMedia
         return $this->belongsToMany(Group::class, 'competition_groups')->withTimestamps();
     }
 
+    /** @return BelongsToMany<Service, $this> */
+    public function services(): BelongsToMany
+    {
+        return $this->belongsToMany(Service::class, 'competition_services')->withTimestamps();
+    }
+
+    /**
+     * Competitions meant for someone in these groups or services: matching any
+     * one of them is enough.
+     */
+    public function scopeOpenTo(Builder $query, iterable $groupIds, iterable $serviceIds): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->whereHas('groups', fn ($g) => $g->whereIn('groups.id', $groupIds))
+            ->orWhereHas('services', fn ($s) => $s->whereIn('services.id', $serviceIds)));
+    }
+
+    /** Everyone in any of the competition's groups or services. */
+    public function audience(): Builder
+    {
+        $groupIds = $this->groups()->pluck('groups.id');
+        $serviceIds = $this->services()->pluck('services.id');
+
+        return User::query()->where(fn (Builder $q) => $q
+            ->whereHas('groups', fn ($g) => $g->whereIn('groups.id', $groupIds))
+            ->orWhereHas('services', fn ($s) => $s->whereIn('services.id', $serviceIds)));
+    }
+
     /** @return HasMany<Quiz, $this> */
     public function quizzes(): HasMany
     {

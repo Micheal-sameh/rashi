@@ -42,6 +42,10 @@
                         <div class="fw-semibold">{{ $user->email }}</div>
                     </div>
                     <div class="col-md-4">
+                        @if ($services->isNotEmpty())
+                            <p class="rs-label-md mb-1">{{ __('messages.services') }}</p>
+                            <p>{{ $services->map(fn ($s) => $s->name.' ('.__('messages.service_role_'.$s->pivot->role).')')->join(', ') }}</p>
+                        @endif
                         <p class="rs-label-md mb-1">{{ __('messages.groups') }}</p>
                         <div class="fw-semibold">
                             <span id="userGroupsText">

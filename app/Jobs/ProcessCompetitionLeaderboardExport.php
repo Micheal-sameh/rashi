@@ -32,7 +32,8 @@ class ProcessCompetitionLeaderboardExport implements ShouldQueue
     public function __construct(
         protected int $competitionId,
         protected array $userIds = [],
-        protected $groupId = null
+        protected $groupId = null,
+        protected $serviceId = null
     ) {
         $this->onQueue(config('queue.exports'));
     }
@@ -56,7 +57,8 @@ class ProcessCompetitionLeaderboardExport implements ShouldQueue
         $leaderboardData = $competitionService->getLeaderboardExportData(
             $this->competitionId,
             $this->userIds,
-            $this->groupId
+            $this->groupId,
+            $this->serviceId
         );
 
         $competition = $leaderboardData['competition'];
@@ -100,6 +102,10 @@ class ProcessCompetitionLeaderboardExport implements ShouldQueue
             });
         }
 
+        if ($this->serviceId) {
+            $adminQuery->whereHas('services', fn ($query) => $query->where('services.id', $this->serviceId));
+        }
+
         $adminEmails = $adminQuery->pluck('email')->filter()->unique()->values();
 
         if ($adminEmails->isEmpty()) {
@@ -113,7 +119,7 @@ class ProcessCompetitionLeaderboardExport implements ShouldQueue
         }
 
         // Recipients already emailed by a previous attempt of this job are skipped.
-        $cacheKey = 'leaderboard_export_sent:'.($this->job?->uuid() ?? hash('sha256', $this->competitionId.'|'.$groupId.'|'.implode(',', $this->userIds)));
+        $cacheKey = 'leaderboard_export_sent:'.($this->job?->uuid() ?? hash('sha256', $this->competitionId.'|'.$groupId.'|'.$this->serviceId.'|'.implode(',', $this->userIds)));
         $sent = Cache::get($cacheKey, []);
 
         foreach ($adminEmails as $email) {

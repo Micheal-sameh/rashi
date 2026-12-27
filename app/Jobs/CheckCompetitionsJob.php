@@ -39,15 +39,15 @@ class CheckCompetitionsJob implements ShouldQueue
 
         // Get active competitions
         $activeCompetitions = Competition::where('status', CompetitionStatus::ACTIVE)
-            ->with(['quizzes.questions', 'groups.users'])
+            ->with(['quizzes.questions'])
             ->get();
         Log::info('Active competitions: '.$activeCompetitions->count());
 
         foreach ($activeCompetitions as $competition) {
             Log::info("Checking competition: {$competition->id}");
 
-            // Get all users in the groups associated with this competition
-            $usersInGroups = $competition->groups->flatMap->users->unique('id');
+            // Get all users in the competition's groups and services
+            $usersInGroups = $competition->audience()->get(['users.id']);
 
             $totalQuestions = $competition->quizzes->sum(fn ($quiz) => $quiz->questions->count());
             Log::info("Total questions in competition: {$totalQuestions}");

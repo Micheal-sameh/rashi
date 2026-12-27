@@ -13,7 +13,12 @@
                                                 <div>
                                                     <h6 class="fw-bold mb-1">{{ $reward->name }}</h6>
                                                     <small class="text-muted">#{{ $reward->id }}</small></br>
-                                                    <small class="text-muted">{{ __('messages.group_label') }} {{ $reward->group->name }}</small>
+                                                    @if ($reward->group)
+                                                        <small class="text-muted d-block">{{ __('messages.group_label') }} {{ $reward->group->name }}</small>
+                                                    @endif
+                                                    @if ($reward->service)
+                                                        <small class="text-muted d-block">{{ __('messages.service') }}: {{ $reward->service->name }}</small>
+                                                    @endif
                                                 </div>
                                                 @include('rewards._status_badge', ['reward' => $reward, 'badgeId' => 'status-badge-mobile-' . $reward->id])
                                             </div>

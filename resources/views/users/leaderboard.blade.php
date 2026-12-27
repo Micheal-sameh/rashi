@@ -25,6 +25,19 @@
                             @endforeach
                         </select>
                     </div>
+                    @if ($services->isNotEmpty())
+                        <div class="col-md-4">
+                            <label for="service_id" class="rs-label-md">{{ __('messages.service') }}</label>
+                            <select name="service_id" id="service_id" class="form-select">
+                                <option value="">{{ __('messages.all_services') }}</option>
+                                @foreach($services as $service)
+                                    <option value="{{ $service->id }}" {{ request('service_id') == $service->id ? 'selected' : '' }}>
+                                        {{ $service->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                     <div class="col-md-2 d-flex align-items-end">
                         <button type="submit" class="btn btn-primary w-100">{{ __('messages.filter') }}</button>
                     </div>

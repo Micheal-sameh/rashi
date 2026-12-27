@@ -11,6 +11,8 @@ class UsersFilterDTO extends DTO
 
     public ?int $group_id;
 
+    public ?int $service_id;
+
     public ?string $sort_by;
 
     public ?string $direction;
@@ -18,6 +20,7 @@ class UsersFilterDTO extends DTO
     public function __construct(
         string $name = parent::STRING,
         int $group_id = parent::INT,
+        int $service_id = parent::INT,
         string $sort_by = parent::STRING,
         string $direction = parent::STRING,
     ) {

@@ -73,7 +73,7 @@ class GroupController extends Controller
     public function competitions()
     {
         $groupId = request()->integer('group_id');
-        $viewData = $this->groupService->getCompetitionsFlowchartData($groupId);
+        $viewData = $this->groupService->getCompetitionsFlowchartData($groupId, request()->integer('service_id'));
 
         return view('groups.competitions', $viewData);
     }
@@ -82,10 +82,11 @@ class GroupController extends Controller
     {
         $groupId = request()->integer('group_id');
 
-        abort_unless($groupId, 422, 'Group is required');
+        $serviceId = request()->integer('service_id');
 
-        $viewData = $this->groupService->getCompetitionsFlowchartPdfData($groupId);
-        $selectedGroup = $viewData['selectedGroup'];
+        abort_unless($groupId || $serviceId, 422, 'Group or service is required');
+
+        $viewData = $this->groupService->getCompetitionsFlowchartPdfData($groupId, $serviceId);
 
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
@@ -97,7 +98,7 @@ class GroupController extends Controller
         $mpdf->WriteHTML($html);
 
         $pdfContent = $mpdf->Output('', \Mpdf\Output\Destination::STRING_RETURN);
-        $downloadName = Str::slug(($selectedGroup?->name ?? 'group').'-competitions-flowchart');
+        $downloadName = Str::slug(($viewData['selectionName'] ?: 'group').'-competitions-flowchart');
 
         return response($pdfContent, 200, [
             'Content-Type' => 'application/pdf',

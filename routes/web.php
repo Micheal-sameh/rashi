@@ -16,6 +16,7 @@ use App\Http\Controllers\PointTransferController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuizQuestionController;
 use App\Http\Controllers\RewardController;
+use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SocialMediaController;
 use App\Http\Controllers\UserController;
@@ -46,9 +47,11 @@ Route::middleware(['auth', 'role:admin'])->get('/oauth2callback', function () {
     return 'No authorization code received';
 });
 
-Route::get('/', function () {
-    return view('landing');
-})->name('landing');
+// The root opens the web app.
+Route::get('/', fn () => redirect()->route('webapp'));
+
+// The admin dashboard. Signing in and the admin check happen on the page it opens.
+Route::get('/admin', fn () => redirect()->route('competitions.index'));
 
 Route::get('/manifest.webmanifest', function () {
     $logoUrl = Cache::remember('app_logo_url', 3600, function () {
@@ -112,13 +115,18 @@ Route::group(['middleware' => ['setlocale']], function () {
         return redirect()->back();
     })->whereIn('lang', ['en', 'ar'])->name('lang.switch');
 
-    Route::prefix('auth')->group(function () {
+    // The SSO has this callback address registered, so it does not move under /admin.
+    Route::get('/auth/login/avarewase/callback', [AvarewaseSsoController::class, 'callback'])->name('avarewase.callback');
+
+    // Old bookmarks of the sign-in page.
+    Route::get('/auth/login', fn () => redirect()->route('loginPage'));
+
+    Route::prefix('admin/auth')->group(function () {
         Route::get('/login', [AuthController::class, 'loginPage'])->name('loginPage');
         Route::post('/login', [AuthController::class, 'login'])->name('login')->middleware('throttle:login');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
         Route::get('/login/avarewase', [AvarewaseSsoController::class, 'redirect'])->name('avarewase.login');
-        Route::get('/login/avarewase/callback', [AvarewaseSsoController::class, 'callback'])->name('avarewase.callback');
 
         // Password Reset Routes
         Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
@@ -127,7 +135,17 @@ Route::group(['middleware' => ['setlocale']], function () {
         Route::post('/reset-password', [ForgotPasswordController::class, 'reset'])->name('password.update')->middleware('throttle:login');
     });
 
-    Route::middleware(['auth', 'role:admin'])->group(function () {
+    // Dashboard addresses from before it moved under /admin: bookmarks, cards already
+    // saved to a wallet, and the page remembered by a sign-in that was under way.
+    Route::get('/{section}/{rest?}', fn () => redirect()->to(
+        url('admin/'.request()->path()).(request()->getQueryString() ? '?'.request()->getQueryString() : '')
+    ))->where([
+        'section' => 'users|competitions|quizzes|questions|settings|services|groups|rewards|orders|bonus-penalties|point-transfers|notifications|about_us|terms|audit-logs|social-media|info-videos|families|user-history',
+        'rest' => '.*',
+    ]);
+
+    // The dashboard.
+    Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
         Route::prefix('users')->group(function () {
             Route::get('/', [UserController::class, 'index'])->name('users.index');
             Route::get('/admins', [UserController::class, 'admins'])->name('users.admins');
@@ -180,6 +198,11 @@ Route::group(['middleware' => ['setlocale']], function () {
             Route::get('/', [SettingController::class, 'index'])->name('settings.index');
             Route::put('/', [SettingController::class, 'update'])->name('settings.update');
             Route::post('/delete-all-tokens', [SettingController::class, 'deleteAllTokens'])->name('settings.deleteAllTokens');
+        });
+
+        Route::prefix('services')->group(function () {
+            Route::get('/', [ServiceController::class, 'index'])->name('services.index');
+            Route::get('/{id}', [ServiceController::class, 'show'])->name('services.show');
         });
 
         Route::prefix('groups')->group(function () {

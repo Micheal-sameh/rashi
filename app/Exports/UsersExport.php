@@ -40,6 +40,13 @@ class UsersExport implements FromQuery, WithHeadings, WithMapping, WithStyles
                     ->select('user_id'));
         }
 
+        if ($this->filters->service_id) {
+            $query->whereIn('users.id',
+                \Illuminate\Support\Facades\DB::table('service_user')
+                    ->where('service_id', $this->filters->service_id)
+                    ->select('user_id'));
+        }
+
         // Apply sorting
         if ($this->filters->sort_by) {
             $direction = $this->filters->direction ?: 'asc';

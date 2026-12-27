@@ -30,10 +30,12 @@ class CanBuyRewardRule implements ValidationRule
         }
 
         $quantity = (int) $value;
-        // Same scoping as the API reward listing: users with groups may only
-        // buy rewards that belong to one of their groups.
+        // Same scoping as the API reward listing: users with groups or services may
+        // only buy rewards that belong to one of them.
         $userGroupIds = auth()->user()?->groups()->pluck('groups.id') ?? collect();
-        if ($userGroupIds->isNotEmpty() && ! $userGroupIds->contains($reward->group_id)) {
+        $userServiceIds = auth()->user()?->services()->pluck('services.id') ?? collect();
+        if (($userGroupIds->isNotEmpty() || $userServiceIds->isNotEmpty())
+            && ! $reward->newQuery()->whereKey($reward->id)->forMember($userGroupIds, $userServiceIds)->exists()) {
             $fail(__('messages.not_found'));
 
             return;

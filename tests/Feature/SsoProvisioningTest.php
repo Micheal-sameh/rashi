@@ -99,4 +99,30 @@ class SsoProvisioningTest extends TestCase
         $this->assertNull(app(RashiAvarewaseUserProvisioner::class)
             ->findLocalUser($this->info(['email' => 'admin@example.com', 'membership_code' => null])));
     }
+
+    public function test_services_follow_the_sso(): void
+    {
+        $provisioner = app(RashiAvarewaseUserProvisioner::class);
+        $sub = 'sub-services';
+        $code = 'E9C9F9NR1';
+        $login = fn (array $claims) => $provisioner->resolve($this->info($claims + ['sub' => $sub, 'membership_code' => $code]));
+        $service = ['id' => 7, 'name' => 'Primary', 'abbreviation' => 'PRI', 'role' => 'student'];
+        $roles = fn (User $user) => $user->services()->get()->mapWithKeys(fn ($s) => [$s->name => $s->pivot->role])->all();
+
+        $user = $login(['services' => [$service, ['id' => 8, 'name' => 'Odd', 'role' => 'owner']]]);
+        $this->assertSame(['Primary' => 'student'], $roles($user), 'an unknown role is skipped');
+        $this->assertFalse($user->hasRole('admin'));
+
+        // Renamed in the SSO and the member now serves in it: still one service.
+        $login(['services' => [['name' => 'Primary Boys', 'role' => 'servant'] + $service]]);
+        $this->assertSame(['Primary Boys' => 'servant'], $roles($user));
+        $this->assertDatabaseCount('services', 1);
+        $this->assertFalse($user->fresh()->hasRole('admin'), 'serving grants nothing in rashi');
+
+        $login([]);
+        $this->assertSame(['Primary Boys' => 'servant'], $roles($user), 'no claim changes nothing');
+
+        $login(['services' => []]);
+        $this->assertSame([], $roles($user));
+    }
 }

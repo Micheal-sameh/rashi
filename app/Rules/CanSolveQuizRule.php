@@ -34,7 +34,7 @@ class CanSolveQuizRule implements ValidationRule
         }
 
         // Points only come from running competitions the user takes part in
-        // (same group scoping as the API competition listing).
+        // (same scoping as the API competition listing).
         $competition = $quiz->competition;
         if (! $competition || (int) $competition->status !== CompetitionStatus::ACTIVE) {
             $fail(__('messages.this_quiz_is_no_longer_available_to_solve'));
@@ -43,8 +43,9 @@ class CanSolveQuizRule implements ValidationRule
         }
 
         $userGroupIds = auth()->user()?->groups()->pluck('groups.id') ?? collect();
-        if ($userGroupIds->isNotEmpty()
-            && ! $competition->groups()->whereIn('groups.id', $userGroupIds)->exists()) {
+        $userServiceIds = auth()->user()?->services()->pluck('services.id') ?? collect();
+        if (($userGroupIds->isNotEmpty() || $userServiceIds->isNotEmpty())
+            && ! $competition->newQuery()->whereKey($competition->id)->openTo($userGroupIds, $userServiceIds)->exists()) {
             $fail(__('messages.this_quiz_is_no_longer_available_to_solve'));
         }
     }

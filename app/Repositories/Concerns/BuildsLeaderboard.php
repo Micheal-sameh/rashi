@@ -15,10 +15,10 @@ trait BuildsLeaderboard
     /**
      * @param  bool  $all  web only: every member instead of one page (PDF export)
      */
-    public function leaderboard($groupId = null, bool $all = false)
+    public function leaderboard($groupId = null, bool $all = false, ?int $serviceId = null)
     {
         if (! request()->is('api/*')) {
-            return $this->webLeaderboard($groupId, $all);
+            return $this->webLeaderboard($groupId, $all, $serviceId);
         }
 
         [$whereClause, $bindings] = $this->apiLeaderboardFilter($groupId);
@@ -128,13 +128,15 @@ trait BuildsLeaderboard
         return $ranks;
     }
 
-    private function webLeaderboard($groupId, bool $all)
+    private function webLeaderboard($groupId, bool $all, ?int $serviceId)
     {
-        $targetGroupId = $groupId ?? 1;
+        // With nothing chosen, group 1 (everyone). A service alone is not narrowed to a group.
+        $targetGroupId = $groupId ?? ($serviceId ? null : 1);
 
         $query = $this->model->query()
             ->select('id', 'name', 'email', 'membership_code', 'score', 'points')
-            ->whereHas('groups', fn ($g) => $g->where('group_id', $targetGroupId))
+            ->when($targetGroupId, fn ($q) => $q->whereHas('groups', fn ($g) => $g->where('group_id', $targetGroupId)))
+            ->when($serviceId, fn ($q) => $q->whereHas('services', fn ($s) => $s->where('services.id', $serviceId)))
             ->orderBy('score', 'desc')
             ->orderBy('id'); // tie-breaker: keeps pages stable
 

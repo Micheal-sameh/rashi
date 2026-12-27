@@ -4,7 +4,7 @@
     <div class="container-fluid px-4">
         <x-page-header icon="fa-users" :title="__('messages.competitions') . ': ' . $competition->name">
             <x-slot:actions>
-                <a href="{{ route('competitions.leaderboard.export', array_merge(['id' => $competition->id], request()->only(['user_ids', 'group_id']))) }}" class="btn btn-primary">
+                <a href="{{ route('competitions.leaderboard.export', array_merge(['id' => $competition->id], request()->only(['user_ids', 'group_id', 'service_id']))) }}" class="btn btn-primary">
                     <i class="fa fa-download me-1"></i> {{ __('messages.export_leaderboard_pdf') }}
                 </a>
                 <a href="{{ route('competitions.index') }}" class="btn btn-secondary">
@@ -28,15 +28,32 @@
                             @endforeach
                         </select>
                     </div>
+                    @php
+                        $services = \App\Models\Service::orderBy('name')->get();
+                    @endphp
+                    @if ($services->isNotEmpty())
+                        <div class="col-md-4">
+                            <label for="service_id" class="form-label">{{ __('messages.service') }}</label>
+                            <select name="service_id" id="service_id" class="form-select">
+                                <option value="">{{ __('messages.all_services') }}</option>
+                                @foreach($services as $service)
+                                    <option value="{{ $service->id }}" {{ request('service_id') == $service->id ? 'selected' : '' }}>
+                                        {{ $service->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                     <div class="col-md-6">
                         <label for="user_ids" class="form-label">{{ __('messages.select_users') }}</label>
                         <select name="user_ids[]" id="user_ids" class="form-select" multiple>
                             @foreach($users as $user)
                                 @php
-                                    $fullUser = \App\Models\User::with('groups')->find($user->id);
+                                    $fullUser = \App\Models\User::with('groups', 'services')->find($user->id);
                                     $groupIds = $fullUser ? $fullUser->groups->pluck('id')->toArray() : [];
                                 @endphp
                                 <option value="{{ $user->id }}"
+                                    data-services="{{ json_encode($fullUser ? $fullUser->services->pluck('id') : []) }}"
                                     data-groups="{{ json_encode($groupIds) }}"
                                     {{ in_array($user->id, request('user_ids', [])) ? 'selected' : '' }}>
                                     {{ $user->name }}
@@ -145,26 +162,22 @@
             const userSelect = document.getElementById('user_ids');
             const allOptions = Array.from(userSelect.options);
 
-            groupSelect.addEventListener('change', function() {
-                const selectedGroupId = this.value;
+            const serviceSelect = document.getElementById('service_id');
 
-                // Clear current options
+            // Show the users in the chosen group and service.
+            function filterUsers() {
+                const matches = (option, key, id) => !id || JSON.parse(option.dataset[key] || '[]').includes(parseInt(id));
+
                 userSelect.innerHTML = '';
-
-                // Filter and add options based on selected group
                 allOptions.forEach(option => {
-                    if (!selectedGroupId) {
-                        // Show all users if no group selected
+                    if (matches(option, 'groups', groupSelect.value) && matches(option, 'services', serviceSelect?.value)) {
                         userSelect.appendChild(option.cloneNode(true));
-                    } else {
-                        // Check if user belongs to selected group
-                        const userGroups = JSON.parse(option.dataset.groups || '[]');
-                        if (userGroups.includes(parseInt(selectedGroupId))) {
-                            userSelect.appendChild(option.cloneNode(true));
-                        }
                     }
                 });
-            });
+            }
+
+            groupSelect.addEventListener('change', filterUsers);
+            serviceSelect?.addEventListener('change', filterUsers);
         });
     </script>
     @endpush

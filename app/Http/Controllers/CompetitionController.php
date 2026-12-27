@@ -9,6 +9,7 @@ use App\Exports\CompetitionExport;
 use App\Exports\QuizExampleExport;
 use App\Http\Requests\CreateCompetitionRequest;
 use App\Http\Requests\UploadQuizzesRequest;
+use App\Models\Service;
 use App\Repositories\GroupRepository;
 use App\Services\CompetitionExportService;
 use App\Services\CompetitionService;
@@ -37,14 +38,17 @@ class CompetitionController extends Controller
     {
         $groups = $this->groupRepository->dropdown();
 
-        return view('competitions.create', compact('groups'));
+        $services = Service::orderBy('name')->get();
+
+        return view('competitions.create', compact('groups', 'services'));
     }
 
     public function store(CreateCompetitionRequest $request)
     {
-        $input = new CompetitionCreateDTO(...$request->only(
-            'name', 'start_at', 'end_at', 'groups'
-        ));
+        $input = new CompetitionCreateDTO(...$request->only('name', 'start_at', 'end_at'),
+            groups: $request->input('groups', []),
+            services: $request->input('services', []),
+        );
 
         $this->competitionService->store($input, $request->image);
 
@@ -53,17 +57,20 @@ class CompetitionController extends Controller
 
     public function edit($id)
     {
-        $competition = $this->competitionService->show($id)->load('groups', 'media');
+        $competition = $this->competitionService->show($id)->load('groups', 'services', 'media');
         $groups = $this->groupRepository->dropdown();
 
-        return view('competitions.edit', compact('competition', 'groups'));
+        $services = Service::orderBy('name')->get();
+
+        return view('competitions.edit', compact('competition', 'groups', 'services'));
     }
 
     public function update($id, CreateCompetitionRequest $request)
     {
-        $input = new CompetitionCreateDTO(...$request->only(
-            'name', 'start_at', 'end_at', 'groups'
-        ));
+        $input = new CompetitionCreateDTO(...$request->only('name', 'start_at', 'end_at'),
+            groups: $request->input('groups', []),
+            services: $request->input('services', []),
+        );
 
         $this->competitionService->update($id, $input, $request->image);
 
@@ -99,7 +106,7 @@ class CompetitionController extends Controller
         $userIds = request('user_ids', []);
         $groupId = request('group_id');
 
-        $viewData = $this->competitionService->getUserAnswersViewData($id, $userIds, $groupId);
+        $viewData = $this->competitionService->getUserAnswersViewData($id, $userIds, $groupId, request()->integer('service_id') ?: null);
 
         return view('competitions.user-answers', $viewData);
     }
@@ -116,7 +123,7 @@ class CompetitionController extends Controller
 
     public function exportLeaderboard($id)
     {
-        $pdf = $this->competitionExportService->exportLeaderboardPdf($id, request('user_ids', []), request('group_id'));
+        $pdf = $this->competitionExportService->exportLeaderboardPdf($id, request('user_ids', []), request('group_id'), request()->integer('service_id') ?: null);
 
         return response($pdf['content'], 200, [
             'Content-Type' => 'application/pdf',

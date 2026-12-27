@@ -29,9 +29,9 @@ class CompetitionExportService
      *
      * @return array{content: string, filename: string}
      */
-    public function exportLeaderboardPdf($competitionId, array $userIds = [], $groupId = null): array
+    public function exportLeaderboardPdf($competitionId, array $userIds = [], $groupId = null, ?int $serviceId = null): array
     {
-        $data = $this->competitionService->getLeaderboardExportData($competitionId, $userIds, $groupId);
+        $data = $this->competitionService->getLeaderboardExportData($competitionId, $userIds, $groupId, $serviceId);
         $competition = $data['competition'];
 
         $html = view('competitions.leaderboard_pdf', [
@@ -44,7 +44,7 @@ class CompetitionExportService
         $mpdf = new Mpdf(['mode' => 'utf-8', 'format' => 'A4', 'default_font' => 'arial']);
         $mpdf->WriteHTML($html);
 
-        ProcessCompetitionLeaderboardExport::dispatch($competition->id, $data['userIds'], $groupId);
+        ProcessCompetitionLeaderboardExport::dispatch($competition->id, $data['userIds'], $groupId, $serviceId);
 
         return [
             'content' => $mpdf->Output('', Destination::STRING_RETURN),

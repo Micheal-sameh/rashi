@@ -6,6 +6,7 @@ namespace App\Models;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -59,6 +60,12 @@ class User extends Authenticatable implements HasMedia
     public function groups()
     {
         return $this->belongsToMany(Group::class, 'user_groups')->withTimestamps();
+    }
+
+    /** @return BelongsToMany<Service, $this> */
+    public function services(): BelongsToMany
+    {
+        return $this->belongsToMany(Service::class, 'service_user')->withPivot('role')->withTimestamps();
     }
 
     public function stage()
@@ -128,7 +135,7 @@ class User extends Authenticatable implements HasMedia
     /** Encoded in the wallet card QR code: opens the add/deduct points form for this member. */
     public function pointsUrl(): string
     {
-        return rtrim((string) config('app.url'), '/').'/bonus-penalties/create?card='.$this->cardCode();
+        return rtrim((string) config('app.url'), '/').'/admin/bonus-penalties/create?card='.$this->cardCode();
     }
 
     /** Random code that identifies this member on their card, so the QR never shows the database id. */

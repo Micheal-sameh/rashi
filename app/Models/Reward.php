@@ -18,6 +18,7 @@ class Reward extends Model implements HasMedia
         'status',
         'points',
         'group_id',
+        'service_id',
     ];
 
     protected $mediaAttributes = [
@@ -26,6 +27,19 @@ class Reward extends Model implements HasMedia
     public function group()
     {
         return $this->belongsTo(Group::class);
+    }
+
+    public function service()
+    {
+        return $this->belongsTo(Service::class);
+    }
+
+    /** Rewards for someone in these groups or services: matching either is enough. */
+    public function scopeForMember($query, iterable $groupIds, iterable $serviceIds)
+    {
+        return $query->where(fn ($q) => $q
+            ->whereIn('group_id', $groupIds)
+            ->orWhereIn('service_id', $serviceIds));
     }
 
     public function orders()

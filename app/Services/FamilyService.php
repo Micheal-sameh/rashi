@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\BonusPenaltyStatus;
 use App\Enums\BonusPenaltyType;
 use App\Enums\OrderStatus;
+use App\Models\Quiz;
 use App\Models\User;
 use App\Repositories\UserRepository;
 use Illuminate\Support\Facades\DB;
@@ -82,7 +83,8 @@ class FamilyService
 
             // Calculate total quizzes for user's groups
             $totalQuizzes = collect($userGroupIds)
-                ->sum(fn ($gid) => $groupQuizCounts[$gid] ?? 0);
+                ->sum(fn ($gid) => $groupQuizCounts[$gid] ?? 0)
+                + $this->countServiceOnlyQuizzes($member, $userGroupIds);
 
             // Filter groups - exclude General
             $groups = $member->groups->filter(fn ($g) => $g->name !== 'General');
@@ -253,6 +255,16 @@ class FamilyService
             FROM ranked_comp
             WHERE rn = 1
         ", $memberIds);
+    }
+
+    /** Quizzes a member takes part in through a service and not through any of their groups. */
+    private function countServiceOnlyQuizzes(User $member, array $groupIds): int
+    {
+        return Quiz::query()
+            ->whereHas('competition', fn ($c) => $c
+                ->whereHas('services', fn ($s) => $s->whereIn('services.id', $member->services()->pluck('services.id')))
+                ->whereDoesntHave('groups', fn ($g) => $g->whereIn('groups.id', $groupIds)))
+            ->count();
     }
 
     /**

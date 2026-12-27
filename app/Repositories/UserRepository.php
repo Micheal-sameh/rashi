@@ -31,6 +31,9 @@ class UserRepository extends BaseRepository
                 )
                 ->when(isset($input->group_id), fn ($q) => $q->whereIn('users.id',
                     DB::table('user_groups')->where('group_id', $input->group_id)->select('user_id')
+                ))
+                ->when(isset($input->service_id), fn ($q) => $q->whereIn('users.id',
+                    DB::table('service_user')->where('service_id', $input->service_id)->select('user_id')
                 ));
         })
             ->orderBy($input->sort_by ?? 'name', $input->direction ?? 'asc');

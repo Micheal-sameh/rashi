@@ -55,12 +55,18 @@
                                                 </span>
                                             </td>
                                             <td class="py-3">
+                                                @if ($reward->service)
+                                                    <span class="badge bg-primary-subtle text-primary px-3 py-2">
+                                                        <i class="fa fa-church me-1"></i>
+                                                        {{ $reward->service->name }}
+                                                    </span>
+                                                @endif
                                                 @if ($reward->group)
                                                     <span class="badge bg-secondary-subtle text-secondary px-3 py-2">
                                                         <i class="fa fa-users me-1"></i>
                                                         {{ $reward->group->name }}
                                                     </span>
-                                                @else
+                                                @elseif (! $reward->service)
                                                     <span class="text-muted">—</span>
                                                 @endif
                                             </td>

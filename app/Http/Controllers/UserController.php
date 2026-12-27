@@ -8,6 +8,7 @@ use App\Http\Requests\LeaderBoardRequest;
 use App\Http\Requests\UpdateUserGroupRequest;
 use App\Http\Requests\UpdateUserRoleRequest;
 use App\Http\Resources\UserResource;
+use App\Models\Service;
 use App\Repositories\GroupRepository;
 use App\Repositories\PointHistoryRepository;
 use App\Services\UserService;
@@ -28,7 +29,7 @@ class UserController extends Controller
     public function index(Request $request)
     {
         $input = new UsersFilterDTO(...$request->only(
-            'name', 'group_id', 'sort_by', 'direction'
+            'name', 'group_id', 'service_id', 'sort_by', 'direction'
         ));
         $users = $this->userService->index($input);
         $groups = $this->groupRepository->dropdown();
@@ -40,7 +41,9 @@ class UserController extends Controller
             return view('users.user-table', compact('users'))->render();
         }
 
-        return view('users.index', compact('users', 'groups', 'totalUsers', 'totalFamilies'));
+        $services = Service::orderBy('name')->get();
+
+        return view('users.index', compact('users', 'groups', 'services', 'totalUsers', 'totalFamilies'));
     }
 
     public function admins(Request $request)
@@ -57,7 +60,9 @@ class UserController extends Controller
         $groups = $this->groupRepository->dropdown();
         $roles = Role::pluck('name');
 
-        return view('users.show', compact('user', 'points', 'groups', 'roles'));
+        $services = $user->services()->orderBy('name')->get();
+
+        return view('users.show', compact('user', 'points', 'groups', 'services', 'roles'));
     }
 
     public function updateGroups(UpdateUserGroupRequest $request, $id)
@@ -77,15 +82,16 @@ class UserController extends Controller
 
     public function leaderboard(LeaderBoardRequest $request)
     {
-        $users = $this->userService->leaderboard($request->group_id);
+        $users = $this->userService->leaderboard($request->group_id, serviceId: $request->integer('service_id') ?: null);
         $groups = $this->groupRepository->dropdown();
+        $services = Service::orderBy('name')->get();
 
-        return view('users.leaderboard', compact('users', 'groups'));
+        return view('users.leaderboard', compact('users', 'groups', 'services'));
     }
 
     public function exportLeaderboard(LeaderBoardRequest $request)
     {
-        $users = $this->userService->leaderboard($request->group_id, all: true);
+        $users = $this->userService->leaderboard($request->group_id, all: true, serviceId: $request->integer('service_id') ?: null);
 
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
@@ -105,7 +111,7 @@ class UserController extends Controller
     public function exportUsers(Request $request)
     {
         $input = new UsersFilterDTO(...$request->only(
-            'name', 'group_id', 'sort_by', 'direction'
+            'name', 'group_id', 'service_id', 'sort_by', 'direction'
         ));
 
         return Excel::download(new UsersExport($input), 'users_'.date('Y-m-d_H-i-s').'.xlsx');

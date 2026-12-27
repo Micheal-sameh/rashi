@@ -61,7 +61,7 @@ class MemberCardWebTest extends TestCase
         // actingAs(), which would also switch the default guard.
         $session = [Auth::guard('member')->getName() => $admin->id];
 
-        $this->withSession($session)->get('/users')->assertRedirect(route('login'));
+        $this->withSession($session)->get('/admin/users')->assertRedirect(route('login'));
     }
 
     public function test_the_prompt_knows_whether_the_card_was_added(): void

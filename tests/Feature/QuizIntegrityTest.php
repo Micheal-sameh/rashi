@@ -40,7 +40,7 @@ class QuizIntegrityTest extends TestCase
         $question = $this->answeredQuestion();
         $ids = $question->answers()->orderBy('id')->pluck('id')->all();
 
-        $this->actingAs($this->makeAdmin())->put('/questions/'.$question->id, [
+        $this->actingAs($this->makeAdmin())->put('/admin/questions/'.$question->id, [
             'question' => 'Changed?',
             'quiz_id' => $question->quiz_id,
             'points' => 3,
@@ -58,8 +58,8 @@ class QuizIntegrityTest extends TestCase
         $question = $this->answeredQuestion();
         $this->actingAs($this->makeAdmin());
 
-        $this->delete('/questions/'.$question->id)->assertSessionHasErrors('id');
-        $this->delete('/quizzes/'.$question->quiz_id)->assertSessionHasErrors('id');
+        $this->delete('/admin/questions/'.$question->id)->assertSessionHasErrors('id');
+        $this->delete('/admin/quizzes/'.$question->quiz_id)->assertSessionHasErrors('id');
 
         $this->assertSame(2, $question->answers()->count());
         $this->assertDatabaseHas('quizzes', ['id' => $question->quiz_id]);
@@ -95,7 +95,7 @@ class QuizIntegrityTest extends TestCase
     {
         $competition = Competition::factory()->create();
 
-        $this->actingAs($this->makeAdmin())->post('/quizzes', [
+        $this->actingAs($this->makeAdmin())->post('/admin/quizzes', [
             'name' => 'Quiz',
             'date' => now()->toDateString(),
             'competition_id' => $competition->id,

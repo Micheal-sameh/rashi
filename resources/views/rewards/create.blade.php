@@ -103,6 +103,20 @@
                                 </select>
                             </x-form-field>
 
+                            <!-- Service -->
+                            @if ($services->isNotEmpty())
+                                <x-form-field icon="fa-church" color="purple" :label="__('messages.assign_to_service')" :help="__('messages.service_help')">
+                                    <select class="form-select" id="service_id" name="service_id">
+                                        <option value="">{{ __('messages.choose_a_service') }}</option>
+                                        @foreach ($services as $service)
+                                            <option value="{{ $service->id }}" {{ old('service_id') == $service->id ? 'selected' : '' }}>
+                                                {{ $service->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </x-form-field>
+                            @endif
+
                             <!-- Image Upload -->
                             <div class="col-12">
                                 <div class="form-group">

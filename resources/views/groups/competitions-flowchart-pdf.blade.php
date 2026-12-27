@@ -217,7 +217,7 @@
                     </td>
                     <td class="header-texts">
                         <div class="header-title">{{ __('messages.groups_competitions') }}</div>
-                        <div class="header-subtitle">{{ $selectedGroup?->name }}</div>
+                        <div class="header-subtitle">{{ $selectionName }}</div>
                     </td>
                     <td style="text-align:right;">
                         <div class="header-badge">
@@ -395,7 +395,7 @@
     @endif
 
     <div class="footer">
-        {{ __('messages.groups_competitions') }} &nbsp;·&nbsp; {{ $selectedGroup?->name }} &nbsp;·&nbsp; {{ $generatedAt }}
+        {{ __('messages.groups_competitions') }} &nbsp;·&nbsp; {{ $selectionName }} &nbsp;·&nbsp; {{ $generatedAt }}
     </div>
 
 </body>
