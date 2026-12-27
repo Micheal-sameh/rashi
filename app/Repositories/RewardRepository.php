@@ -6,9 +6,6 @@ use App\DTOs\RewardCreateDTO;
 use App\Enums\RewardStatus;
 use App\Models\Reward;
 use App\Models\RewardHistory;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class RewardRepository extends BaseRepository
@@ -16,20 +13,6 @@ class RewardRepository extends BaseRepository
     public function __construct(Reward $model)
     {
         $this->model = $model;
-    }
-
-    protected function model(): string
-    {
-        return Reward::class;
-    }
-
-    public bool $pagination = true;
-
-    public int $perPage = 10;
-
-    protected function execute(Builder $query): Collection|LengthAwarePaginator
-    {
-        return $this->pagination ? $query->paginate($this->perPage) : $query->get();
     }
 
     public function index()

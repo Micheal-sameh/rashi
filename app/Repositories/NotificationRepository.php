@@ -18,11 +18,6 @@ class NotificationRepository extends BaseRepository
         parent::__construct($model);
     }
 
-    protected function model(): string
-    {
-        return Notification::class;
-    }
-
     public function createNotification(array $data): Notification
     {
         return $this->model->create($data);

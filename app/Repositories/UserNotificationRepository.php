@@ -11,11 +11,6 @@ class UserNotificationRepository extends BaseRepository
         parent::__construct($model);
     }
 
-    protected function model(): string
-    {
-        return UserNotification::class;
-    }
-
     public function createUserNotification(array $data)
     {
         // No push here: callers (NotificationRepository) send the push themselves

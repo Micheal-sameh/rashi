@@ -4,9 +4,7 @@ namespace App\Repositories;
 
 use App\Enums\BonusPenaltyType;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -20,19 +18,7 @@ class UserRepository extends BaseRepository
         $this->model = $model;
     }
 
-    protected function model(): string
-    {
-        return User::class;
-    }
-
-    public bool $pagination = true;
-
     public int $perPage = 20;
-
-    protected function execute(Builder $query): Collection|LengthAwarePaginator
-    {
-        return $this->pagination ? $query->paginate($this->perPage) : $query->get();
-    }
 
     public function index($input)
     {
@@ -172,10 +158,8 @@ class UserRepository extends BaseRepository
 
     public function searchFamilies(string $search)
     {
-        return $this->model->where(function ($q) use ($search) {
-            $q->where('name', 'like', "{$search}%")
-                ->orWhere('membership_code', 'like', "{$search}%");
-        })
+        return $this->model->query()
+            ->nameOrCodeStartsWith($search)
             ->get(['membership_code']);
     }
 

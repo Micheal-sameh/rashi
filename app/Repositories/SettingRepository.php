@@ -3,29 +3,12 @@
 namespace App\Repositories;
 
 use App\Models\Setting;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class SettingRepository extends BaseRepository
 {
     public function __construct(Setting $model)
     {
         $this->model = $model;
-    }
-
-    protected function model(): string
-    {
-        return Setting::class;
-    }
-
-    public bool $pagination = true;
-
-    public int $perPage = 10;
-
-    protected function execute(Builder $query): Collection|LengthAwarePaginator
-    {
-        return $this->pagination ? $query->paginate($this->perPage) : $query->get();
     }
 
     public function index()
@@ -56,13 +39,6 @@ class SettingRepository extends BaseRepository
                 $mainSetting->fill(['value' => $setting['value'] ?? null])->save();
             }
         }
-    }
-
-    public function getLogo()
-    {
-        $setting = $this->model->where('name', 'logo')->first();
-
-        return $setting?->getFirstMediaUrl('app_logo') ?? asset('default-logo.png');
     }
 
     public function getSettingByName($name)

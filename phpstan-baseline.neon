@@ -49,12 +49,6 @@ parameters:
 			path: app/Exports/UsersExport.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Support\\Collection\:\:load\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Helpers/QueryOptimizer.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2
@@ -935,9 +929,3 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Traits/Auditable.php
-
-		-
-			message: '#^Trait App\\Traits\\HasEagerLoadScopes is used zero times and is not analysed\.$#'
-			identifier: trait.unused
-			count: 1
-			path: app/Traits/HasEagerLoadScopes.php

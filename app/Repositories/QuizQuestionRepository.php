@@ -3,9 +3,6 @@
 namespace App\Repositories;
 
 use App\Models\QuizQuestion;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -14,20 +11,6 @@ class QuizQuestionRepository extends BaseRepository
     public function __construct(QuizQuestion $model)
     {
         $this->model = $model;
-    }
-
-    protected function model(): string
-    {
-        return QuizQuestion::class;
-    }
-
-    public bool $pagination = true;
-
-    public int $perPage = 10;
-
-    protected function execute(Builder $query): Collection|LengthAwarePaginator
-    {
-        return $this->pagination ? $query->paginate($this->perPage) : $query->get();
     }
 
     public function index($input)

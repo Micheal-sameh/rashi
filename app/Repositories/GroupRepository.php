@@ -3,9 +3,6 @@
 namespace App\Repositories;
 
 use App\Models\Group;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class GroupRepository extends BaseRepository
 {
@@ -14,19 +11,7 @@ class GroupRepository extends BaseRepository
         $this->model = $model;
     }
 
-    protected function model(): string
-    {
-        return Group::class;
-    }
-
-    public bool $pagination = true;
-
     public int $perPage = 20;
-
-    protected function execute(Builder $query): Collection|LengthAwarePaginator
-    {
-        return $this->pagination ? $query->paginate($this->perPage) : $query->get();
-    }
 
     public function index()
     {
@@ -66,14 +51,6 @@ class GroupRepository extends BaseRepository
         $group->users()->sync($users);
 
         return $group;
-    }
-
-    public function edit($id)
-    {
-        $group = $this->findById($id);
-        $users = $group->users;
-
-        return $users;
     }
 
     public function show($id)

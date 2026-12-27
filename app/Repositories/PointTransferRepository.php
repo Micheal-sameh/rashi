@@ -6,7 +6,6 @@ use App\Models\PointTransfer;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class PointTransferRepository extends BaseRepository
@@ -16,19 +15,7 @@ class PointTransferRepository extends BaseRepository
         $this->model = $model;
     }
 
-    protected function model(): string
-    {
-        return PointTransfer::class;
-    }
-
-    public bool $pagination = true;
-
     public int $perPage = 15;
-
-    protected function execute(Builder $query): Collection|LengthAwarePaginator
-    {
-        return $this->pagination ? $query->paginate($this->perPage) : $query->get();
-    }
 
     /**
      * Get all point transfers with filters
@@ -48,16 +35,6 @@ class PointTransferRepository extends BaseRepository
                 $q->where('sender_id', $userId)
                     ->orWhere('receiver_id', $userId);
             });
-
-        return $this->paginateFiltered($query, $filters);
-    }
-
-    /**
-     * Get transfers for a specific family
-     */
-    public function getFamilyTransfers(string $familyCode, array $filters = [])
-    {
-        $query = $this->listQuery()->where('family_code', $familyCode);
 
         return $this->paginateFiltered($query, $filters);
     }
@@ -103,15 +80,9 @@ class PointTransferRepository extends BaseRepository
     {
         // Search by user name or membership_code
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
             // Resolve matching user ids once (a single users scan) instead of
             // two correlated EXISTS subqueries per transfer row.
-            $userIds = User::query()
-                ->where(function ($uq) use ($search) {
-                    $uq->where('name', 'like', "{$search}%")
-                        ->orWhere('membership_code', 'like', "{$search}%");
-                })
-                ->select('id');
+            $userIds = User::query()->nameOrCodeStartsWith($filters['search'])->select('id');
 
             $query->where(function ($q) use ($userIds) {
                 $q->whereIn('sender_id', $userIds)

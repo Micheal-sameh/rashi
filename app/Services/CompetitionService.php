@@ -140,63 +140,9 @@ class CompetitionService
 
         $competition = $this->getCompetitionWithUserAnswers($competitionId, $userIds)->load('groups');
 
-        $userStats = [];
-        foreach ($competition->quizzes as $quiz) {
-            $quizStats = $this->getUserStatsForQuiz($quiz, $userIds);
-            foreach ($quizStats as $userId => $stats) {
-                if (! isset($userStats[$userId])) {
-                    $userStats[$userId] = [
-                        'name' => $stats['name'],
-                        'total_correct' => 0,
-                        'total_points' => 0,
-                        'total_questions' => 0,
-                    ];
-                }
-                $userStats[$userId]['total_correct'] += $stats['total_correct'];
-                $userStats[$userId]['total_points'] += $stats['total_points'];
-                $userStats[$userId]['total_questions'] += $stats['total_questions'];
-            }
-        }
-
-        uasort($userStats, function ($a, $b) {
-            return $b['total_points'] <=> $a['total_points'];
-        });
-
-        $competitionGroupIds = $competition->groups->pluck('id');
-        $usersWithGroups = User::query()
-            ->whereIn('id', array_keys($userStats))
-            ->with(['groups' => function ($query) use ($competitionGroupIds) {
-                $query->whereIn('groups.id', $competitionGroupIds);
-            }])
-            ->get()
-            ->keyBy('id');
-
-        foreach ($userStats as $userId => &$stats) {
-            $primaryGroup = optional($usersWithGroups->get($userId))->groups->first();
-            $stats['group_id'] = $primaryGroup?->id;
-            $stats['group_name'] = $primaryGroup?->name ?? 'غير محدد';
-        }
-        unset($stats);
-
-        $groupRankings = [];
-        foreach ($userStats as $userId => $stats) {
-            $groupKey = $stats['group_id'] ?? 'ungrouped';
-            if (! isset($groupRankings[$groupKey])) {
-                $groupRankings[$groupKey] = [
-                    'title' => $stats['group_name'],
-                    'users' => [],
-                ];
-            }
-
-            $groupRankings[$groupKey]['users'][] = array_merge($stats, ['user_id' => $userId]);
-        }
-
-        foreach ($groupRankings as &$groupData) {
-            usort($groupData['users'], function ($a, $b) {
-                return $b['total_points'] <=> $a['total_points'];
-            });
-        }
-        unset($groupData);
+        $userStats = $this->sortByPoints($this->totalStatsPerUser($competition, $userIds));
+        $userStats = $this->addPrimaryGroup($userStats, $competition);
+        $groupRankings = $this->rankByGroup($userStats);
 
         $selectedGroupName = null;
         if ($groupId) {
@@ -214,6 +160,88 @@ class CompetitionService
             'userIds',
             'groupId'
         );
+    }
+
+    /**
+     * Each user's answer totals across every quiz of the competition, keyed by user id.
+     */
+    private function totalStatsPerUser($competition, array $userIds): array
+    {
+        $userStats = [];
+        foreach ($competition->quizzes as $quiz) {
+            foreach ($this->getUserStatsForQuiz($quiz, $userIds) as $userId => $stats) {
+                if (! isset($userStats[$userId])) {
+                    $userStats[$userId] = [
+                        'name' => $stats['name'],
+                        'total_correct' => 0,
+                        'total_points' => 0,
+                        'total_questions' => 0,
+                    ];
+                }
+                $userStats[$userId]['total_correct'] += $stats['total_correct'];
+                $userStats[$userId]['total_points'] += $stats['total_points'];
+                $userStats[$userId]['total_questions'] += $stats['total_questions'];
+            }
+        }
+
+        return $userStats;
+    }
+
+    /**
+     * Highest points first, keeping the keys.
+     */
+    private function sortByPoints(array $userStats): array
+    {
+        uasort($userStats, fn ($a, $b) => $b['total_points'] <=> $a['total_points']);
+
+        return $userStats;
+    }
+
+    /**
+     * Tag each user with their first group among the competition's groups.
+     */
+    private function addPrimaryGroup(array $userStats, $competition): array
+    {
+        $competitionGroupIds = $competition->groups->pluck('id');
+        $usersWithGroups = User::query()
+            ->whereIn('id', array_keys($userStats))
+            ->with(['groups' => function ($query) use ($competitionGroupIds) {
+                $query->whereIn('groups.id', $competitionGroupIds);
+            }])
+            ->get()
+            ->keyBy('id');
+
+        foreach ($userStats as $userId => &$stats) {
+            $primaryGroup = optional($usersWithGroups->get($userId))->groups->first();
+            $stats['group_id'] = $primaryGroup?->id;
+            $stats['group_name'] = $primaryGroup?->name ?? 'غير محدد';
+        }
+        unset($stats);
+
+        return $userStats;
+    }
+
+    private function rankByGroup(array $userStats): array
+    {
+        $groupRankings = [];
+        foreach ($userStats as $userId => $stats) {
+            $groupKey = $stats['group_id'] ?? 'ungrouped';
+            if (! isset($groupRankings[$groupKey])) {
+                $groupRankings[$groupKey] = [
+                    'title' => $stats['group_name'],
+                    'users' => [],
+                ];
+            }
+
+            $groupRankings[$groupKey]['users'][] = array_merge($stats, ['user_id' => $userId]);
+        }
+
+        foreach ($groupRankings as &$groupData) {
+            usort($groupData['users'], fn ($a, $b) => $b['total_points'] <=> $a['total_points']);
+        }
+        unset($groupData);
+
+        return $groupRankings;
     }
 
     /**

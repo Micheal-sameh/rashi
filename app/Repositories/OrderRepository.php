@@ -6,9 +6,6 @@ use App\Enums\OrderStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Order;
 use App\Models\RewardHistory;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 
 class OrderRepository extends BaseRepository
@@ -16,20 +13,6 @@ class OrderRepository extends BaseRepository
     public function __construct(Order $model)
     {
         $this->model = $model;
-    }
-
-    protected function model(): string
-    {
-        return Order::class;
-    }
-
-    public bool $pagination = true;
-
-    public int $perPage = 10;
-
-    protected function execute(Builder $query): Collection|LengthAwarePaginator
-    {
-        return $this->pagination ? $query->paginate($this->perPage) : $query->get();
     }
 
     public function index($user_id, $status, $membership_code = null)

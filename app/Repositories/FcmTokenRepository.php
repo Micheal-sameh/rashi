@@ -6,11 +6,6 @@ use App\Models\FcmToken;
 
 class FcmTokenRepository extends BaseRepository
 {
-    protected function model(): string
-    {
-        return FcmToken::class;
-    }
-
     public function __construct(FcmToken $model)
     {
         parent::__construct($model);

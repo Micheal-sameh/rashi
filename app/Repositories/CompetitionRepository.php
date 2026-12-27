@@ -7,9 +7,6 @@ use App\Events\CompetitionStatusUpdated;
 use App\Jobs\SendCompetitionFinishedReports;
 use App\Models\Competition;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -18,20 +15,6 @@ class CompetitionRepository extends BaseRepository
     public function __construct(Competition $model)
     {
         $this->model = $model;
-    }
-
-    protected function model(): string
-    {
-        return Competition::class;
-    }
-
-    public bool $pagination = true;
-
-    public int $perPage = 10;
-
-    protected function execute(Builder $query): Collection|LengthAwarePaginator
-    {
-        return $this->pagination ? $query->paginate($this->perPage) : $query->get();
     }
 
     public function index()

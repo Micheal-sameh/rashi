@@ -12,11 +12,6 @@ class SocialMediaRepository extends BaseRepository
         $this->model = $model;
     }
 
-    protected function model(): string
-    {
-        return SocialMedia::class;
-    }
-
     public function index(): Collection
     {
         return $this->model->all();

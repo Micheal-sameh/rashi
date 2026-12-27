@@ -6,11 +6,6 @@ use App\Models\RefreshToken;
 
 class RefreshTokenRepository extends BaseRepository
 {
-    protected function model(): string
-    {
-        return RefreshToken::class;
-    }
-
     public function __construct(RefreshToken $model)
     {
         parent::__construct($model);

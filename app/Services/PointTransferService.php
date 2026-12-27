@@ -39,14 +39,6 @@ class PointTransferService
     }
 
     /**
-     * Get transfers for a specific family
-     */
-    public function getFamilyTransfers(string $familyCode, array $filters = [])
-    {
-        return $this->pointTransferRepository->getFamilyTransfers($familyCode, $filters);
-    }
-
-    /**
      * Get family members for dropdown
      */
     public function getFamilyMembers(string $familyCode)
@@ -172,7 +164,7 @@ class PointTransferService
     protected function validateSufficientPoints(User $sender, int $totalDeduction, int $points, int $fee): void
     {
         if ($sender->points < $totalDeduction) {
-            throw new BusinessRuleException("Sender does not have enough points. Transfer requires {$totalDeduction} points ({$points} transfer + {$fee} fee).");
+            throw new BusinessRuleException($this->insufficientPointsMessage($totalDeduction, $points, $fee));
         }
     }
 
@@ -183,13 +175,29 @@ class PointTransferService
      */
     protected function validateTransferLimit(int $senderId, int $points): void
     {
+        if ($error = $this->transferLimitError($senderId, $points)) {
+            throw new BusinessRuleException($error);
+        }
+    }
+
+    /**
+     * Why sending these points would break the monthly limit, or null when it is allowed.
+     */
+    protected function transferLimitError(int $senderId, int $points): ?string
+    {
         $transferLimit = $this->getMaxTransferablePoints($senderId);
         $transfersSentThisMonth = $this->limitCalculator->getTransfersSentThisMonth($senderId);
-        $totalTransferAmount = $transfersSentThisMonth + $points;
 
-        if ($totalTransferAmount > $transferLimit['max_transferable']) {
-            throw new BusinessRuleException("Transfer limit exceeded. You have already sent {$transfersSentThisMonth} points this month. Maximum allowed for the month: {$transferLimit['max_transferable']} points (30% of {$transferLimit['points_gained_last_month']} points gained last month).");
+        if ($transfersSentThisMonth + $points <= $transferLimit['max_transferable']) {
+            return null;
         }
+
+        return "Transfer limit exceeded. You have already sent {$transfersSentThisMonth} points this month. Maximum allowed for the month: {$transferLimit['max_transferable']} points (30% of {$transferLimit['points_gained_last_month']} points gained last month).";
+    }
+
+    protected function insufficientPointsMessage(int $totalRequired, int $points, int $fee): string
+    {
+        return "Sender does not have enough points. Transfer requires {$totalRequired} points ({$points} transfer + {$fee} fee).";
     }
 
     /**
@@ -357,15 +365,11 @@ class PointTransferService
         $totalRequired = $points + $transferFee;
 
         if ($sender->points < $totalRequired) {
-            $errors[] = "Sender does not have enough points. Transfer requires {$totalRequired} points ({$points} transfer + {$transferFee} fee).";
+            $errors[] = $this->insufficientPointsMessage($totalRequired, $points, $transferFee);
         }
 
-        $transferLimit = $this->getMaxTransferablePoints($senderId);
-        $transfersSentThisMonth = $this->limitCalculator->getTransfersSentThisMonth($senderId);
-        $totalTransferAmount = $transfersSentThisMonth + $points;
-
-        if ($totalTransferAmount > $transferLimit['max_transferable']) {
-            $errors[] = "Transfer limit exceeded. You have already sent {$transfersSentThisMonth} points this month. Maximum allowed for the month: {$transferLimit['max_transferable']} points (30% of {$transferLimit['points_gained_last_month']} points gained last month).";
+        if ($error = $this->transferLimitError($senderId, $points)) {
+            $errors[] = $error;
         }
 
         return $errors;

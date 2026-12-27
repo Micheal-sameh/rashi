@@ -5,8 +5,6 @@ namespace App\Repositories;
 use App\Enums\BonusPenaltyStatus;
 use App\Models\BonusPenalty;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class BonusPenaltyRepository extends BaseRepository
 {
@@ -15,19 +13,7 @@ class BonusPenaltyRepository extends BaseRepository
         $this->model = $model;
     }
 
-    protected function model(): string
-    {
-        return BonusPenalty::class;
-    }
-
-    public bool $pagination = true;
-
     public int $perPage = 15;
-
-    protected function execute(Builder $query): Collection|LengthAwarePaginator
-    {
-        return $this->pagination ? $query->paginate($this->perPage) : $query->get();
-    }
 
     /**
      * Get bonus/penalties list (optimized with eager loading)
@@ -100,13 +86,8 @@ class BonusPenaltyRepository extends BaseRepository
     {
         // Search by user name or membership_code
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->whereIn('user_id', \App\Models\User::query()
-                ->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "{$search}%")
-                        ->orWhere('membership_code', 'like', "{$search}%");
-                })
-                ->select('id'));
+            $query->whereIn('user_id',
+                \App\Models\User::query()->nameOrCodeStartsWith($filters['search'])->select('id'));
         }
 
         // Filter by creator
@@ -150,13 +131,5 @@ class BonusPenaltyRepository extends BaseRepository
     public function store($data)
     {
         return $this->model->create($data);
-    }
-
-    /**
-     * Bulk create bonus/penalties (optimized for multiple records)
-     */
-    public function bulkCreate(array $records)
-    {
-        return $this->model->insert($records);
     }
 }

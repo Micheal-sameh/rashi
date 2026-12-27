@@ -7,9 +7,6 @@ use App\Models\Quiz;
 use App\Models\QuizQuestion;
 use App\Models\UserAnswer;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -18,20 +15,6 @@ class QuizRepository extends BaseRepository
     public function __construct(Quiz $model)
     {
         $this->model = $model;
-    }
-
-    protected function model(): string
-    {
-        return Quiz::class;
-    }
-
-    public bool $pagination = true;
-
-    public int $perPage = 10;
-
-    protected function execute(Builder $query): Collection|LengthAwarePaginator
-    {
-        return $this->pagination ? $query->paginate($this->perPage) : $query->get();
     }
 
     public function index($competition_id, $search = null)

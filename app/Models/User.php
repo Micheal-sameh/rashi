@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Traits\Auditable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -96,6 +97,15 @@ class User extends Authenticatable implements HasMedia
     public function userAnswers()
     {
         return $this->hasMany(UserAnswer::class);
+    }
+
+    /**
+     * Users whose name or membership code starts with the term.
+     */
+    public function scopeNameOrCodeStartsWith(Builder $query, string $term): Builder
+    {
+        return $query->where(fn ($q) => $q->where('name', 'like', "{$term}%")
+            ->orWhere('membership_code', 'like', "{$term}%"));
     }
 
     /**
