@@ -70,6 +70,7 @@
     <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/ui.css') }}">
     <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/select.css') }}?v={{ filemtime(public_path('css/select.css')) }}">
     @yield('styles')
     @stack('styles')
 </head>

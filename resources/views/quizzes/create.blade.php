@@ -64,8 +64,8 @@
 
                         <div class="col-md-12">
                             <label for="competition_id" class="form-label fw-bold">{{ __('messages.competition') }}</label>
-                            <select name="competition_id" id="competition_id"
-                                class="form-select @error('competition_id') is-invalid @enderror" required>
+                            <x-select name="competition_id" id="competition_id"
+                                :class="$errors->has('competition_id') ? 'is-invalid' : ''" required>
                                 <option value="">{{ __('messages.choose_competition') }}</option>
                                 @foreach ($competitions as $competition)
                                     <option value="{{ $competition->id }}"
@@ -73,7 +73,7 @@
                                         {{ $competition->name }}
                                     </option>
                                 @endforeach
-                            </select>
+                            </x-select>
                             @error('competition_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

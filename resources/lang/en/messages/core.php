@@ -220,6 +220,7 @@ return [
     'no_bonus_penalties_found' => 'No bonus or penalties found',
     'admin_users' => 'Admin Users',
     'manage_admin_users' => 'Manage system administrators',
+    'manage_users_subtitle' => 'Browse members and their points',
     'total_admins' => 'Total Admins',
     'no_admin_users_found' => 'No admin users found',
     'search_by_name_email_code' => 'Search by name, email or membership code...',

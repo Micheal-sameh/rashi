@@ -58,7 +58,7 @@
                     <div class="row g-3">
                         <div class="col-md-2">
                             <label for="action" class="form-label rs-label-md">{{ __('messages.action') }}</label>
-                            <select name="action" id="action" class="form-select">
+                            <x-select name="action" id="action">
                                 <option value="">{{ __('messages.all') }}</option>
                                 <option value="created" {{ request('action') == 'created' ? 'selected' : '' }}>
                                     {{ __('messages.created') }}
@@ -69,11 +69,11 @@
                                 <option value="deleted" {{ request('action') == 'deleted' ? 'selected' : '' }}>
                                     {{ __('messages.deleted') }}
                                 </option>
-                            </select>
+                            </x-select>
                         </div>
                         <div class="col-md-2">
                             <label for="model_type" class="form-label rs-label-md">{{ __('messages.model_type') }}</label>
-                            <select name="model_type" id="model_type" class="form-select">
+                            <x-select name="model_type" id="model_type">
                                 <option value="">{{ __('messages.all') }}</option>
                                 @foreach ($modelTypes as $modelType)
                                     <option value="{{ $modelType }}"
@@ -81,11 +81,11 @@
                                         {{ __('messages.' . $modelType) }}
                                     </option>
                                 @endforeach
-                            </select>
+                            </x-select>
                         </div>
                         <div class="col-md-2">
                             <label for="user_id" class="form-label rs-label-md">{{ __('messages.user') }}</label>
-                            <select name="user_id" id="user_id" class="form-select">
+                            <x-select name="user_id" id="user_id">
                                 <option value="">{{ __('messages.all') }}</option>
                                 @foreach ($users as $user)
                                     <option value="{{ $user->id }}"
@@ -93,7 +93,7 @@
                                         {{ $user->name }}
                                     </option>
                                 @endforeach
-                            </select>
+                            </x-select>
                         </div>
                         <div class="col-md-2">
                             <label for="date_from" class="form-label rs-label-md">{{ __('messages.date_from') }}</label>

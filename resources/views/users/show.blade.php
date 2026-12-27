@@ -197,13 +197,13 @@
                     @csrf
                     @method('PUT')
                     <div class="modal-body">
-                        <select class="form-select" name="role" required>
+                        <x-select name="role" required>
                             @foreach ($roles as $role)
                                 <option value="{{ $role }}" {{ $user->roles->pluck('name')->contains($role) ? 'selected' : '' }}>
                                     {{ Lang::has('messages.role_'.$role) ? __('messages.role_'.$role) : $role }}
                                 </option>
                             @endforeach
-                        </select>
+                        </x-select>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">

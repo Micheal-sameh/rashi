@@ -46,7 +46,7 @@
                                     <label for="sender_id" class="form-label">
                                         <i class="fas fa-user-minus me-1"></i>{{ __('messages.sender') }}
                                     </label>
-                                    <select class="form-select @error('sender_id') is-invalid @enderror"
+                                    <x-select :class="$errors->has('sender_id') ? 'is-invalid' : ''"
                                             id="sender_id"
                                             name="sender_id"
                                             required>
@@ -60,7 +60,7 @@
                                                 </option>
                                             @endforeach
                                         @endif
-                                    </select>
+                                    </x-select>
                                     @error('sender_id')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -72,7 +72,7 @@
                                     <label for="receiver_id" class="form-label">
                                         <i class="fas fa-user-plus me-1"></i>{{ __('messages.receiver') }}
                                     </label>
-                                    <select class="form-select @error('receiver_id') is-invalid @enderror"
+                                    <x-select :class="$errors->has('receiver_id') ? 'is-invalid' : ''"
                                             id="receiver_id"
                                             name="receiver_id"
                                             required>
@@ -86,7 +86,7 @@
                                                 </option>
                                             @endforeach
                                         @endif
-                                    </select>
+                                    </x-select>
                                     @error('receiver_id')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror

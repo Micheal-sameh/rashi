@@ -12,7 +12,7 @@
                         <label for="competition" class="form-label">
                             <i class="fa fa-trophy text-warning me-1"></i> {{ __('messages.select_competition') }}
                         </label>
-                        <select id="competition" class="form-select">
+                        <x-select id="competition">
                             <option value="">{{ __('messages.select_competition') }}</option>
                             @foreach ($competitions as $competition)
                                 <option value="{{ $competition->id }}"
@@ -20,15 +20,15 @@
                                     {{ $competition->name }}
                                 </option>
                             @endforeach
-                        </select>
+                        </x-select>
                     </div>
                     <div class="col-md-6">
                         <label for="quiz" class="form-label">
                             <i class="fa fa-question-circle text-info me-1"></i> {{ __('messages.select_quiz') }}
                         </label>
-                        <select id="quiz" class="form-select">
+                        <x-select id="quiz">
                             <option value="">{{ __('messages.select_quiz') }}</option>
-                        </select>
+                        </x-select>
                     </div>
                 </div>
             </div>

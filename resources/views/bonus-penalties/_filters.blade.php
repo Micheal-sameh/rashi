@@ -13,27 +13,27 @@
 
             <div class="{{ $col }}">
                 <label for="created_by" class="form-label">{{ __('messages.created_by') }}</label>
-                <select name="created_by" id="created_by" class="form-select">
+                <x-select name="created_by" id="created_by">
                     <option value="">{{ __('messages.all') }}</option>
                     @foreach (App\Models\User::whereHas('bonusPenaltiesCreated')->orderBy('name')->get() as $creator)
                         <option value="{{ $creator->id }}" {{ request('created_by') == $creator->id ? 'selected' : '' }}>
                             {{ $creator->name }}
                         </option>
                     @endforeach
-                </select>
+                </x-select>
             </div>
 
             @if ($showUserFilter ?? false)
                 <div class="{{ $col }}">
                     <label for="user_id" class="form-label">{{ __('messages.user_name') }}</label>
-                    <select name="user_id" id="user_id" class="form-select">
+                    <x-select name="user_id" id="user_id">
                         <option value="">{{ __('messages.all') }}</option>
                         @foreach (App\Models\User::orderBy('name')->get() as $user)
                             <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
                                 {{ $user->name }}
                             </option>
                         @endforeach
-                    </select>
+                    </x-select>
                 </div>
             @endif
 

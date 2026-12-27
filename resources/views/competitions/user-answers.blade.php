@@ -19,14 +19,14 @@
                 <form method="GET" action="{{ route('competitions.userAnswers', $competition->id) }}" class="row g-3">
                     <div class="col-md-4">
                         <label for="group_id" class="form-label">{{ __('messages.group') }}</label>
-                        <select name="group_id" id="group_id" class="form-select">
+                        <x-select name="group_id" id="group_id">
                             <option value="">{{ __('messages.all_groups') }}</option>
                             @foreach(\App\Models\Group::all() as $group)
                                 <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
                                     {{ $group->name }}
                                 </option>
                             @endforeach
-                        </select>
+                        </x-select>
                     </div>
                     @php
                         $services = \App\Models\Service::orderBy('name')->get();
@@ -34,19 +34,19 @@
                     @if ($services->isNotEmpty())
                         <div class="col-md-4">
                             <label for="service_id" class="form-label">{{ __('messages.service') }}</label>
-                            <select name="service_id" id="service_id" class="form-select">
+                            <x-select name="service_id" id="service_id">
                                 <option value="">{{ __('messages.all_services') }}</option>
                                 @foreach($services as $service)
                                     <option value="{{ $service->id }}" {{ request('service_id') == $service->id ? 'selected' : '' }}>
                                         {{ $service->name }}
                                     </option>
                                 @endforeach
-                            </select>
+                            </x-select>
                         </div>
                     @endif
                     <div class="col-md-6">
                         <label for="user_ids" class="form-label">{{ __('messages.select_users') }}</label>
-                        <select name="user_ids[]" id="user_ids" class="form-select" multiple>
+                        <x-select name="user_ids[]" id="user_ids" multiple>
                             @foreach($users as $user)
                                 @php
                                     $fullUser = \App\Models\User::with('groups', 'services')->find($user->id);
@@ -59,7 +59,7 @@
                                     {{ $user->name }}
                                 </option>
                             @endforeach
-                        </select>
+                        </x-select>
                         <small class="text-muted">{{ __('messages.hold_ctrl_select_multiple') }}</small>
                     </div>
                     <div class="col-md-2 d-flex align-items-end">

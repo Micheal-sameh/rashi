@@ -22,26 +22,26 @@
                 <form method="GET" action="{{ route('orders.index') }}" class="row g-3">
                     <div class="col-md-3">
                         <label for="status" class="form-label">{{ __('messages.status') }}</label>
-                        <select name="status" id="status" class="form-select">
+                        <x-select name="status" id="status">
                             <option value="">{{ __('messages.status') }}</option>
                             @foreach (App\Enums\OrderStatus::options() as $value)
                                 <option value="{{ $value['value'] }}" {{ request('status') == $value['value'] ? 'selected' : '' }}>
                                     {{ $value['name'] }}
                                 </option>
                             @endforeach
-                        </select>
+                        </x-select>
                     </div>
 
                     <div class="col-md-3">
                         <label for="user_id" class="form-label">{{ __('messages.user_name') }}</label>
-                        <select name="user_id" id="user_id" class="form-select">
+                        <x-select name="user_id" id="user_id">
                             <option value="">{{ __('messages.users') }}</option>
                             @foreach (App\Models\User::OrderBy('name')->get() as $user)
                                 <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
                                     {{ $user->name }}
                                 </option>
                             @endforeach
-                        </select>
+                        </x-select>
                     </div>
 
                     <div class="col-md-3">

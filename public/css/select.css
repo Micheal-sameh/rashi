@@ -1,0 +1,65 @@
+/*
+ * Dashboard dropdowns (<x-select>), including the open list.
+ * Browsers without base-select keep the native list. Multi-selects are left native.
+ */
+@supports (appearance: base-select) {
+    select.form-select:not([multiple], [size]),
+    select.form-select:not([multiple], [size])::picker(select) {
+        appearance: base-select;
+    }
+
+    select.form-select:not([multiple], [size]) {
+        display: flex;
+        align-items: center;
+        min-height: 0;
+    }
+
+    /* .form-select already draws the arrow. */
+    select.form-select::picker-icon {
+        display: none;
+    }
+
+    select.form-select::picker(select) {
+        min-width: anchor-size(width);
+        max-height: 320px;
+        margin-block: 4px;
+        padding: 4px;
+        overflow-y: auto;
+        border: 1px solid var(--color-outline-variant);
+        border-radius: var(--radius-input);
+        background: var(--color-surface-container-lowest);
+        box-shadow: var(--shadow-2);
+    }
+
+    select.form-select option {
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 0;
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+        color: var(--color-on-surface);
+        cursor: pointer;
+    }
+
+    select.form-select option:hover,
+    select.form-select option:focus-visible {
+        outline: none;
+        background: var(--color-surface-container-low);
+    }
+
+    select.form-select option:checked {
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+
+    select.form-select option:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    /* The tick goes at the far end of the row, in both text directions. */
+    select.form-select option::checkmark {
+        order: 1;
+    }
+}

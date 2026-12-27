@@ -32,13 +32,13 @@
 
                         <div class="col-md-6">
                             <label class="form-label rs-label-md">{{ __('messages.status') }} <span class="text-danger">*</span></label>
-                            <select name="appear" class="form-select @error('appear') is-invalid @enderror" required>
+                            <x-select name="appear" :class="$errors->has('appear') ? 'is-invalid' : ''" required>
                                 @foreach($appearanceStatuses as $status)
                                     <option value="{{ $status['value'] }}" {{ old('appear', $infoVideo->appear ?? 1) == $status['value'] ? 'selected' : '' }}>
                                         {{ $status['name'] }}
                                     </option>
                                 @endforeach
-                            </select>
+                            </x-select>
                             @error('appear')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

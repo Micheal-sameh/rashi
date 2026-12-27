@@ -17,7 +17,7 @@
                     <div class="row g-3">
                         <div class="col-md-5">
                             <label for="competition_id" class="form-label">{{ __('messages.competition') }}</label>
-                            <select name="competition_id" id="competition_id" class="form-select">
+                            <x-select name="competition_id" id="competition_id">
                                 <option value="">{{ __('messages.all') }}</option>
                                 @foreach ($competitions as $competition)
                                     <option value="{{ $competition->id }}"
@@ -25,7 +25,7 @@
                                         {{ $competition->name }}
                                     </option>
                                 @endforeach
-                            </select>
+                            </x-select>
                         </div>
                         <div class="col-md-5">
                             <label for="search" class="form-label">{{ __('messages.search') }}</label>

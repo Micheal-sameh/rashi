@@ -9,26 +9,26 @@
                 <form method="GET" action="{{ route('groups.competitions') }}" class="row g-3 align-items-end">
                     <div class="{{ $services->isNotEmpty() ? 'col-md-4' : 'col-md-8' }}">
                         <label for="group_id" class="form-label">{{ __('messages.select_group_for_flowchart') }}</label>
-                        <select id="group_id" name="group_id" class="form-select">
+                        <x-select id="group_id" name="group_id">
                             <option value="">{{ __('messages.choose_a_group') }}</option>
                             @foreach($groups as $group)
                                 <option value="{{ $group->id }}" @selected(optional($selectedGroup)->id === $group->id)>
                                     {{ $group->name }}
                                 </option>
                             @endforeach
-                        </select>
+                        </x-select>
                     </div>
                     @if ($services->isNotEmpty())
                         <div class="col-md-4">
                             <label for="service_id" class="form-label">{{ __('messages.service') }}</label>
-                            <select id="service_id" name="service_id" class="form-select">
+                            <x-select id="service_id" name="service_id">
                                 <option value="">{{ __('messages.choose_a_service') }}</option>
                                 @foreach($services as $service)
                                     <option value="{{ $service->id }}" @selected($selectedService?->id === $service->id)>
                                         {{ $service->name }}
                                     </option>
                                 @endforeach
-                            </select>
+                            </x-select>
                         </div>
                     @endif
                     <div class="col-md-4 d-flex gap-2">

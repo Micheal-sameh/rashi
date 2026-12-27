@@ -23,13 +23,13 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label rs-label-md">{{ __('messages.type') }}</label>
-                        <select name="type" class="form-select">
+                        <x-select name="type">
                             <option value="">{{ __('messages.all_types') }}</option>
                             <option value="success" @selected(request('type') == 'success')>{{ __('messages.success') }}</option>
                             <option value="warning" @selected(request('type') == 'warning')>{{ __('messages.warning') }}</option>
                             <option value="error" @selected(request('type') == 'error')>{{ __('messages.error') }}</option>
                             <option value="info" @selected(request('type') == 'info')>{{ __('messages.info') }}</option>
-                        </select>
+                        </x-select>
                     </div>
                     <div class="col-md-3 d-flex align-items-end">
                         <button type="submit" class="btn btn-primary w-100">

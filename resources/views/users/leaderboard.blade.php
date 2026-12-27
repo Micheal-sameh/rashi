@@ -16,26 +16,26 @@
                 <form method="GET" action="{{ route('users.leaderboard') }}" class="row g-3">
                     <div class="col-md-4">
                         <label for="group_id" class="rs-label-md">{{ __('messages.group') }}</label>
-                        <select name="group_id" id="group_id" class="form-select">
+                        <x-select name="group_id" id="group_id">
                             <option value="">{{ __('messages.all_groups') }}</option>
                             @foreach($groups as $group)
                                 <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
                                     {{ $group->name }} ({{ $group->abbreviation }})
                                 </option>
                             @endforeach
-                        </select>
+                        </x-select>
                     </div>
                     @if ($services->isNotEmpty())
                         <div class="col-md-4">
                             <label for="service_id" class="rs-label-md">{{ __('messages.service') }}</label>
-                            <select name="service_id" id="service_id" class="form-select">
+                            <x-select name="service_id" id="service_id">
                                 <option value="">{{ __('messages.all_services') }}</option>
                                 @foreach($services as $service)
                                     <option value="{{ $service->id }}" {{ request('service_id') == $service->id ? 'selected' : '' }}>
                                         {{ $service->name }}
                                     </option>
                                 @endforeach
-                            </select>
+                            </x-select>
                         </div>
                     @endif
                     <div class="col-md-2 d-flex align-items-end">

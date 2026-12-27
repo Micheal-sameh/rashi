@@ -73,7 +73,7 @@
 
                             <!-- Status -->
                             <x-form-field icon="fa-circle-info" color="info" :label="__('messages.status')" :help="__('messages.status_help')" required>
-                                <select class="form-select"
+                                <x-select
                                         id="status"
                                         name="status"
                                         required>
@@ -85,12 +85,12 @@
                                             {{ $enum['name'] }}
                                         </option>
                                     @endforeach
-                                </select>
+                                </x-select>
                             </x-form-field>
 
                             <!-- Group -->
                             <x-form-field icon="fa-users" color="purple" :label="__('messages.assign_to_group')" :help="__('messages.group_help')">
-                                <select class="form-select"
+                                <x-select
                                         id="group_id"
                                         name="group_id">
                                     <option value="" selected>{{ __('messages.select_group_optional') }}</option>
@@ -100,20 +100,20 @@
                                             {{ $group->name }}
                                         </option>
                                     @endforeach
-                                </select>
+                                </x-select>
                             </x-form-field>
 
                             <!-- Service -->
                             @if ($services->isNotEmpty())
                                 <x-form-field icon="fa-church" color="purple" :label="__('messages.assign_to_service')" :help="__('messages.service_help')">
-                                    <select class="form-select" id="service_id" name="service_id">
+                                    <x-select id="service_id" name="service_id">
                                         <option value="">{{ __('messages.choose_a_service') }}</option>
                                         @foreach ($services as $service)
                                             <option value="{{ $service->id }}" {{ old('service_id') == $service->id ? 'selected' : '' }}>
                                                 {{ $service->name }}
                                             </option>
                                         @endforeach
-                                    </select>
+                                    </x-select>
                                 </x-form-field>
                             @endif
 

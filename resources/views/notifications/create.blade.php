@@ -43,32 +43,32 @@
 
                         <div class="mb-4" id="user-select">
                             <label for="user_id" class="form-label rs-label-md">{{ __('messages.select_user') }}</label>
-                            <select name="user_id" class="form-select">
+                            <x-select name="user_id">
                                 <option value="">{{ __('messages.choose_a_user') }}</option>
                                 @foreach($users as $user)
                                     <option value="{{ $user->id }}" >{{ $user->name }}</option>
                                 @endforeach
-                            </select>
+                            </x-select>
                         </div>
 
                         <div class="mb-4" id="group-select" style="display: none;">
                             <label for="group_id" class="form-label rs-label-md">{{ __('messages.select_group') }}</label>
-                            <select name="group_id" class="form-select">
+                            <x-select name="group_id">
                                 <option value="">{{ __('messages.choose_a_group') }}</option>
                                 @foreach($groups as $group)
                                     <option value="{{ $group->id }}" {{ old('group_id') == $group->id ? 'selected' : '' }}>{{ $group->name }}</option>
                                 @endforeach
-                            </select>
+                            </x-select>
                         </div>
 
                         <div class="mb-4" id="service-select" style="display: none;">
                             <label for="service_id" class="form-label rs-label-md">{{ __('messages.choose_a_service') }}</label>
-                            <select name="service_id" class="form-select">
+                            <x-select name="service_id">
                                 <option value="">{{ __('messages.choose_a_service') }}</option>
                                 @foreach($services as $service)
                                     <option value="{{ $service->id }}" {{ old('service_id') == $service->id ? 'selected' : '' }}>{{ $service->name }}</option>
                                 @endforeach
-                            </select>
+                            </x-select>
                         </div>
 
                         <input type="hidden" name="target_type" id="target_type_hidden" value="user">

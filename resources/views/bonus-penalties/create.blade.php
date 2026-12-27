@@ -21,14 +21,14 @@
                                 <!-- User Selection -->
                                 <div class="col-md-6">
                                     <label for="user_id" class="form-label">{{ __('messages.user_name') }} <span class="text-danger">*</span></label>
-                                    <select name="user_id" id="user_id" class="form-select @error('user_id') is-invalid @enderror" required>
+                                    <x-select name="user_id" id="user_id" :class="$errors->has('user_id') ? 'is-invalid' : ''" required>
                                         <option value="">{{ __('messages.select_user') }}</option>
                                         @foreach (App\Models\User::OrderBy('name')->get() as $user)
                                             <option value="{{ $user->id }}" {{ old('user_id', $selectedUserId) == $user->id ? 'selected' : '' }}>
                                                 {{ $user->name }} ({{ $user->membership_code }})
                                             </option>
                                         @endforeach
-                                    </select>
+                                    </x-select>
                                     @error('user_id')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -37,14 +37,14 @@
                                 <!-- Type Selection -->
                                 <div class="col-md-6">
                                     <label for="type" class="form-label">{{ __('messages.type') }} <span class="text-danger">*</span></label>
-                                    <select name="type" id="type" class="form-select @error('type') is-invalid @enderror" required>
+                                    <x-select name="type" id="type" :class="$errors->has('type') ? 'is-invalid' : ''" required>
                                         <option value="">{{ __('messages.select_type') }}</option>
                                         @foreach (App\Enums\BonusPenaltyType::options() as $value)
                                             <option value="{{ $value['value'] }}" {{ old('type') == $value['value'] ? 'selected' : '' }}>
                                                 {{ $value['name'] }}
                                             </option>
                                         @endforeach
-                                    </select>
+                                    </x-select>
                                     @error('type')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror

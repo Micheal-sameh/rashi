@@ -269,6 +269,7 @@ return [
     'no_users' => 'لا يوجد مستخدمون',
     'admin_users' => 'مستخدمو الإدارة',
     'manage_admin_users' => 'إدارة مسؤولي النظام',
+    'manage_users_subtitle' => 'عرض الأعضاء ونقاطهم',
     'total_admins' => 'إجمالي المسؤولين',
     'no_admin_users_found' => 'لا يوجد مستخدمو إدارة',
     'search_by_name_email_code' => 'البحث بالاسم أو البريد الإلكتروني أو رمز العضوية...',
