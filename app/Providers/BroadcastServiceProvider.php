@@ -12,7 +12,8 @@ class BroadcastServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Broadcast::routes(['middleware' => ['web', 'auth']]);
+        // Admin pages sign in with their session, the mobile app with its token.
+        Broadcast::routes(['middleware' => ['web', 'auth:web,sanctum']]);
 
         require base_path('routes/channels.php');
     }

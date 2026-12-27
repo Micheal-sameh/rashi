@@ -3,12 +3,14 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Events\UserPointsUpdated;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\MediaLibrary\HasMedia;
@@ -150,5 +152,16 @@ class User extends Authenticatable implements HasMedia
         }
 
         return $this->attributes['card_code'];
+    }
+
+    /** Every balance change goes through the model, so this covers them all. */
+    protected static function booted(): void
+    {
+        static::updated(function (User $user) {
+            if ($user->wasChanged(['points', 'score'])) {
+                Cache::forget('auth_user_'.$user->id);
+                UserPointsUpdated::dispatch($user->id);
+            }
+        });
     }
 }
