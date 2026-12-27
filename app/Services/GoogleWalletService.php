@@ -65,7 +65,7 @@ class GoogleWalletService
             'subheader' => $text($user->name),
             'header' => $text("⭐ {$points} نقطة"),
             // A servant scans this to add or deduct points (admin login required).
-            'barcode' => ['type' => 'QR_CODE', 'value' => $user->pointsUrl(), 'alternateText' => 'امسح لإضافة النقاط'],
+            'barcode' => ['type' => 'QR_CODE', 'value' => $user->pointsUrl()],
             'logo' => $image('wallet/logo.png'),
             'heroImage' => $image('wallet/banner.png'),
             'hexBackgroundColor' => '#c8553d',
@@ -77,7 +77,10 @@ class GoogleWalletService
     {
         $api = $this->api($key);
 
-        $response = $api->patch(self::API_URL."/genericObject/{$object['id']}", $object);
+        // A patch keeps whatever it leaves out, so the old text under the QR code is
+        // cleared with null.
+        $cleared = ['barcode' => ['alternateText' => null]];
+        $response = $api->patch(self::API_URL."/genericObject/{$object['id']}", array_replace_recursive($object, $cleared));
 
         if ($response->status() !== 404) {
             $response->throw();

@@ -65,6 +65,11 @@ class WalletCardTest extends TestCase
             && $request['subheader']['defaultValue']['value'] === 'مينا عبدالمسيح اسكندر ميخائيل'
             && $request['header']['defaultValue']['value'] === '⭐ 340 نقطة'
             && $request['heroImage']['sourceUri']['uri'] === 'https://rashiwrafi.avarewase.com/wallet/banner.png');
+        // A card made while it still had text under the QR code gets it cleared.
+        Http::assertSent(fn ($request) => $request->method() === 'PATCH'
+            && array_key_exists('alternateText', $request['barcode'])
+            && $request['barcode']['alternateText'] === null
+            && str_contains($request['barcode']['value'], '?card='));
     }
 
     public function test_a_google_outage_only_hides_the_google_link(): void
