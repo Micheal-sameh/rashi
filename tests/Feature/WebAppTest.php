@@ -24,6 +24,25 @@ class WebAppTest extends TestCase
         $this->postJson('/me/app/token')->assertUnauthorized();
     }
 
+    public function test_the_web_app_can_be_installed(): void
+    {
+        $this->get('/app')->assertSee('webapp/manifest.webmanifest')->assertSee('sw.js');
+
+        $folder = public_path('webapp');
+        $manifest = json_decode(file_get_contents("$folder/manifest.webmanifest"), true, flags: JSON_THROW_ON_ERROR);
+
+        // Browsers offer to install only with icons of at least these real sizes.
+        $sizes = array_map(function (array $icon) use ($folder) {
+            [$width, $height] = getimagesize("$folder/{$icon['src']}");
+            $this->assertSame($icon['sizes'], "{$width}x{$height}");
+
+            return $icon['sizes'];
+        }, $manifest['icons']);
+
+        $this->assertContains('192x192', $sizes);
+        $this->assertContains('512x512', $sizes);
+    }
+
     public function test_login_link_redirects_to_the_sso(): void
     {
         config(['avarewase-sso.client_id' => 'client', 'avarewase-sso.redirect_uri' => 'http://localhost/cb']);
@@ -113,6 +132,29 @@ class WebAppTest extends TestCase
 
         $this->postJson('/me/app/token')->assertUnauthorized();
         $this->assertGuest('member');
+    }
+
+    public function test_revoking_the_current_account_keeps_the_others_signed_in(): void
+    {
+        $first = $this->makeUser(['membership_code' => 'E1C1F5NR1']);
+        $second = $this->makeUser(['membership_code' => 'E1C1F5NR2']);
+
+        foreach (['a' => ['get', '/app'], 'b' => ['postJson', '/me/app/token']] as $seed => [$method, $url]) {
+            $this->actingAs($first, 'member')->get('/app');
+            $this->actingAs($second, 'member')->get('/app');
+
+            $second->forceFill(['remember_token' => str_repeat($seed, 60)])->save();
+
+            // The token request fails so that the page reloads as the next account.
+            $response = $this->{$method}($url);
+            $method === 'get' ? $response->assertSee('"signedIn":true', false) : $response->assertUnauthorized();
+
+            $this->assertAuthenticatedAs($first->fresh(), 'member');
+            $this->postJson('/me/app/token')
+                ->assertOk()
+                ->assertJsonPath('user_id', $first->id)
+                ->assertJsonCount(1, 'accounts');
+        }
     }
 
     public function test_sso_callback_signs_the_member_into_the_web_app(): void

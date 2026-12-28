@@ -8,7 +8,8 @@
     <title>راشي ورافي</title>
     <link rel="manifest" href="{{ asset('webapp/manifest.webmanifest') }}">
     <link rel="icon" href="{{ asset('webapp/img/app_logo.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('webapp/img/app_logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('webapp/img/apple-touch-icon.png') }}">
+    <meta name="apple-mobile-web-app-title" content="راشي ورافي">
     <link rel="stylesheet" href="{{ asset('webapp/app.css') }}?v={{ filemtime(public_path('webapp/app.css')) }}">
 </head>
 <body>
@@ -28,5 +29,10 @@
         ],
     ], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
     <script src="{{ asset('webapp/app.js') }}?v={{ filemtime(public_path('webapp/app.js')) }}" defer></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('{{ asset('sw.js') }}').catch(() => {});
+        }
+    </script>
 </body>
 </html>

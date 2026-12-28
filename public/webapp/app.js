@@ -4,7 +4,7 @@
     const boot = JSON.parse(document.getElementById('boot').textContent);
     const root = document.getElementById('app');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
-    const APP_VERSION = '1.0.15';
+    const APP_VERSION = '1.0.16';
     const PRIVACY_URL = 'https://www.freeprivacypolicy.com/live/e746b1e5-2f1f-40e0-a59b-6b28e20fca6f';
     const VIDEO_URL = 'https://firebasestorage.googleapis.com/v0/b/ar-rashi.appspot.com/o/onboarding.mp4?alt=media&token=e02d33bf-3141-4360-a9d9-26a8dcc16c64';
     const asset = (path) => `${boot.assets}/img/${path}`;
@@ -243,6 +243,44 @@
         return date < today ? 'past' : 'present';
     }
 
+    /* ---------- install ---------- */
+
+    // Chrome and Edge hand over their install prompt here. Safari has none, so an
+    // iPhone gets the steps instead.
+    let installPrompt = null;
+    const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const canInstall = () => !installed() && (installPrompt !== null || platform === 'apple');
+    const showInstallButtons = () => document.querySelectorAll('.install').forEach((button) => { button.hidden = !canInstall(); });
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        installPrompt = event;
+        showInstallButtons();
+    });
+    window.addEventListener('appinstalled', () => {
+        installPrompt = null;
+        showInstallButtons();
+    });
+
+    async function install() {
+        if (!installPrompt) {
+            modal({},
+                h('h2', {}, 'تثبيت التطبيق'),
+                h('p', {}, 'اضغط على زر المشاركة في المتصفح ثم اختار «إضافة إلى الشاشة الرئيسية»'),
+                h('div', { class: 'actions' },
+                    h('button', { type: 'button', class: 'text-btn', onclick: (event) => event.target.closest('dialog').close() }, 'حسناً')));
+            return;
+        }
+        // A prompt can only be used once.
+        const prompt = installPrompt;
+        installPrompt = null;
+        showInstallButtons();
+        await prompt.prompt();
+    }
+
+    const installButton = () =>
+        h('button', { type: 'button', class: 'text-btn install', hidden: !canInstall(), onclick: install }, 'تثبيت التطبيق');
+
     /* ---------- account ---------- */
 
     async function openDrawer() {
@@ -268,6 +306,7 @@
             ...state.accounts.map(account),
             h('hr', { style: 'width:100%' }),
             h('a', { class: 'text-btn', href: `${boot.urls.login}?add=1` }, icon('add'), ' اضافة حساب'),
+            installButton(),
             h('span', { class: 'grow' }),
             h('a', { class: 'text-btn', href: '#/terms', onclick: () => drawer.close() }, 'سياسة الخصوصية'),
             h('a', { class: 'text-btn blue', href: '#/about', onclick: () => drawer.close() }, 'من نحن'),
@@ -283,12 +322,14 @@
                 const form = new FormData();
                 form.append('image', await shrink(file), 'profile.jpg');
                 await api('users/profile-pic', { method: 'POST', body: form });
-                await refreshToken(); // the account switcher shows the picture too
-                toast('تم تغير الصورة بنجاح');
-                render();
             } catch (error) {
-                toast(error.message, true);
+                console.error(error);
+                return toast('تعذر تغيير الصورة. من فضلك حاول مرة أخرى.', true);
             }
+            toast('تم تغير الصورة بنجاح');
+            // The account switcher shows the picture too. The upload stands even if this fails.
+            await refreshToken().catch(console.error);
+            render();
         });
         input.click();
     }
@@ -416,6 +457,7 @@
     }
 
     async function competitionsScreen() {
+
         const labels = { future: 'قريباً', present: 'الان', past: 'انتهت' };
         const list = await pagedList('competitions', (competition) => {
             const status = { 1: 'future', 2: 'present' }[competition.status.value] || 'past';
@@ -551,6 +593,9 @@
         };
     }
 
+    // One order at a time, whichever present's button is pressed.
+    let ordering = false;
+
     async function presentsScreen() {
         const me = await loadMe();
         const balance = me.points ?? 0;
@@ -558,16 +603,21 @@
             const available = reward.price <= balance && reward.in_stock;
             const done = reward.price > 0 ? Math.min(1, balance / reward.price) : 1;
             const buy = iconButton('cart', 'احصل عليها', async () => {
-                if (!await confirmDialog('متأكد انك عايز الهديه دي؟')) return;
-                buy.disabled = true;
+                if (!await confirmDialog('متأكد انك عايز الهديه دي؟') || ordering) return;
+                ordering = true;
+                document.querySelectorAll('.reward button').forEach((button) => { button.disabled = true; });
                 try {
                     await api('orders', { method: 'POST', body: { reward_id: reward.id, quantity: 1 } });
                     toast('مبروك لحصولك على الهديه');
                 } catch (error) {
-                    toast(error.message, true);
+                    console.error(error);
+                    // A 422 explains why the order was refused.
+                    toast(error.status === 422 ? error.message : 'تعذر إتمام عملية الشراء. من فضلك حاول مرة أخرى.', true);
+                } finally {
+                    ordering = false;
                 }
                 render();
-            }, { disabled: !available });
+            }, { disabled: !available || ordering });
 
             return h('div', { class: 'card reward' },
                 picture(reward.image, reward.name, 'thumb'),
@@ -609,7 +659,8 @@
             h('h1', {}, 'راشي ورافي'),
             h('em', {}, 'ويكون لكم فرح و ابتهاج (لو 1:14)'),
             boot.error && h('p', { class: 'wrong', role: 'alert' }, boot.error),
-            h('a', { class: 'btn', href: boot.urls.login }, 'تسجيل الدخول')),
+            h('a', { class: 'btn', href: boot.urls.login }, 'تسجيل الدخول'),
+            installButton()),
         h('div', { class: 'center', style: 'flex:none' },
             h('span', { class: 'muted' }, 'بالضغط علي تسجيل الدخول فأنت توافق علي '),
             h('a', { class: 'text-btn', href: PRIVACY_URL, target: '_blank', rel: 'noopener' }, 'سياسة الخصوصية'),

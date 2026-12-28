@@ -29,8 +29,7 @@ class WebAppController extends Controller
         $user = Auth::guard('member')->user();
 
         if ($user && ! $this->remember($request, $user)) {
-            $this->endSession($request);
-            $user = null;
+            $user = $this->dropRevoked($request);
         }
 
         return response()
@@ -47,7 +46,8 @@ class WebAppController extends Controller
         $user = Auth::guard('member')->user();
 
         if (! $this->remember($request, $user)) {
-            $this->endSession($request);
+            // Failing makes the page reload, as the next account if there is one.
+            $this->dropRevoked($request);
             abort(401);
         }
 
@@ -124,6 +124,26 @@ class WebAppController extends Controller
         $request->session()->put(self::ACCOUNTS_KEY, $accounts);
 
         return hash_equals($accounts[$user->id], $this->fingerprint($user));
+    }
+
+    /**
+     * Signs out the current account only, as its access was revoked. The next
+     * account that is still valid takes over and is returned, if there is one.
+     */
+    protected function dropRevoked(Request $request): ?User
+    {
+        $accounts = $this->accounts($request);
+
+        if (! $next = array_key_first($accounts)) {
+            $this->endSession($request);
+
+            return null;
+        }
+
+        $request->session()->put(self::ACCOUNTS_KEY, $accounts);
+        $this->signIn($request, $next);
+
+        return Auth::guard('member')->user();
     }
 
     protected function endSession(Request $request): void
