@@ -26,6 +26,17 @@
             </div>
         </div>
 
+        @if ($user->card_pin)
+            <form method="POST" action="{{ route('users.resetCardPin', $user->id) }}" class="mb-3 text-end"
+                onsubmit="return confirm(@js(__('messages.reset_card_pin').'?'))">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-sm btn-secondary">
+                    <i class="fa fa-unlock me-1"></i>{{ __('messages.reset_card_pin') }}
+                </button>
+            </form>
+        @endif
+
         <!-- User Details Card -->
         <div class="card rounded-4 shadow-soft mb-4">
             <div class="card-header">

@@ -164,6 +164,7 @@ Route::group(['middleware' => ['setlocale']], function () {
             Route::get('/export', [UserController::class, 'exportUsers'])->name('users.export');
             Route::put('/{id}/update-groups', [UserController::class, 'updateGroups'])->name('users.updateGroups');
             Route::put('/{id}/update-role', [UserController::class, 'updateRole'])->name('users.updateRole');
+            Route::delete('/{id}/card-pin', [UserController::class, 'resetCardPin'])->name('users.resetCardPin');
         });
 
         Route::prefix('competitions')->group(function () {

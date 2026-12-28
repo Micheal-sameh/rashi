@@ -69,7 +69,8 @@ $appRoutes = function () {
 
         Route::get('/wallet/card', [WalletController::class, 'links'])->middleware('throttle:10,1');
         // Its own counter: opening the card must not use up the wallet link's limit.
-        Route::get('/wallet/qr', [WalletController::class, 'qr'])->middleware('throttle:30,1,wallet-qr');
+        Route::get('/wallet/pin', [WalletController::class, 'pin']);
+        Route::post('/wallet/qr', [WalletController::class, 'qr'])->middleware('throttle:30,1,wallet-qr');
 
         Route::group(['prefix' => 'competitions'], function () {
             Route::get('/', [CompetitionController::class, 'index'])->name('api.competitions.index');

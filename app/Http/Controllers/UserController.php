@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateUserGroupRequest;
 use App\Http\Requests\UpdateUserRoleRequest;
 use App\Http\Resources\UserResource;
 use App\Models\Service;
+use App\Models\User;
 use App\Repositories\GroupRepository;
 use App\Repositories\PointHistoryRepository;
 use App\Services\UserService;
@@ -70,6 +71,14 @@ class UserController extends Controller
         $this->userService->updateGroups($request->groups, $id);
 
         return redirect()->back()->with('success', __('messages.flash_user_updated'));
+    }
+
+    /** For a member who forgot their card PIN: the next one they enter becomes theirs. */
+    public function resetCardPin($id)
+    {
+        User::findOrFail($id)->forceFill(['card_pin' => null])->save();
+
+        return redirect()->back()->with('success', __('messages.card_pin_reset'));
     }
 
     public function updateRole(UpdateUserRoleRequest $request, $id)

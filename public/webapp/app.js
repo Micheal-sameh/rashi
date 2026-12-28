@@ -438,22 +438,47 @@
         };
     }
 
-    /** The points card, for phones without a wallet. */
+    /** The points card, for phones without a wallet. It opens with the card PIN. */
     async function cardScreen() {
-        const [me, { data }] = await Promise.all([loadMe(), api('wallet/qr')]);
+        const [me, { data }] = await Promise.all([loadMe(), api('wallet/pin')]);
+        const first = !data.has_pin;
 
-        return {
-            title: 'كارتي',
-            body: [
-                h('div', { class: 'points-card' },
-                    h('div', {}, 'راشي ورافي'),
-                    h('h2', {}, me.name),
-                    h('strong', {}, `⭐ ${me.score ?? 0} نقطة`),
-                    h('img', { class: 'qr', src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(data.qr_svg)}`, alt: 'QR' }),
-                    h('img', { class: 'banner', src: asset('hero.jpeg'), alt: '' })),
-                walletButton(),
-            ],
-        };
+        const field = (label) => h('input', {
+            type: 'password', inputmode: 'numeric', maxlength: '4', required: true,
+            autocomplete: 'off', placeholder: label, 'aria-label': label,
+        });
+        const pin = field('كلمة السر (4 أرقام)');
+        const again = first ? field('أعد كتابة كلمة السر') : null;
+        const submit = h('button', { type: 'submit', class: 'btn block' }, first ? 'حفظ وفتح الكارت' : 'فتح الكارت');
+
+        const form = h('form', { class: 'pin-form' },
+            h('p', {}, first ? 'اختر كلمة سر من 4 أرقام لفتح الكارت' : 'أدخل كلمة السر لفتح الكارت'),
+            pin, again || '', submit);
+        const box = h('div', {}, form);
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (again && again.value !== pin.value) return toast('كلمتا السر غير متطابقتين', true);
+            submit.disabled = true;
+            try {
+                const { data: card } = await api('wallet/qr', { method: 'POST', body: { pin: pin.value } });
+                box.replaceChildren(
+                    h('div', { class: 'points-card' },
+                        h('div', {}, 'راشي ورافي'),
+                        h('h2', {}, me.name),
+                        h('strong', {}, `⭐ ${me.score ?? 0} نقطة`),
+                        h('img', { class: 'qr', src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(card.qr_svg)}`, alt: 'QR' }),
+                        h('img', { class: 'banner', src: asset('hero.jpeg'), alt: '' })),
+                    walletButton());
+            } catch (error) {
+                console.error(error);
+                toast(error.message, true);
+                pin.value = '';
+                submit.disabled = false;
+            }
+        });
+
+        return { title: 'كارتي', body: [box] };
     }
 
     async function competitionsScreen() {
@@ -753,6 +778,8 @@
         document.addEventListener('visibilitychange', () => {
             const screen = location.hash.replace(/^#\/?/, '').split('?')[0];
             if (!document.hidden && screen === 'account' && !document.querySelector('dialog')) render();
+            // Leaving the app locks the card again.
+            if (document.hidden && screen === 'card') render();
         });
         await render();
         walletPrompt().catch(console.error);

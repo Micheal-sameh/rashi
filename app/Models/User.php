@@ -47,6 +47,7 @@ class User extends Authenticatable implements HasMedia
         'password',
         'remember_token',
         'card_code',
+        'card_pin',
     ];
 
     /**
