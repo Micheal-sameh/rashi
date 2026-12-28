@@ -4,7 +4,7 @@
     const boot = JSON.parse(document.getElementById('boot').textContent);
     const root = document.getElementById('app');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
-    const APP_VERSION = '1.0.18';
+    const APP_VERSION = '1.0.19';
     const PRIVACY_URL = 'https://www.freeprivacypolicy.com/live/e746b1e5-2f1f-40e0-a59b-6b28e20fca6f';
     const VIDEO_URL = 'https://firebasestorage.googleapis.com/v0/b/ar-rashi.appspot.com/o/onboarding.mp4?alt=media&token=e02d33bf-3141-4360-a9d9-26a8dcc16c64';
     const asset = (path) => `${boot.assets}/img/${path}`;
@@ -132,6 +132,9 @@
                 return new Promise(() => {});
             }
             Object.assign(state, { token: data.token, userId: data.user_id, accounts: data.accounts });
+            // Signed out or revoked accounts lose their saved card.
+            keepCards(data.accounts.map((account) => account.id));
+            localStorage.setItem(CARD_USER, data.user_id);
         }).finally(() => { tokenRequest = null; });
         return tokenRequest;
     }
@@ -438,11 +441,85 @@
         };
     }
 
-    /** The points card, for phones without a wallet. It opens with the card PIN. */
-    async function cardScreen() {
-        const [me, { data }] = await Promise.all([loadMe(), api('wallet/pin')]);
-        const first = !data.has_pin;
+    /* ---------- saved card ---------- */
 
+    // The card is kept in this browser so that it opens without internet. It is
+    // encrypted with a key made from the PIN, so a wrong PIN cannot read it. A
+    // 4-digit PIN only slows down someone who copies the storage.
+    const CARD_TRIES = 5;
+    const CARD_USER = 'rashi-card-user';
+    const cardKey = (id) => `rashi-card-${id}`;
+    const savedCard = (id) => JSON.parse(localStorage.getItem(cardKey(id)) || 'null');
+    const toText = (bytes) => btoa(Array.from(new Uint8Array(bytes), (byte) => String.fromCharCode(byte)).join(''));
+    const toBytes = (text) => Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
+    // Arabic and Persian keyboards type their own digits; they mean the same PIN.
+    const westernDigits = (pin) => pin.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) & 0xf));
+
+    async function pinKey(pin, salt) {
+        const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(westernDigits(pin)), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 200000 },
+            base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+
+    async function saveCard(id, pin, card) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pinKey(pin, salt), new TextEncoder().encode(JSON.stringify(card)));
+        localStorage.setItem(cardKey(id), JSON.stringify({ salt: toText(salt), iv: toText(iv), data: toText(data), tries: 0 }));
+    }
+
+    /** The saved card, or null for a wrong PIN. Too many of those erase it. */
+    async function openCard(id, pin) {
+        const saved = savedCard(id);
+        if (!saved) return null;
+        try {
+            const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: toBytes(saved.iv) },
+                await pinKey(pin, toBytes(saved.salt)), toBytes(saved.data));
+            localStorage.setItem(cardKey(id), JSON.stringify({ ...saved, tries: 0 }));
+            return JSON.parse(new TextDecoder().decode(plain));
+        } catch (error) {
+            if (saved.tries + 1 >= CARD_TRIES) localStorage.removeItem(cardKey(id));
+            else localStorage.setItem(cardKey(id), JSON.stringify({ ...saved, tries: saved.tries + 1 }));
+            return null;
+        }
+    }
+
+    /** Forgets the cards of accounts that are no longer signed in here. */
+    function keepCards(ids) {
+        const keep = new Set(ids.map(cardKey));
+        Object.keys(localStorage)
+            .filter((key) => /^rashi-card-\d+$/.test(key) && !keep.has(key))
+            .forEach((key) => localStorage.removeItem(key));
+    }
+
+    /** Stores what the offline page needs. The URLs are the ones this page loaded. */
+    async function cacheShell() {
+        if (!('caches' in window)) return;
+        const cache = await caches.open('rashi-shell-v1');
+        const loaded = performance.getEntriesByType('resource').map((entry) => entry.name)
+            .filter((url) => url.startsWith(`${boot.assets}/`));
+        for (const url of new Set([`${boot.assets}/offline.html`, asset('app_logo.png'), asset('hero.jpeg'), ...loaded])) {
+            const response = await fetch(url);
+            if (!response.ok) continue;
+            // Older ?v= copies go, or the offline page could get one of them.
+            await cache.delete(url, { ignoreSearch: true });
+            await cache.put(url, response);
+        }
+    }
+
+    /* ---------- points card ---------- */
+
+    function pointsCard({ name, score, qr }) {
+        return h('div', { class: 'points-card' },
+            h('div', {}, 'راشي ورافي'),
+            h('h2', {}, name),
+            h('strong', {}, `⭐ ${score} نقطة`),
+            h('img', { class: 'qr', src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`, alt: 'QR' }),
+            h('img', { class: 'banner', src: asset('hero.jpeg'), alt: '' }));
+    }
+
+    /** Asks for the PIN, then shows what `open(pin)` returns in its place. */
+    function pinForm(first, open) {
         const field = (label) => h('input', {
             type: 'password', inputmode: 'numeric', maxlength: '4', required: true,
             autocomplete: 'off', placeholder: label, 'aria-label': label,
@@ -450,37 +527,66 @@
         const pin = field('كلمة السر (4 أرقام)');
         const again = first ? field('أعد كتابة كلمة السر') : null;
         const submit = h('button', { type: 'submit', class: 'btn block' }, first ? 'حفظ وفتح الكارت' : 'فتح الكارت');
+        // Not a toast: the offline dialog would cover it.
+        const problem = h('div', { class: 'wrong', role: 'alert' });
 
         const form = h('form', { class: 'pin-form' },
             // Rashi and Rafi, with a lock on the corner.
             h('div', { class: 'pin-badge' }, h('img', { class: 'logo', src: asset('app_logo.png'), alt: '' }), icon('lock')),
             h('p', {}, first ? 'اختر كلمة سر من 4 أرقام لفتح الكارت' : 'أدخل كلمة السر لفتح الكارت'),
-            pin, again || '', submit);
+            pin, again || '', problem, submit);
         const box = h('div', {}, form);
 
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
-            if (again && again.value !== pin.value) return toast('كلمتا السر غير متطابقتين', true);
+            problem.textContent = '';
+            if (again && again.value !== pin.value) return void (problem.textContent = 'كلمتا السر غير متطابقتين');
             submit.disabled = true;
             try {
-                const { data: card } = await api('wallet/qr', { method: 'POST', body: { pin: pin.value } });
-                box.replaceChildren(
-                    h('div', { class: 'points-card' },
-                        h('div', {}, 'راشي ورافي'),
-                        h('h2', {}, me.name),
-                        h('strong', {}, `⭐ ${me.score ?? 0} نقطة`),
-                        h('img', { class: 'qr', src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(card.qr_svg)}`, alt: 'QR' }),
-                        h('img', { class: 'banner', src: asset('hero.jpeg'), alt: '' })),
-                    walletButton());
+                box.replaceChildren(...await open(pin.value));
             } catch (error) {
                 console.error(error);
-                toast(error.message, true);
+                problem.textContent = error.message;
                 pin.value = '';
                 submit.disabled = false;
             }
         });
 
-        return { title: 'كارتي', body: [box] };
+        return box;
+    }
+
+    /** The points card, for phones without a wallet. It opens with the card PIN. */
+    async function cardScreen() {
+        const [me, { data }] = await Promise.all([loadMe(), api('wallet/pin')]);
+        // The PIN was reset, so the saved copy goes with it.
+        if (!data.has_pin) localStorage.removeItem(cardKey(state.userId));
+
+        return {
+            title: 'كارتي',
+            body: [pinForm(!data.has_pin, async (pin) => {
+                const { data: card } = await api('wallet/qr', { method: 'POST', body: { pin } });
+                const shown = { name: me.name, score: me.score ?? 0, qr: card.qr_svg };
+                await saveCard(state.userId, pin, shown).catch(console.error);
+                return [pointsCard(shown), walletButton()];
+            })],
+        };
+    }
+
+    /** Without internet, the saved card is all that opens. */
+    function offlineView() {
+        const id = localStorage.getItem(CARD_USER);
+        const card = id && savedCard(id)
+            ? pinForm(false, async (pin) => {
+                const saved = await openCard(id, pin);
+                if (!saved) throw new Error(savedCard(id) ? 'كلمة السر غير صحيحة' : 'محاولات كثيرة. اتصل بالإنترنت لفتح الكارت');
+                return [pointsCard(saved)];
+            })
+            : h('p', {}, 'يرجى التحقق من اتصالك بالإنترنت');
+
+        return h('div', { class: 'offline-view' },
+            h('h2', {}, 'لا يوجد اتصال بالإنترنت'),
+            h('p', {}, h('strong', {}, 'No internet connection')),
+            card);
     }
 
     async function competitionsScreen() {
@@ -739,7 +845,7 @@
         if (!match) return location.replace('#/account');
 
         const [pattern, screen, tab] = match;
-        document.querySelectorAll('dialog').forEach((dialog) => dialog.close());
+        document.querySelectorAll('dialog').forEach((dialog) => dialog !== offline && dialog.close());
         frame({ title: '', body: [spinner()] }, tab);
 
         let view;
@@ -754,16 +860,39 @@
 
     /* ---------- start ---------- */
 
-    const offline = h('dialog', { oncancel: (event) => event.preventDefault() },
-        h('h2', {}, 'لا يوجد اتصال بالإنترنت'),
-        h('p', {}, 'يرجى التحقق من اتصالك بالإنترنت'),
-        h('hr'),
-        h('p', {}, h('strong', {}, 'No internet connection')));
-    window.addEventListener('offline', () => { document.body.append(offline); offline.showModal(); });
-    window.addEventListener('online', () => { offline.close(); offline.remove(); if (boot.signedIn) render(); });
+    const offline = h('dialog', { class: 'offline', oncancel: (event) => event.preventDefault() });
+    window.addEventListener('offline', () => {
+        if (boot.offline || offline.open) return;
+        offline.replaceChildren(offlineView());
+        document.body.append(offline);
+        offline.showModal();
+    });
+    window.addEventListener('online', () => {
+        if (boot.offline) return location.reload();
+        offline.close();
+        offline.remove();
+        if (boot.signedIn) render();
+    });
+
+    /** The page sw.js serves when /app cannot be reached. */
+    function offlineScreen() {
+        root.replaceChildren(h('main', {}, offlineView(),
+            h('button', { type: 'button', class: 'text-btn', onclick: () => location.reload() }, 'حاول مرة أخرى')));
+    }
+
+    // Leaving the app locks the offline card again.
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) return;
+        if (boot.offline) offlineScreen();
+        else if (offline.open) offline.replaceChildren(offlineView());
+    });
 
     async function start() {
-        if (!boot.signedIn) return loginScreen();
+        if (boot.offline) return offlineScreen();
+        if (!boot.signedIn) {
+            keepCards([]);
+            return loginScreen();
+        }
 
         root.replaceChildren(h('img', { class: 'splash', src: asset('splash.png'), alt: '' }));
         try {
@@ -785,6 +914,7 @@
         });
         await render();
         walletPrompt().catch(console.error);
+        cacheShell().catch(console.error);
     }
 
     start();

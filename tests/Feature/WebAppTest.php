@@ -43,6 +43,16 @@ class WebAppTest extends TestCase
         $this->assertContains('512x512', $sizes);
     }
 
+    public function test_the_offline_page_holds_no_session_data(): void
+    {
+        $page = file_get_contents(public_path('webapp/offline.html'));
+
+        // It is stored on the device, so it must never carry a token or a member.
+        $this->assertStringContainsString('<meta name="csrf-token" content="">', $page);
+        $this->assertStringContainsString('"offline": true', $page);
+        $this->assertStringContainsString('webapp/offline.html', file_get_contents(public_path('sw.js')));
+    }
+
     public function test_login_link_redirects_to_the_sso(): void
     {
         config(['avarewase-sso.client_id' => 'client', 'avarewase-sso.redirect_uri' => 'http://localhost/cb']);
