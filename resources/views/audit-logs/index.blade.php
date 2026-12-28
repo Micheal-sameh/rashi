@@ -131,12 +131,11 @@
                                 <th>{{ __('messages.user') }}</th>
                                 <th>{{ __('messages.date_time') }}</th>
                                 <th>{{ __('messages.ip_address') }}</th>
-                                <th class="text-center">{{ __('messages.actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($auditLogs as $log)
-                                <tr>
+                                <tr data-href="{{ route('audit-logs.show', $log->id) }}" tabindex="0">
                                     <td>{{ $log->id }}</td>
                                     <td>
                                         @if ($log->action === 'created')
@@ -167,12 +166,6 @@
                                     <td>{{ $log->user_name ?? __('messages.system_user') }}</td>
                                     <td><bdi dir="ltr">{{ $log->created_at->format('Y-m-d H:i:s') }}</bdi></td>
                                     <td>{{ $log->ip_address }}</td>
-                                    <td class="text-center">
-                                        <a href="{{ route('audit-logs.show', $log->id) }}"
-                                            class="btn btn-sm btn-outline-primary" aria-label="{{ __('messages.view') }}">
-                                            <i class="fa fa-eye"></i>
-                                        </a>
-                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

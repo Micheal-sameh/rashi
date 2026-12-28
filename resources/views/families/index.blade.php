@@ -30,7 +30,7 @@
             <div class="row g-3">
                 @foreach($families as $family)
                     <div class="col-md-6 col-lg-4">
-                        <div class="card rounded-4 shadow-soft hover-lift border-0 h-100">
+                        <div class="card rounded-4 shadow-soft hover-lift border-0 h-100" data-href="{{ route('families.show', $family['code']) }}" tabindex="0">
                             <div class="card-body d-flex flex-column">
                                 <div class="d-flex align-items-center justify-content-between mb-3">
                                     <h5 class="rs-title-lg mb-0">
@@ -48,10 +48,6 @@
                                         </li>
                                     @endforeach
                                 </ul>
-                                <a href="{{ route('families.show', $family['code']) }}"
-                                   class="btn btn-primary w-100">
-                                    <i class="fa fa-eye me-1"></i>{{ __('messages.view_details') }}
-                                </a>
                             </div>
                         </div>
                     </div>

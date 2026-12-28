@@ -66,12 +66,11 @@
                             <th>{{ __('messages.family_code') }}</th>
                             <th>{{ __('messages.reason') }}</th>
                             <th>{{ __('messages.created_by') }}</th>
-                            <th>{{ __('messages.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($transfers as $transfer)
-                            <tr>
+                            <tr data-href="{{ route('point-transfers.show', $transfer->id) }}" tabindex="0">
                                 <td>{{ $transfer->id }}</td>
                                 <td><bdi dir="ltr">{{ $transfer->created_at->format('Y-m-d H:i') }}</bdi></td>
                                 <td>
@@ -88,16 +87,10 @@
                                 <td><span class="badge bg-info-subtle text-info">{{ $transfer->family_code }}</span></td>
                                 <td>{{ Str::limit($transfer->reason, 30) }}</td>
                                 <td>{{ $transfer->creator->name }}</td>
-                                <td>
-                                    <a href="{{ route('point-transfers.show', $transfer->id) }}"
-                                        class="btn btn-info btn-sm">
-                                        <i class="fa fa-eye me-1"></i>{{ __('messages.view') }}
-                                    </a>
-                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="text-center py-5">
+                                <td colspan="8" class="text-center py-5">
                                     <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
                                     <p class="text-muted">{{ __('messages.no_transfers_found') }}</p>
                                 </td>
@@ -111,7 +104,7 @@
         <!-- Mobile Card View -->
         <div class="d-md-none">
             @forelse($transfers as $transfer)
-                <div class="card mb-3 rounded-4 shadow-soft">
+                <div class="card mb-3 rounded-4 shadow-soft" data-href="{{ route('point-transfers.show', $transfer->id) }}" tabindex="0">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <h6 class="card-title mb-0">#{{ $transfer->id }}</h6>
@@ -138,10 +131,6 @@
                                 <bdi dir="ltr">{{ $transfer->created_at->format('Y-m-d H:i') }}</bdi>
                             </small>
                         </div>
-                        <a href="{{ route('point-transfers.show', $transfer->id) }}"
-                            class="btn btn-info btn-sm w-100">
-                            <i class="fa fa-eye me-1"></i>{{ __('messages.view') }}
-                        </a>
                     </div>
                 </div>
             @empty

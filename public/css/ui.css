@@ -347,3 +347,6 @@ bdi[dir="ltr"] {
         width: 50%;
     }
 }
+
+/* Rows and cards that open a details page (js/row-link.js). */
+[data-href] { cursor: pointer; }

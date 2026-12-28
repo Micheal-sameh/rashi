@@ -17,7 +17,7 @@
                     </thead>
                     <tbody>
                         @forelse ($services as $service)
-                            <tr>
+                            <tr data-href="{{ route('services.show', $service) }}">
                                 <td><a href="{{ route('services.show', $service) }}" class="fw-semibold">{{ $service->name }}</a></td>
                                 <td>{{ $service->abbreviation }}</td>
                                 <td class="text-center">{{ number_format($service->servants_count) }}</td>

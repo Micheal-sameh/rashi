@@ -584,6 +584,7 @@
     @endauth
 
     <script src="{{ asset('js/sidebar.js') }}" defer></script>
+    <script src="{{ asset('js/row-link.js') }}" defer></script>
     <script src="{{ asset('js/select.js') }}?v={{ filemtime(public_path('js/select.js')) }}" defer></script>
     @stack('scripts')
 

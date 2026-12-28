@@ -65,12 +65,11 @@
                             <th class="rs-label-md py-3">{{ __('messages.membership_code') }}</th>
                             <th class="rs-label-md py-3">{{ __('messages.phone') }}</th>
                             <th class="rs-label-md py-3">{{ __('messages.groups') }}</th>
-                            <th class="rs-label-md py-3 text-center">{{ __('messages.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($admins as $index => $admin)
-                            <tr class="border-bottom">
+                            <tr class="border-bottom" data-href="{{ route('users.show', $admin->id) }}" tabindex="0">
                                 <td class="px-4 fw-semibold">{{ $admins->firstItem() + $index }}</td>
                                 <td>
                                     @if($admin->getFirstMediaUrl('profile_images'))
@@ -122,17 +121,10 @@
                                         <span class="text-muted">{{ __('messages.no_groups') }}</span>
                                     @endif
                                 </td>
-                                <td class="text-center">
-                                    <a href="{{ route('users.show', $admin->id) }}"
-                                       class="btn btn-sm btn-primary px-3"
-                                       title="{{ __('messages.view_details') }}">
-                                        <i class="fa fa-eye me-1"></i>{{ __('messages.view') }}
-                                    </a>
-                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-5">
+                                <td colspan="7" class="text-center py-5">
                                     <div class="text-muted">
                                         <i class="fas fa-user-shield fa-3x mb-3 opacity-25"></i>
                                         <p class="mb-0">{{ __('messages.no_admin_users_found') }}</p>
@@ -148,7 +140,7 @@
         <!-- Mobile Card View -->
         <div class="d-lg-none">
             @forelse($admins as $admin)
-                <div class="card rounded-4 shadow-soft mb-3">
+                <div class="card rounded-4 shadow-soft mb-3" data-href="{{ route('users.show', $admin->id) }}" tabindex="0">
                     <div class="card-body p-4">
                         <div class="d-flex align-items-start gap-3 mb-3">
                             @if($admin->getFirstMediaUrl('profile_images'))
@@ -203,12 +195,6 @@
                             </div>
                         </div>
 
-                        <div class="border-top pt-3 mt-3">
-                            <a href="{{ route('users.show', $admin->id) }}"
-                               class="btn btn-primary w-100">
-                                <i class="fa fa-eye me-2"></i>{{ __('messages.view_details') }}
-                            </a>
-                        </div>
                     </div>
                 </div>
             @empty

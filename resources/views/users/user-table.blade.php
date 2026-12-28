@@ -23,12 +23,11 @@
                         </th>
                     @endforeach
                     <th scope="col" class="rs-label-md">{{ __('messages.image') }}</th>
-                    <th scope="col" class="rs-label-md">{{ __('messages.actions') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($users as $user)
-                    <tr>
+                    <tr data-href="{{ route('users.show', $user->id) }}" tabindex="0">
                         <td class="fw-semibold">{{ $user->name ?? $notAvailable }}</td>
                         <td>{{ $user->email ?? $notAvailable }}</td>
                         <td>
@@ -48,11 +47,10 @@
                                 <span class="text-muted">{{ $notAvailable }}</span>
                             @endif
                         </td>
-                        <td>@include('users.partials.view-link')</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4">{{ __('messages.no_users') }}</td>
+                        <td colspan="7" class="text-center text-muted py-4">{{ __('messages.no_users') }}</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -64,7 +62,7 @@
     <div class="row g-3">
         @forelse ($users as $user)
             <div class="col-12">
-                <div class="card rounded-4 shadow-soft h-100">
+                <div class="card rounded-4 shadow-soft h-100" data-href="{{ route('users.show', $user->id) }}" tabindex="0">
                     <div class="card-body d-flex align-items-center p-4">
                         <div class="me-3">
                             @if ($user->hasMedia('profile_images'))
@@ -87,9 +85,6 @@
                                 <small class="text-muted">{{ __('messages.points') }}: {{ $user->points ?? 0 }}</small>
                             </div>
                         </div>
-                    </div>
-                    <div class="card-footer bg-transparent border-0 p-2 d-flex justify-content-end">
-                        @include('users.partials.view-link')
                     </div>
                 </div>
             </div>

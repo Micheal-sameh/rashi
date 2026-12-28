@@ -32,7 +32,7 @@
             </x-slot:head>
 
             @forelse($bonusPenalties as $bonusPenalty)
-                <tr>
+                <tr data-href="{{ route('bonus-penalties.show', $bonusPenalty->id) }}" tabindex="0">
                     <td>
                         @include('bonus-penalties._user_link')
                     </td>
@@ -61,7 +61,7 @@
         <!-- Mobile Card View -->
         <div class="d-md-none">
             @forelse($bonusPenalties as $bonusPenalty)
-                <div class="card rounded-4 shadow-soft mb-3">
+                <div class="card rounded-4 shadow-soft mb-3" data-href="{{ route('bonus-penalties.show', $bonusPenalty->id) }}" tabindex="0">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             @include('bonus-penalties._user_link')

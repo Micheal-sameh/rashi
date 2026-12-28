@@ -22,11 +22,10 @@
                 <th>{{ __('messages.creator') }}</th>
                 <th>{{ __('messages.approved_by') }}</th>
                 <th>{{ __('messages.created_at') }}</th>
-                <th>{{ __('messages.actions') }}</th>
             </x-slot:head>
 
             @forelse($bonusPenalties as $bonusPenalty)
-                <tr>
+                <tr data-href="{{ route('bonus-penalties.show', $bonusPenalty->id) }}" tabindex="0">
                     <td>
                         @include('bonus-penalties._user_link')
                     </td>
@@ -38,16 +37,10 @@
                     <td>{{ $bonusPenalty->creator->name ?? '' }}</td>
                     <td>{{ $bonusPenalty->approver->name ?? '-' }}</td>
                     <td><bdi dir="ltr">{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</bdi></td>
-                    <td>
-                        <a href="{{ route('bonus-penalties.show', $bonusPenalty->id) }}"
-                            class="btn btn-info btn-sm">
-                            <i class="fa fa-eye me-1"></i>{{ __('messages.view') }}
-                        </a>
-                    </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="text-center text-muted">
+                    <td colspan="7" class="text-center text-muted">
                         {{ __('messages.no_bonus_penalties_found') }}</td>
                 </tr>
             @endforelse
@@ -56,7 +49,7 @@
         <!-- Mobile Card View -->
         <div class="d-md-none">
             @forelse($bonusPenalties as $bonusPenalty)
-                <div class="card rounded-4 shadow-soft mb-3">
+                <div class="card rounded-4 shadow-soft mb-3" data-href="{{ route('bonus-penalties.show', $bonusPenalty->id) }}" tabindex="0">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             @include('bonus-penalties._user_link')
@@ -66,9 +59,6 @@
 
                         <div class="d-flex justify-content-between align-items-center">
                             <small class="text-muted"><bdi dir="ltr">{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</bdi></small>
-                            <a href="{{ route('bonus-penalties.show', $bonusPenalty->id) }}" class="btn btn-info btn-sm">
-                                <i class="fa fa-eye me-1"></i>{{ __('messages.view') }}
-                            </a>
                         </div>
                     </div>
                 </div>
