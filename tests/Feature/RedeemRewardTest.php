@@ -48,6 +48,14 @@ class RedeemRewardTest extends TestCase
         ]);
     }
 
+    public function test_the_code_read_from_a_card_can_be_entered_on_the_redeem_page(): void
+    {
+        $this->actingAs($this->agent)->get('/admin/redeem')->assertOk()->assertSee('name="card"', false);
+
+        // What the box on that page sends.
+        $this->get('/admin/redeem?card='.$this->member->cardCode())->assertOk()->assertSee($this->member->name);
+    }
+
     public function test_redeeming_takes_points_and_stock_and_records_a_received_order(): void
     {
         $reward = $this->reward();

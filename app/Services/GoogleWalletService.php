@@ -64,8 +64,8 @@ class GoogleWalletService
             // subheader and header are what a generic card shows on its front.
             'subheader' => $text($user->name),
             'header' => $text("⭐ {$points} نقطة"),
-            // A servant scans this to add or deduct points (admin login required).
-            'barcode' => ['type' => 'QR_CODE', 'value' => $user->pointsUrl()],
+            // A servant scans this and enters the code on the redeem page.
+            'barcode' => ['type' => 'QR_CODE', 'value' => $user->cardCode()],
             'logo' => $image('wallet/logo.png'),
             'heroImage' => $image('wallet/banner.png'),
             'hexBackgroundColor' => '#c8553d',

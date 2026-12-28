@@ -134,7 +134,6 @@ class User extends Authenticatable implements HasMedia
         return null;
     }
 
-    /** Encoded in the wallet card QR code: opens the add/deduct points form for this member. */
     /** Roles that may sign in to the dashboard. A reward agent only reaches the redeem page. */
     public const PANEL_ROLES = ['admin', 'reward_agent'];
 
@@ -148,12 +147,10 @@ class User extends Authenticatable implements HasMedia
         };
     }
 
-    public function pointsUrl(): string
-    {
-        return rtrim((string) config('app.url'), '/').'/admin/bonus-penalties/create?card='.$this->cardCode();
-    }
-
-    /** Random code that identifies this member on their card, so the QR never shows the database id. */
+    /**
+     * Random code that identifies this member on their card. The card QR codes
+     * hold it alone, so they show no database id and open no web page.
+     */
     public function cardCode(): string
     {
         // Read from the raw attributes: the column is not loaded on a just-created model.

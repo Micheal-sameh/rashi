@@ -69,7 +69,7 @@ class WalletCardTest extends TestCase
         Http::assertSent(fn ($request) => $request->method() === 'PATCH'
             && array_key_exists('alternateText', $request['barcode'])
             && $request['barcode']['alternateText'] === null
-            && str_contains($request['barcode']['value'], '?card='));
+            && $request['barcode']['value'] === $user->cardCode());
     }
 
     public function test_a_google_outage_only_hides_the_google_link(): void
@@ -199,18 +199,17 @@ class WalletCardTest extends TestCase
         return $path;
     }
 
-    public function test_card_qr_code_opens_the_points_form_for_admins_only(): void
+    public function test_card_qr_holds_only_the_code_and_saved_links_still_work(): void
     {
         $member = User::factory()->create();
-        $url = $member->pointsUrl();
+        // The link on cards saved before the QR held the code alone.
         $path = '/admin/bonus-penalties/create?card='.$member->cardCode();
-        $this->assertStringEndsWith($path, $url);
         $this->assertSame(32, strlen($member->cardCode()));
-        $this->assertStringNotContainsString('user_id', $url);
-        $this->assertSame($url, User::findOrFail($member->id)->pointsUrl(), 'the code must not change');
+        $this->assertSame($member->cardCode(), User::findOrFail($member->id)->cardCode(), 'the code must not change');
         $this->assertArrayNotHasKey('card_code', $member->toArray());
-        $this->assertSame($url, app(AppleWalletService::class)->passData($member)['barcodes'][0]['message']);
-        $this->assertSame($url, app(\App\Services\GoogleWalletService::class)->object($member)['barcode']['value']);
+        // The QR holds the code alone, so scanning it opens no web page.
+        $this->assertSame($member->cardCode(), app(AppleWalletService::class)->passData($member)['barcodes'][0]['message']);
+        $this->assertSame($member->cardCode(), app(\App\Services\GoogleWalletService::class)->object($member)['barcode']['value']);
 
         $this->get($path)->assertRedirect();
         $this->actingAs($this->makeUser(), 'web')->get($path)->assertForbidden();

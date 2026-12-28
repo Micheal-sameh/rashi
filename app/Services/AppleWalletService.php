@@ -46,9 +46,9 @@ class AppleWalletService
             'backgroundColor' => 'rgb(200, 85, 61)',
             'foregroundColor' => 'rgb(255, 255, 255)',
             'labelColor' => 'rgb(255, 228, 218)',
-            // A servant scans this to add or deduct points (admin login required).
+            // A servant scans this and enters the code on the redeem page.
             'barcodes' => [
-                ['format' => 'PKBarcodeFormatQR', 'message' => $user->pointsUrl(), 'messageEncoding' => 'iso-8859-1'],
+                ['format' => 'PKBarcodeFormatQR', 'message' => $user->cardCode(), 'messageEncoding' => 'iso-8859-1'],
             ],
             'storeCard' => [
                 // Points sit at the top, above the banner; the name is below it.

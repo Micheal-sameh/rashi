@@ -12,6 +12,14 @@
             @endif
         </x-page-header>
 
+        {{-- A scanned card gives its code as text. A handheld scanner types it here and presses Enter. --}}
+        <form method="GET" action="{{ route('redeem.show') }}" class="input-group mb-4">
+            <input type="text" name="card" class="form-control" required autocomplete="off" dir="ltr"
+                placeholder="{{ __('messages.redeem_code_label') }}" aria-label="{{ __('messages.redeem_code_label') }}"
+                @if (! $member) autofocus @endif>
+            <button type="submit" class="btn btn-primary">{{ __('messages.redeem_find') }}</button>
+        </form>
+
         @if (! $member)
             <div class="card rounded-4 shadow-soft">
                 <div class="card-body text-center py-5">

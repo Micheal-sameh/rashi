@@ -47,14 +47,14 @@ class WalletController extends BaseController
 
     /**
      * The QR code on the in-app card, for phones without a wallet. It holds the
-     * same link as the wallet cards, always for the signed-in member only.
+     * same code as the wallet cards, always for the signed-in member only.
      */
     public function qr()
     {
         $writer = new Writer(new ImageRenderer(new RendererStyle(300, 2), new SvgImageBackEnd));
 
         return $this->apiResponse([
-            'qr_svg' => $writer->writeString(User::findOrFail(auth()->id())->pointsUrl()),
+            'qr_svg' => $writer->writeString(User::findOrFail(auth()->id())->cardCode()),
         ]);
     }
 
