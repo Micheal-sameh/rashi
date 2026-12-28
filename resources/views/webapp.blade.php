@@ -13,7 +13,8 @@
     <link rel="stylesheet" href="{{ asset('webapp/app.css') }}?v={{ filemtime(public_path('webapp/app.css')) }}">
 </head>
 <body>
-    <div id="app"></div>
+    <!-- The splash is in the page itself, so it shows before the script has run. -->
+    <div id="app"><div class="splash" role="img" aria-label="راشي ورافي"></div></div>
     <noscript>يحتاج هذا التطبيق إلى تشغيل JavaScript.</noscript>
     <script type="application/json" id="boot">{!! json_encode([
         'signedIn' => $signedIn,

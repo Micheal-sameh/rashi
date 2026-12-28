@@ -4,7 +4,7 @@
     const boot = JSON.parse(document.getElementById('boot').textContent);
     const root = document.getElementById('app');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
-    const APP_VERSION = '1.0.19';
+    const APP_VERSION = '1.0.20';
     const PRIVACY_URL = 'https://www.freeprivacypolicy.com/live/e746b1e5-2f1f-40e0-a59b-6b28e20fca6f';
     const VIDEO_URL = 'https://firebasestorage.googleapis.com/v0/b/ar-rashi.appspot.com/o/onboarding.mp4?alt=media&token=e02d33bf-3141-4360-a9d9-26a8dcc16c64';
     const asset = (path) => `${boot.assets}/img/${path}`;
@@ -894,7 +894,6 @@
             return loginScreen();
         }
 
-        root.replaceChildren(h('img', { class: 'splash', src: asset('splash.png'), alt: '' }));
         try {
             await refreshToken();
             await loadMe();

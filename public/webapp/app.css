@@ -36,7 +36,8 @@ nav a.on span { display: inline; }
 .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 16px; }
 .spinner { width: 36px; height: 36px; border: 4px solid var(--primary-soft); border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.splash { width: 100%; height: 100vh; height: 100dvh; object-fit: fill; }
+/* The colour shows while the picture is still loading. */
+.splash { height: 100vh; height: 100dvh; background: #ff8150 url(img/splash.jpg) center / 100% 100% no-repeat; }
 .logo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; }
 
 .avatar { border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; flex: none; color: #fff; font-weight: 700; border: 0; padding: 0; }

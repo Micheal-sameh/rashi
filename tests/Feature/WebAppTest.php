@@ -43,6 +43,12 @@ class WebAppTest extends TestCase
         $this->assertContains('512x512', $sizes);
     }
 
+    public function test_the_page_shows_a_splash_before_the_script_runs(): void
+    {
+        $this->get('/app')->assertSee('class="splash"', false);
+        $this->assertFileExists(public_path('webapp/img/splash.jpg'));
+    }
+
     public function test_the_offline_page_holds_no_session_data(): void
     {
         $page = file_get_contents(public_path('webapp/offline.html'));
