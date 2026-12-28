@@ -8,14 +8,12 @@
                 <x-page-header icon="fa-layer-group" :title="__('messages.create_groups')" />
 
                 <!-- Form Card -->
-                <div class="card border-0">
-                    <div class="card-body">
-                        @include('groups._form', [
-                            'action' => route('groups.store'),
-                            'submitLabel' => __('messages.create'),
-                        ])
-                    </div>
-                </div>
+                <x-card plain class="border-0">
+                    @include('groups._form', [
+                        'action' => route('groups.store'),
+                        'submitLabel' => __('messages.create'),
+                    ])
+                </x-card>
 
             </div>
         </div>

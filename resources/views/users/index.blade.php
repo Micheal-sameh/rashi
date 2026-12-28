@@ -30,13 +30,7 @@
                 ['tone' => 'success', 'icon' => 'fa-home', 'label' => 'total_families', 'value' => $totalFamilies],
             ] as $stat)
                 <div class="col-6 col-lg-3">
-                    <div class="rs-stat-card tone-{{ $stat['tone'] }}">
-                        <div class="rs-stat-top">
-                            <span class="rs-label-md">{{ __('messages.'.$stat['label']) }}</span>
-                            <div class="rs-stat-icon"><i class="fas {{ $stat['icon'] }}" aria-hidden="true"></i></div>
-                        </div>
-                        <div class="rs-stat-value">{{ number_format($stat['value']) }}</div>
-                    </div>
+                    <x-stat-card :icon="'fas '.$stat['icon']" :tone="$stat['tone']" :label="__('messages.'.$stat['label'])">{{ number_format($stat['value']) }}</x-stat-card>
                 </div>
             @endforeach
         </div>
@@ -48,30 +42,27 @@
 
             <div class="card-body">
                 <div class="row g-3">
-                    <div class="{{ $filterColumn }}">
-                        <label class="rs-label-md" for="nameFilter">{{ __('messages.filter_by_name') }}</label>
+                    <x-form-field :col="$filterColumn" for="nameFilter" label-class="rs-label-md" :label="__('messages.filter_by_name')">
                         <input type="search" id="nameFilter" name="name" class="form-control" autocomplete="off"
                             placeholder="{{ __('messages.filter_by_name') }}" value="{{ request('name') }}">
-                    </div>
-                    <div class="{{ $filterColumn }}">
-                        <label class="rs-label-md" for="groupFilter">{{ __('messages.groups') }}</label>
+                    </x-form-field>
+                    <x-form-field :col="$filterColumn" for="groupFilter" label-class="rs-label-md" :label="__('messages.groups')">
                         <x-select id="groupFilter" name="group_id">
                             <option value="">{{ __('messages.groups') }}</option>
                             @foreach ($groups as $group)
                                 <option value="{{ $group->id }}" @selected(request('group_id') == $group->id)>{{ $group->name }}</option>
                             @endforeach
                         </x-select>
-                    </div>
+                    </x-form-field>
                     @if ($services->isNotEmpty())
-                        <div class="{{ $filterColumn }}">
-                            <label class="rs-label-md" for="serviceFilter">{{ __('messages.services') }}</label>
+                        <x-form-field :col="$filterColumn" for="serviceFilter" label-class="rs-label-md" :label="__('messages.services')">
                             <x-select id="serviceFilter" name="service_id">
                                 <option value="">{{ __('messages.all_services') }}</option>
                                 @foreach ($services as $service)
                                     <option value="{{ $service->id }}" @selected(request('service_id') == $service->id)>{{ $service->name }}</option>
                                 @endforeach
                             </x-select>
-                        </div>
+                        </x-form-field>
                     @endif
                 </div>
             </div>
@@ -82,10 +73,5 @@
         </div>
     </div>
 
-    <dialog id="userImageDialog" class="user-image-dialog" aria-label="{{ __('messages.image') }}">
-        <form method="dialog" data-allow-multi-submit>
-            <button type="submit" class="user-image-close" aria-label="{{ __('messages.close') }}">&times;</button>
-        </form>
-        <img src="" alt="">
-    </dialog>
+    <x-image-viewer />
 @endsection

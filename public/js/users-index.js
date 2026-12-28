@@ -3,7 +3,6 @@
     const form = document.getElementById('userFilters');
     const wrapper = document.getElementById('userTableWrapper');
     const exportLink = document.getElementById('exportUsers');
-    const dialog = document.getElementById('userImageDialog');
 
     let debounceTimer;
     let request;
@@ -59,13 +58,6 @@
         applyFilters();
     }
 
-    function openImage({ image, name }) {
-        const img = dialog.querySelector('img');
-        img.src = image;
-        img.alt = name;
-        dialog.showModal();
-    }
-
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         applyFilters();
@@ -85,13 +77,5 @@
     wrapper.addEventListener('click', (event) => {
         const sort = event.target.closest('[data-sort]');
         if (sort) return applySort(sort.dataset.sort);
-
-        const avatar = event.target.closest('[data-image]');
-        if (avatar) openImage(avatar.dataset);
-    });
-
-    // A click on the backdrop targets the dialog element itself.
-    dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) dialog.close();
     });
 })();

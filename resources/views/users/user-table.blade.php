@@ -6,63 +6,56 @@
 @endphp
 
 <div class="d-none d-lg-block">
-    <div class="table-responsive w-100">
-        <table class="table table-hover align-middle mb-0 w-100">
-            <thead>
-                <tr>
-                    @foreach (['name', 'email', 'membership_code', 'phone'] as $column)
-                        <th scope="col" class="rs-label-md">{{ __('messages.'.$column) }}</th>
-                    @endforeach
-                    @foreach (['score', 'points'] as $column)
-                        <th scope="col" class="rs-label-md text-end"
-                            @if ($sortBy === $column) aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}" @endif>
-                            <button type="button" class="user-sort" data-sort="{{ $column }}">
-                                {{ __('messages.'.$column) }}
-                                <i class="fa {{ $sortBy === $column ? 'fa-sort-'.$direction : 'fa-sort text-muted' }}" aria-hidden="true"></i>
-                            </button>
-                        </th>
-                    @endforeach
-                    <th scope="col" class="rs-label-md">{{ __('messages.image') }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($users as $user)
-                    <tr data-href="{{ route('users.show', $user->id) }}" tabindex="0">
-                        <td class="fw-semibold">{{ $user->name ?? $notAvailable }}</td>
-                        <td>{{ $user->email ?? $notAvailable }}</td>
-                        <td>
-                            @if ($user->membership_code)
-                                <span class="badge user-code">{{ $user->membership_code }}</span>
-                            @else
-                                {{ $notAvailable }}
-                            @endif
-                        </td>
-                        <td>{{ $user->phone ?? $notAvailable }}</td>
-                        <td class="text-end fw-semibold">{{ $user->score ?? 0 }}</td>
-                        <td class="text-end fw-semibold">{{ $user->points ?? 0 }}</td>
-                        <td>
-                            @if ($user->hasMedia('profile_images'))
-                                @include('users.partials.avatar', ['size' => 44])
-                            @else
-                                <span class="text-muted">{{ $notAvailable }}</span>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="text-center text-muted py-4">{{ __('messages.no_users') }}</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+    <x-responsive-table class="w-100" table-class="table table-hover align-middle mb-0 w-100">
+        <x-slot:head>
+            @foreach (['name', 'email', 'membership_code', 'phone'] as $column)
+                <th scope="col" class="rs-label-md">{{ __('messages.'.$column) }}</th>
+            @endforeach
+            @foreach (['score', 'points'] as $column)
+                <th scope="col" class="rs-label-md text-end"
+                    @if ($sortBy === $column) aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}" @endif>
+                    <button type="button" class="user-sort" data-sort="{{ $column }}">
+                        {{ __('messages.'.$column) }}
+                        <i class="fa {{ $sortBy === $column ? 'fa-sort-'.$direction : 'fa-sort text-muted' }}" aria-hidden="true"></i>
+                    </button>
+                </th>
+            @endforeach
+            <th scope="col" class="rs-label-md">{{ __('messages.image') }}</th>
+        </x-slot>
+
+        @forelse ($users as $user)
+            <tr data-href="{{ route('users.show', $user->id) }}" tabindex="0">
+                <td class="fw-semibold">{{ $user->name ?? $notAvailable }}</td>
+                <td>{{ $user->email ?? $notAvailable }}</td>
+                <td>
+                    @if ($user->membership_code)
+                        <span class="badge user-code">{{ $user->membership_code }}</span>
+                    @else
+                        {{ $notAvailable }}
+                    @endif
+                </td>
+                <td>{{ $user->phone ?? $notAvailable }}</td>
+                <td class="text-end fw-semibold">{{ $user->score ?? 0 }}</td>
+                <td class="text-end fw-semibold">{{ $user->points ?? 0 }}</td>
+                <td>
+                    @if ($user->hasMedia('profile_images'))
+                        @include('users.partials.avatar', ['size' => 44])
+                    @else
+                        <span class="text-muted">{{ $notAvailable }}</span>
+                    @endif
+                </td>
+            </tr>
+        @empty
+            <x-empty-row colspan="7" class="py-4">{{ __('messages.no_users') }}</x-empty-row>
+        @endforelse
+    </x-responsive-table>
 </div>
 
 <div class="d-lg-none">
     <div class="row g-3">
         @forelse ($users as $user)
             <div class="col-12">
-                <div class="card rounded-4 shadow-soft h-100" data-href="{{ route('users.show', $user->id) }}" tabindex="0">
+                <x-card class="h-100" :body="false" data-href="{{ route('users.show', $user->id) }}" tabindex="0">
                     <div class="card-body d-flex align-items-center p-4">
                         <div class="me-3">
                             @if ($user->hasMedia('profile_images'))
@@ -86,16 +79,14 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </x-card>
             </div>
         @empty
             <div class="col-12">
-                <div class="text-center text-muted py-4">{{ __('messages.no_users') }}</div>
+                <x-empty-state class="py-4">{{ __('messages.no_users') }}</x-empty-state>
             </div>
         @endforelse
     </div>
 </div>
 
-<div class="d-flex justify-content-center pt-2">
-    @include('partials.pagination', ['paginator' => $users])
-</div>
+<x-pagination :paginator="$users" class="pt-2" />

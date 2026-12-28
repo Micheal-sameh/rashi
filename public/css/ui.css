@@ -348,5 +348,12 @@ bdi[dir="ltr"] {
     }
 }
 
+.detail-link {
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    cursor: pointer;
+}
+
 /* Rows and cards that open a details page (js/row-link.js). */
 [data-href] { cursor: pointer; }

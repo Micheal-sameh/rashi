@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Keyboard access for clickable elements that are not buttons or links.
-    const clickable = '.zoomable-image, .reward-detail, .user-detail, .servant-detail, .group-name-clickable, '
+    const clickable = '.zoomable-image, .group-name-clickable, '
         + 'img[onclick], span.popup-close, span.close, span.image-close';
     const makeFocusable = () => {
         document.querySelectorAll(clickable).forEach((el) => {
@@ -39,9 +39,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.(`${clickable}, th[onclick]`)) {
             e.preventDefault();
             e.target.click();
-        }
-        if (e.key === 'Escape') {
-            document.querySelectorAll('#popupModal, #imageModal:not(.fade)').forEach((el) => { el.style.display = 'none'; });
         }
     });
 

@@ -1,0 +1,52 @@
+.bg-gradient-primary {
+    background: var(--color-primary);
+}
+
+.bg-gradient-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.card {
+    transition: transform 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.border-dashed {
+    border-style: dashed !important;
+}
+
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+    border-color: var(--color-primary);
+}
+
+.input-group-text {
+    transition: all 0.2s ease;
+}
+
+.input-group:focus-within .input-group-text {
+    background-color: rgba(46, 125, 50, 0.1);
+    border-color: var(--color-primary);
+}
+
+.text-purple {
+    color: var(--color-primary);
+}
+
+#imageUploadArea {
+    transition: all 0.3s ease;
+    border-color: #dee2e6;
+}
+
+#imageUploadArea:hover {
+    border-color: var(--color-primary) !important;
+    background-color: rgba(46, 125, 50, 0.05);
+}
+
+#imageUploadArea.dragover {
+    border-color: var(--color-primary) !important;
+    background-color: rgba(46, 125, 50, 0.1);
+}

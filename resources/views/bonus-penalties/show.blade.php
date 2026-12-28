@@ -4,54 +4,44 @@
     <div class="container py-4" style="max-width: 800px;">
         <x-page-header icon="fa-balance-scale" :title="__('messages.bonus_penalty_details')">
             <x-slot:actions>
-                <a href="{{ route('bonus-penalties.index') }}" class="btn btn-secondary">
-                    <i class="fa fa-arrow-left me-1"></i>{{ __('messages.back') }}
-                </a>
+                <x-back-button :href="route('bonus-penalties.index')" />
             </x-slot>
         </x-page-header>
 
-        <div class="card rounded-4 shadow-soft">
-            <div class="card-body">
-                <div class="row g-4">
-                    <!-- User -->
-                    <div class="col-md-6">
-                        <label class="form-label">{{ __('messages.user_name') }}</label>
-                        <p class="mb-0 fw-semibold">{{ $bonusPenalty->user->name ?? '' }}</p>
-                    </div>
+        <x-card>
+            <div class="row g-4">
+                <!-- User -->
+                <x-form-field col="col-md-6" :label="__('messages.user_name')">
+                    <p class="mb-0 fw-semibold">{{ $bonusPenalty->user->name ?? '' }}</p>
+                </x-form-field>
 
-                    <!-- Type -->
-                    <div class="col-md-6">
-                        <label class="form-label d-block">{{ __('messages.type') }}</label>
-                        <span class="badge {{ $bonusPenalty->type == \App\Enums\BonusPenaltyType::BONUS ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
-                            {{ \App\Enums\BonusPenaltyType::getStringValue($bonusPenalty->type) }}
-                        </span>
-                    </div>
+                <!-- Type -->
+                <x-form-field col="col-md-6" label-class="form-label d-block" :label="__('messages.type')">
+                    <span class="badge {{ $bonusPenalty->type == \App\Enums\BonusPenaltyType::BONUS ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
+                        {{ \App\Enums\BonusPenaltyType::getStringValue($bonusPenalty->type) }}
+                    </span>
+                </x-form-field>
 
-                    <!-- Points -->
-                    <div class="col-md-6">
-                        <label class="form-label">{{ __('messages.points') }}</label>
-                        <p class="mb-0 fw-semibold">{{ $bonusPenalty->points }}</p>
-                    </div>
+                <!-- Points -->
+                <x-form-field col="col-md-6" :label="__('messages.points')">
+                    <p class="mb-0 fw-semibold">{{ $bonusPenalty->points }}</p>
+                </x-form-field>
 
-                    <!-- Reason -->
-                    <div class="col-md-6">
-                        <label class="form-label">{{ __('messages.reason') }}</label>
-                        <p class="mb-0">{{ $bonusPenalty->reason }}</p>
-                    </div>
+                <!-- Reason -->
+                <x-form-field col="col-md-6" :label="__('messages.reason')">
+                    <p class="mb-0">{{ $bonusPenalty->reason }}</p>
+                </x-form-field>
 
-                    <!-- Creator -->
-                    <div class="col-md-6">
-                        <label class="form-label">{{ __('messages.creator') }}</label>
-                        <p class="mb-0">{{ $bonusPenalty->creator->name ?? '' }}</p>
-                    </div>
+                <!-- Creator -->
+                <x-form-field col="col-md-6" :label="__('messages.creator')">
+                    <p class="mb-0">{{ $bonusPenalty->creator->name ?? '' }}</p>
+                </x-form-field>
 
-                    <!-- Created At -->
-                    <div class="col-md-6">
-                        <label class="form-label">{{ __('messages.created_at') }}</label>
-                        <p class="mb-0"><bdi dir="ltr">{{ $bonusPenalty->created_at->format('Y-m-d H:i:s') }}</bdi></p>
-                    </div>
-                </div>
+                <!-- Created At -->
+                <x-form-field col="col-md-6" :label="__('messages.created_at')">
+                    <p class="mb-0"><bdi dir="ltr">{{ $bonusPenalty->created_at->format('Y-m-d H:i:s') }}</bdi></p>
+                </x-form-field>
             </div>
-        </div>
+        </x-card>
     </div>
 @endsection

@@ -1,15 +1,18 @@
-{{-- Desktop table wrapper (hidden below md). Slots: $head (<th> cells) and the default slot (<tr> rows). --}}
-<div class="d-none d-md-block">
-    <div class="table-responsive rounded-4 shadow-soft">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    {{ $head }}
-                </tr>
-            </thead>
-            <tbody>
-                {{ $slot }}
-            </tbody>
-        </table>
-    </div>
+{{--
+    A table that scrolls sideways on narrow screens. Slots: head (the <th> cells), the default slot (the <tr> rows) and an optional footer.
+    Classes go to the scrolling wrapper, e.g. class="d-none d-md-block" when a card list replaces it on phones.
+--}}
+@props(['tableClass' => 'table table-hover align-middle mb-0', 'headClass' => '', 'bodyId' => null])
+<div {{ $attributes->class('table-responsive') }}>
+    <table class="{{ $tableClass }}">
+        <thead @if ($headClass) class="{{ $headClass }}" @endif>
+            <tr>
+                {{ $head }}
+            </tr>
+        </thead>
+        <tbody @if ($bodyId) id="{{ $bodyId }}" @endif>
+            {{ $slot }}
+        </tbody>
+    </table>
+    {{ $footer ?? '' }}
 </div>

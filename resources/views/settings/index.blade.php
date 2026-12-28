@@ -6,9 +6,7 @@
         <!-- Page Header -->
         <x-page-header icon="fa-cogs" :title="__('messages.Application Settings')" :subtitle="__('messages.settings')">
             <x-slot:actions>
-                <a href="{{ url()->previous() }}" class="btn btn-secondary">
-                    <i class="fa fa-arrow-left me-1"></i> {{ __('messages.back') }}
-                </a>
+                <x-back-button :href="url()->previous()" />
             </x-slot:actions>
         </x-page-header>
 
@@ -21,49 +19,45 @@
             <div class="row g-4">
                 @foreach ($settings as $setting)
                     <div class="col-12 col-md-6 col-lg-4">
-                        <div class="card border-0 shadow-soft rounded-4 h-100">
-                            <div class="card-body p-4 d-flex flex-column justify-content-between">
-
-                                <!-- Setting Header -->
-                                <div class="mb-3">
-                                    <h6 class="rs-title-lg text-capitalize mb-1">
-                                        {{ str_replace('_', ' ', $setting->name) }}
-                                    </h6>
-                                    <span class="badge bg-light text-dark border">{{ $setting->type }}</span>
-                                </div>
-
-                                <!-- Setting Value -->
-                                <div class="mb-3">
-                                    @if ($setting->type === 'file')
-                                        <input type="file" name="settings[{{ $setting->id }}][value]"
-                                            class="form-control">
-
-                                        @if ($setting->value)
-                                            @php
-                                                $url = $setting->getFirstMediaUrl('app_logo');
-                                                $isImage = preg_match('/\.(jpg|jpeg|png|gif|svg)$/i', $url);
-                                            @endphp
-                                            <div class="mt-3 text-center">
-                                                @if ($isImage)
-                                                    {{-- <img src="{{ $url }}" alt="Setting Image"
-                                                        class="rounded border"
-                                                        style="width: 80px; height: 80px; object-fit: contain;"> --}}
-                                                @else
-                                                    <a href="{{ $url }}" target="_blank"
-                                                        class="text-decoration-none">
-                                                        <i class="fa fa-file me-1"></i> {{ __('messages.view_file') }}
-                                                    </a>
-                                                @endif
-                                            </div>
-                                        @endif
-                                    @else
-                                        <input type="text" name="settings[{{ $setting->id }}][value]"
-                                            value="{{ $setting->value }}" class="form-control">
-                                    @endif
-                                </div>
-
+                        <x-card class="border-0 h-100" body-class="p-4 d-flex flex-column justify-content-between">
+                            <!-- Setting Header -->
+                            <div class="mb-3">
+                                <h6 class="rs-title-lg text-capitalize mb-1">
+                                    {{ str_replace('_', ' ', $setting->name) }}
+                                </h6>
+                                <span class="badge bg-light text-dark border">{{ $setting->type }}</span>
                             </div>
-                        </div>
+
+                            <!-- Setting Value -->
+                            <div class="mb-3">
+                                @if ($setting->type === 'file')
+                                    <input type="file" name="settings[{{ $setting->id }}][value]"
+                                        class="form-control">
+
+                                    @if ($setting->value)
+                                        @php
+                                            $url = $setting->getFirstMediaUrl('app_logo');
+                                            $isImage = preg_match('/\.(jpg|jpeg|png|gif|svg)$/i', $url);
+                                        @endphp
+                                        <div class="mt-3 text-center">
+                                            @if ($isImage)
+                                                {{-- <img src="{{ $url }}" alt="Setting Image"
+                                                    class="rounded border"
+                                                    style="width: 80px; height: 80px; object-fit: contain;"> --}}
+                                            @else
+                                                <a href="{{ $url }}" target="_blank"
+                                                    class="text-decoration-none">
+                                                    <i class="fa fa-file me-1"></i> {{ __('messages.view_file') }}
+                                                </a>
+                                            @endif
+                                        </div>
+                                    @endif
+                                @else
+                                    <input type="text" name="settings[{{ $setting->id }}][value]"
+                                        value="{{ $setting->value }}" class="form-control">
+                                @endif
+                            </div>
+                        </x-card>
                     </div>
                 @endforeach
             </div>
@@ -80,82 +74,45 @@
 
         <!-- Delete All Tokens Section -->
         <div class="mt-5">
-            <div class="card border-danger shadow-soft rounded-4">
-                <div class="card-body">
-                    <h5 class="rs-title-lg text-danger mb-3">
-                        <i class="fa fa-exclamation-triangle me-2"></i> {{ __('messages.danger_zone') }}
-                    </h5>
-                    <p class="rs-body-lg mb-4">
-                        {{ __('messages.logout_all_mobiles') }}
-                    </p>
-                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteTokensModal">
-                        <i class="fa fa-trash me-1"></i> {{ __('messages.logout_all_mobiles') }}
-                    </button>
-                </div>
-            </div>
+            <x-card class="border-danger">
+                <h5 class="rs-title-lg text-danger mb-3">
+                    <i class="fa fa-exclamation-triangle me-2"></i> {{ __('messages.danger_zone') }}
+                </h5>
+                <p class="rs-body-lg mb-4">
+                    {{ __('messages.logout_all_mobiles') }}
+                </p>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteTokensModal">
+                    <i class="fa fa-trash me-1"></i> {{ __('messages.logout_all_mobiles') }}
+                </button>
+            </x-card>
         </div>
 
         <!-- Delete Tokens Modal -->
-        <div class="modal fade" id="deleteTokensModal" tabindex="-1" aria-labelledby="deleteTokensModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title text-danger" id="deleteTokensModalLabel">
-                            <i class="fa fa-exclamation-triangle me-2"></i> {{ __('messages.confirm_delete_all_tokens') }}
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
-                    </div>
-                    <form method="POST" action="{{ route('settings.deleteAllTokens') }}">
-                        @csrf
-                        <div class="modal-body">
-                            <p class="text-muted mb-3">
-                                {{ __('messages.delete_all_tokens_warning') }}
-                            </p>
-                            <div class="mb-3">
-                                <label for="password" class="form-label fw-semibold">{{ __('messages.enter_password_to_confirm') }}</label>
-                                <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" required>
-                                @error('password')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('messages.cancel') }}</button>
-                            <button type="submit" class="btn btn-danger">
-                                <i class="fa fa-trash me-1"></i> {{ __('messages.delete_all_api_tokens') }}
-                            </button>
-                        </div>
-                    </form>
+        <x-modal id="deleteTokensModal" :centered="false" title-class="text-danger">
+            <x-slot:title>
+                <i class="fa fa-exclamation-triangle me-2"></i> {{ __('messages.confirm_delete_all_tokens') }}
+            </x-slot>
+            <form method="POST" action="{{ route('settings.deleteAllTokens') }}">
+                @csrf
+                <div class="modal-body">
+                    <p class="text-muted mb-3">
+                        {{ __('messages.delete_all_tokens_warning') }}
+                    </p>
+                    <x-form-field col="mb-3" for="password" label-class="form-label fw-semibold" error="password" :label="__('messages.enter_password_to_confirm')">
+                        <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" required>
+                    </x-form-field>
                 </div>
-            </div>
-        </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('messages.cancel') }}</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fa fa-trash me-1"></i> {{ __('messages.delete_all_api_tokens') }}
+                    </button>
+                </div>
+            </form>
+        </x-modal>
     </div>
 @endsection
 
 @push('styles')
-    <style>
-        .card {
-            transition: all 0.2s ease-in-out;
-        }
-
-        .card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .badge {
-            font-size: 0.75rem;
-            padding: 0.35em 0.65em;
-        }
-
-        input[type="file"] {
-            font-size: 0.9rem;
-        }
-
-        @media (max-width: 768px) {
-            .card-body {
-                padding: 1.25rem;
-            }
-        }
-    </style>
+    <x-page-style name="settings-index" />
 @endpush

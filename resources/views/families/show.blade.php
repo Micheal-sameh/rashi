@@ -13,14 +13,12 @@
                 <a href="{{ route('families.export', $familyCode) }}" class="btn btn-success">
                     <i class="fa fa-file-excel me-1"></i>{{ __('messages.export_excel') }}
                 </a>
-                <a href="{{ route('families.index') }}" class="btn btn-secondary">
-                    <i class="fa fa-arrow-left me-1"></i>{{ __('messages.back') }}
-                </a>
+                <x-back-button :href="route('families.index')" />
             </x-slot>
         </x-page-header>
 
         @foreach ($membersData as $memberData)
-            <div class="card rounded-4 shadow-soft border-0 mb-4">
+            <x-card class="border-0 mb-4" :body="false">
                 <div class="card-header d-flex align-items-center">
                     @if ($memberData['user']->getFirstMediaUrl('profile_images'))
                         <img src="{{ $memberData['user']->getFirstMediaUrl('profile_images') }}"
@@ -40,22 +38,10 @@
                     <!-- Final Score and Points KPIs -->
                     <div class="row g-3 mb-3">
                         <div class="col-md-6 col-sm-6">
-                            <div class="rs-stat-card tone-primary">
-                                <div class="rs-stat-top">
-                                    <span class="rs-label-md">{{ __('messages.final_score') }}</span>
-                                    <div class="rs-stat-icon"><i class="fas fa-star"></i></div>
-                                </div>
-                                <div class="rs-stat-value">{{ $memberData['final_score'] }}</div>
-                            </div>
+                            <x-stat-card icon="fas fa-star" :label="__('messages.final_score')">{{ $memberData['final_score'] }}</x-stat-card>
                         </div>
                         <div class="col-md-6 col-sm-6">
-                            <div class="rs-stat-card tone-success">
-                                <div class="rs-stat-top">
-                                    <span class="rs-label-md">{{ __('messages.final_points') }}</span>
-                                    <div class="rs-stat-icon"><i class="fas fa-coins"></i></div>
-                                </div>
-                                <div class="rs-stat-value">{{ $memberData['final_points'] }}</div>
-                            </div>
+                            <x-stat-card icon="fas fa-coins" tone="success" :label="__('messages.final_points')">{{ $memberData['final_points'] }}</x-stat-card>
                         </div>
                     </div>
 
@@ -156,7 +142,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </x-card>
         @endforeach
     </div>
 @endsection

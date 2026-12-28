@@ -28,7 +28,7 @@ class UsersPageTest extends TestCase
     {
         $this->actingAs($this->admin)->get('/admin/users?name=Jo&sort_by=score&direction=desc')
             ->assertOk()
-            ->assertSee(['id="userFilters"', 'id="userTableWrapper"', 'id="userImageDialog"', 'js/users-index.js', 'css/users.css'], false)
+            ->assertSee(['id="userFilters"', 'id="userTableWrapper"', 'id="imageViewer"', 'js/users-index.js', 'css/users.css'], false)
             ->assertSee('users/export?name=Jo&amp;sort_by=score&amp;direction=desc', false)
             ->assertSee('aria-sort="descending"', false)
             ->assertSee('data-sort="points"', false)
@@ -62,7 +62,7 @@ class UsersPageTest extends TestCase
 
         $this->actingAs($this->admin)->get('/admin/users?is_filter=1')
             ->assertOk()
-            ->assertSee('data-name="Pictured"', false)
-            ->assertSee('data-image="'.$user->getFirstMediaUrl('profile_images').'"', false);
+            ->assertSee('data-preview-title="Pictured"', false)
+            ->assertSee('data-preview="'.$user->getFirstMediaUrl('profile_images').'"', false);
     }
 }

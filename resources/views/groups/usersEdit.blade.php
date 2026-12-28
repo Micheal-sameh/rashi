@@ -5,95 +5,53 @@
 
         <x-page-header icon="fa-users" :title="__('messages.update_users_for_group') . ' : ' . $group->name">
             <x-slot:actions>
-                <a href="{{ route('groups.index') }}" class="btn btn-secondary">
-                    <i class="fa fa-arrow-left me-1"></i> {{ __('messages.back') }}
-                </a>
+                <x-back-button :href="route('groups.index')" />
             </x-slot>
         </x-page-header>
 
         <!-- Form Card -->
-        <div class="card border-0">
-            <div class="card-body">
-                <form action="{{ route('groups.updateUsers', $group->id) }}" method="POST">
-                    @csrf
-                    @method('PUT')
+        <x-card plain class="border-0">
+            <form action="{{ route('groups.updateUsers', $group->id) }}" method="POST">
+                @csrf
+                @method('PUT')
 
-                    <!-- Search Bar -->
-                    <div class="mb-3">
-                        <label for="search" class="form-label">
-                            {{ __('messages.search_users') }}
-                        </label>
-                        <input type="text" id="search" class="form-control form-control-lg"
-                            placeholder="{{ __('messages.search_for_user') }}" onkeyup="searchUsers()">
+                <!-- Search Bar -->
+                <x-form-field col="mb-3" for="search" :label="__('messages.search_users')">
+                    <input type="text" id="search" class="form-control form-control-lg"
+                        placeholder="{{ __('messages.search_for_user') }}" onkeyup="searchUsers()">
+                </x-form-field>
+
+                <!-- Users Grid -->
+                <x-form-field col="mb-3" :label="__('messages.select_users')">
+                    <div id="usersList" class="d-flex flex-wrap gap-2 border rounded-3 p-3"
+                        style="max-height: 400px; overflow-y: auto;">
+                        @forelse ($users as $user)
+                            <div class="user-card p-2 border rounded-2 d-flex align-items-center w-100 w-md-auto">
+                                <input class="form-check-input me-2" type="checkbox" name="users[]"
+                                    value="{{ $user->id }}" id="user_{{ $user->id }}"
+                                    {{ $group->users->contains($user->id) ? 'checked' : '' }}>
+                                <label class="form-check-label mb-0" for="user_{{ $user->id }}">
+                                    {{ $user->name }}
+                                </label>
+                            </div>
+                        @empty
+                            <x-empty-state class="w-100">{{ __('messages.no_users_found') }}</x-empty-state>
+                        @endforelse
                     </div>
+                </x-form-field>
 
-                    <!-- Users Grid -->
-                    <div class="mb-3">
-                        <label class="form-label">{{ __('messages.select_users') }}</label>
-                        <div id="usersList" class="d-flex flex-wrap gap-2 border rounded-3 p-3"
-                            style="max-height: 400px; overflow-y: auto;">
-                            @forelse ($users as $user)
-                                <div class="user-card p-2 border rounded-2 d-flex align-items-center w-100 w-md-auto">
-                                    <input class="form-check-input me-2" type="checkbox" name="users[]"
-                                        value="{{ $user->id }}" id="user_{{ $user->id }}"
-                                        {{ $group->users->contains($user->id) ? 'checked' : '' }}>
-                                    <label class="form-check-label mb-0" for="user_{{ $user->id }}">
-                                        {{ $user->name }}
-                                    </label>
-                                </div>
-                            @empty
-                                <p class="text-muted">{{ __('messages.no_users_found') }}</p>
-                            @endforelse
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100 mt-2">
-                        <i class="fa fa-save me-1"></i> {{ __('messages.update') }}
-                    </button>
-                </form>
-            </div>
-        </div>
+                <button type="submit" class="btn btn-primary w-100 mt-2">
+                    <i class="fa fa-save me-1"></i> {{ __('messages.update') }}
+                </button>
+            </form>
+        </x-card>
     </div>
 @endsection
 
 @push('scripts')
-    <script>
-        function searchUsers() {
-            const filter = document.getElementById('search').value.toLowerCase();
-            const userCards = document.querySelectorAll('#usersList .user-card');
-
-            userCards.forEach(card => {
-                const label = card.querySelector('label').textContent.toLowerCase();
-                card.style.display = label.includes(filter) ? '' : 'none';
-            });
-        }
-    </script>
+    <x-page-script name="groups-usersedit" />
 @endpush
 
 @push('styles')
-    <style>
-        /* User Card Hover */
-        .user-card:hover {
-            background-color: var(--color-surface-container-high);
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-            cursor: pointer;
-        }
-
-        /* Scrollbar Styling */
-        #usersList::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        #usersList::-webkit-scrollbar-thumb {
-            background-color: rgba(0, 0, 0, 0.2);
-            border-radius: 3px;
-        }
-
-        /* Mobile responsive cards */
-        @media (max-width: 576px) {
-            .user-card {
-                width: 100%;
-            }
-        }
-    </style>
+    <x-page-style name="groups-usersedit" />
 @endpush

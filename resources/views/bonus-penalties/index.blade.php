@@ -13,7 +13,7 @@
         @include('bonus-penalties._filters', ['action' => route('bonus-penalties.index'), 'showUserFilter' => true])
 
         <!-- Desktop Table View -->
-        <x-responsive-table>
+        <x-responsive-table class="d-none d-md-block rounded-4 shadow-soft">
             <x-slot:head>
                 <th>{{ __('messages.user_name') }}</th>
                 <th>{{ __('messages.type') }}</th>
@@ -39,93 +39,34 @@
                     <td><bdi dir="ltr">{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</bdi></td>
                 </tr>
             @empty
-                <tr>
-                    <td colspan="7" class="text-center text-muted">
-                        {{ __('messages.no_bonus_penalties_found') }}</td>
-                </tr>
+                <x-empty-row colspan="7">{{ __('messages.no_bonus_penalties_found') }}</x-empty-row>
             @endforelse
         </x-responsive-table>
 
         <!-- Mobile Card View -->
         <div class="d-md-none">
             @forelse($bonusPenalties as $bonusPenalty)
-                <div class="card rounded-4 shadow-soft mb-3" data-href="{{ route('bonus-penalties.show', $bonusPenalty->id) }}" tabindex="0">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            @include('bonus-penalties._user_link')
-                            @include('bonus-penalties._type_badge')
-                        </div>
-                        @include('bonus-penalties._mobile_details', ['creatorLabel' => 'messages.creator'])
-
-                        <div class="d-flex justify-content-between align-items-center">
-                            <small class="text-muted"><bdi dir="ltr">{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</bdi></small>
-                        </div>
+                <x-card class="mb-3" data-href="{{ route('bonus-penalties.show', $bonusPenalty->id) }}" tabindex="0">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        @include('bonus-penalties._user_link')
+                        @include('bonus-penalties._type_badge')
                     </div>
-                </div>
+                    @include('bonus-penalties._mobile_details', ['creatorLabel' => 'messages.creator'])
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted"><bdi dir="ltr">{{ $bonusPenalty->created_at->format('Y-m-d H:i') }}</bdi></small>
+                    </div>
+                </x-card>
             @empty
-                <div class="text-center text-muted py-4">
-                    <i class="fas fa-inbox fa-3x mb-3 text-muted"></i>
-                    <p>{{ __('messages.no_bonus_penalties_found') }}</p>
-                </div>
+                <x-empty-state icon="fa-inbox" class="py-4">{{ __('messages.no_bonus_penalties_found') }}</x-empty-state>
             @endforelse
         </div>
 
         <!-- Pagination -->
-        <div class="d-flex justify-content-center pt-2">
-            @include('partials.pagination', ['paginator' => $bonusPenalties])
-        </div>
+        <x-pagination :paginator="$bonusPenalties" class="pt-2" />
 
     </div>
 
-    <!-- Info Modal -->
-    <div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-md">
-            <div class="modal-content rounded-4 shadow-sm">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="infoModalLabel">{{ __('messages.details') }}</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
-                        aria-label="{{ __('messages.close') }}"></button>
-                </div>
-                <div class="modal-body" id="modalContent"></div>
-            </div>
-        </div>
-    </div>
+    <x-details-popup />
 
-    @push('scripts')
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                // Handle modal info display
-                document.querySelectorAll('.user-detail').forEach(el => {
-                    el.addEventListener('click', function() {
-                        const container = document.getElementById('modalContent');
-                        if (!container) return;
-
-                        container.replaceChildren();
-
-                        const img = document.createElement('img');
-                        img.src = this.dataset.image || @json(asset('images/default.png'));
-                        img.alt = this.dataset.name || '';
-                        img.className = 'img-fluid mb-2';
-                        img.style.maxHeight = '200px';
-                        container.appendChild(img);
-                        container.appendChild(document.createElement('br'));
-
-                        [
-                            [@json(__('messages.name')), this.dataset.name],
-                            [@json(__('messages.membership_code')), this.dataset.membership_code],
-                            [@json(__('messages.phone')), this.dataset.phone],
-                        ].forEach(([label, value]) => {
-                            const strong = document.createElement('strong');
-                            strong.textContent = label + ':';
-                            container.appendChild(strong);
-                            container.appendChild(document.createTextNode(' ' + (value ?? '')));
-                            container.appendChild(document.createElement('br'));
-                        });
-
-                        bootstrap.Modal.getOrCreateInstance(document.getElementById('infoModal')).show();
-                    });
-                });
-            });
-        </script>
-    @endpush
 @endsection

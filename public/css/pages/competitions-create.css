@@ -1,0 +1,71 @@
+/* Group checkbox styling */
+.group-checkbox-wrapper {
+    position: relative;
+}
+
+.group-checkbox {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+    pointer-events: none;
+}
+
+.group-label {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+.btn-check:checked + .btn-outline-primary {
+    background: var(--color-primary, #2e7d32);
+    border-color: transparent;
+    color: white;
+}
+
+.btn-check:focus + .btn-outline-primary {
+    box-shadow: 0 0 0 0.25rem rgba(46, 125, 50, 0.25);
+}
+
+/* Prevent layout shift on click */
+.group-label:active {
+    transform: scale(0.98);
+}
+
+/* Smooth scrolling for groups container */
+#groupsContainer {
+    scroll-behavior: smooth;
+}
+
+/* Ensure overflow works properly */
+#groupsContainer .card-body {
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 0.25rem rgba(46, 125, 50, 0.15);
+}
+
+.form-control-lg {
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+}
+
+/* Hover effects */
+.hover-lift {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Prevent white screen on errors */
+body {
+    background-color: #f8f9fa;
+}

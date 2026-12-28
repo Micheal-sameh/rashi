@@ -15,7 +15,7 @@
         <div class="col-xl-8 col-lg-10">
 
             <!-- Form Card -->
-            <div class="card rounded-4 shadow-soft">
+            <x-card :body="false">
                 <div class="card-header">
                     <div class="d-flex align-items-center gap-3">
                         <div class="rs-page-icon">
@@ -34,7 +34,7 @@
 
                         <div class="row g-4">
                             <!-- Name -->
-                            <x-form-field icon="fa-tag" color="primary" :label="__('messages.reward_name')" :help="__('messages.reward_name_help')" required>
+                            <x-form-field col="col-md-6" label-class="form-label mb-2" icon="fa-tag" color="primary" :label="__('messages.reward_name')" :help="__('messages.reward_name_help')" required>
                                 <input type="text"
                                        class="form-control"
                                        id="name"
@@ -45,7 +45,7 @@
                             </x-form-field>
 
                             <!-- Points -->
-                            <x-form-field icon="fa-star" color="warning" :label="__('messages.points_required')" :help="__('messages.points_help')" required>
+                            <x-form-field col="col-md-6" label-class="form-label mb-2" icon="fa-star" color="warning" :label="__('messages.points_required')" :help="__('messages.points_help')" required>
                                 <input type="number"
                                        class="form-control"
                                        id="points"
@@ -57,7 +57,7 @@
                             </x-form-field>
 
                             <!-- Quantity -->
-                            <x-form-field icon="fa-box" color="success" :label="__('messages.initial_quantity')" :help="__('messages.quantity_help')" required>
+                            <x-form-field col="col-md-6" label-class="form-label mb-2" icon="fa-box" color="success" :label="__('messages.initial_quantity')" :help="__('messages.quantity_help')" required>
                                 <div class="input-group">
                                     <input type="number"
                                            class="form-control"
@@ -72,7 +72,7 @@
                             </x-form-field>
 
                             <!-- Status -->
-                            <x-form-field icon="fa-circle-info" color="info" :label="__('messages.status')" :help="__('messages.status_help')" required>
+                            <x-form-field col="col-md-6" label-class="form-label mb-2" icon="fa-circle-info" color="info" :label="__('messages.status')" :help="__('messages.status_help')" required>
                                 <x-select
                                         id="status"
                                         name="status"
@@ -89,7 +89,7 @@
                             </x-form-field>
 
                             <!-- Group -->
-                            <x-form-field icon="fa-users" color="purple" :label="__('messages.assign_to_group')" :help="__('messages.group_help')">
+                            <x-form-field col="col-md-6" label-class="form-label mb-2" icon="fa-users" color="purple" :label="__('messages.assign_to_group')" :help="__('messages.group_help')">
                                 <x-select
                                         id="group_id"
                                         name="group_id">
@@ -105,7 +105,7 @@
 
                             <!-- Service -->
                             @if ($services->isNotEmpty())
-                                <x-form-field icon="fa-church" color="purple" :label="__('messages.assign_to_service')" :help="__('messages.service_help')">
+                                <x-form-field col="col-md-6" label-class="form-label mb-2" icon="fa-church" color="purple" :label="__('messages.assign_to_service')" :help="__('messages.service_help')">
                                     <x-select id="service_id" name="service_id">
                                         <option value="">{{ __('messages.choose_a_service') }}</option>
                                         @foreach ($services as $service)
@@ -119,11 +119,11 @@
 
                             <!-- Image Upload -->
                             <div class="col-12">
-                                <div class="form-group">
-                                    <label class="form-label mb-2">
+                                <x-form-field col="form-group" label-class="form-label mb-2">
+                                    <x-slot:label>
                                         <i class="fa fa-image me-1 text-danger"></i>
                                         {{ __('messages.reward_image') }}
-                                    </label>
+                                    </x-slot>
 
                                     <!-- Image Upload Area -->
                                     <div class="border-2 border-dashed rounded-4 p-5 text-center bg-light"
@@ -146,7 +146,7 @@
                                            id="image"
                                            name="image"
                                            accept="image/*">
-                                </div>
+                                </x-form-field>
                             </div>
                         </div>
 
@@ -163,10 +163,10 @@
                         </div>
                     </form>
                 </div>
-            </div>
+            </x-card>
 
             <!-- Tips Card -->
-            <div class="card rounded-4 shadow-soft mt-4">
+            <x-card class="mt-4" :body="false">
                 <div class="card-header py-3">
                     <h5 class="mb-0 fw-semibold">
                         <i class="fa fa-lightbulb me-2 text-warning"></i>
@@ -221,320 +221,56 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </x-card>
         </div>
     </div>
 </div>
 
 <!-- Success Modal -->
-<div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header border-0 bg-gradient-success text-white rounded-top-4 py-4">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="bg-white bg-opacity-25 rounded-circle p-2">
-                        <i class="fa fa-check fa-lg"></i>
-                    </div>
-                    <div>
-                        <h5 class="modal-title mb-0 fw-bold">{{ __('messages.reward_created') }}</h5>
-                    </div>
-                </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
+<x-modal id="successModal" content-class="border-0 shadow-lg rounded-4">
+    <div class="modal-header border-0 bg-gradient-success text-white rounded-top-4 py-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-white bg-opacity-25 rounded-circle p-2">
+                <i class="fa fa-check fa-lg"></i>
             </div>
-            <div class="modal-body p-4 text-center">
-                <i class="fa fa-gift fa-4x text-success mb-3"></i>
-                <h4 class="fw-bold mb-3">{{ __('messages.congratulations') }}</h4>
-                <p class="text-muted mb-4">{{ __('messages.reward_created_successfully') }}</p>
-                <div class="d-flex gap-2">
-                    <a href="{{ route('rewards.index') }}" class="btn btn-outline-success rounded-pill px-4 py-2 flex-fill">
-                        {{ __('messages.view_all_rewards') }}
-                    </a>
-                    <button type="button" class="btn btn-success rounded-pill px-4 py-2 flex-fill" onclick="resetForm()">
-                        {{ __('messages.create_another') }}
-                    </button>
-                </div>
+            <div>
+                <h5 class="modal-title mb-0 fw-bold">{{ __('messages.reward_created') }}</h5>
             </div>
         </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
     </div>
-</div>
+    <div class="modal-body p-4 text-center">
+        <i class="fa fa-gift fa-4x text-success mb-3"></i>
+        <h4 class="fw-bold mb-3">{{ __('messages.congratulations') }}</h4>
+        <p class="text-muted mb-4">{{ __('messages.reward_created_successfully') }}</p>
+        <div class="d-flex gap-2">
+            <a href="{{ route('rewards.index') }}" class="btn btn-outline-success rounded-pill px-4 py-2 flex-fill">
+                {{ __('messages.view_all_rewards') }}
+            </a>
+            <button type="button" class="btn btn-success rounded-pill px-4 py-2 flex-fill" onclick="resetForm()">
+                {{ __('messages.create_another') }}
+            </button>
+        </div>
+    </div>
+</x-modal>
 
 <!-- Loading Overlay -->
-<div class="modal fade" id="loadingModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 bg-transparent shadow-none">
-            <div class="modal-body text-center">
-                <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-                    <span class="visually-hidden">{{ __('messages.creating_reward') }}...</span>
-                </div>
-                <h5 class="mt-3 text-dark">{{ __('messages.creating_reward') }}...</h5>
-            </div>
+<x-modal id="loadingModal" data-bs-backdrop="static" data-bs-keyboard="false" content-class="border-0 bg-transparent shadow-none">
+    <div class="modal-body text-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="visually-hidden">{{ __('messages.creating_reward') }}...</span>
         </div>
+        <h5 class="mt-3 text-dark">{{ __('messages.creating_reward') }}...</h5>
     </div>
-</div>
+</x-modal>
 
-<style>
-    .bg-gradient-primary {
-        background: var(--color-primary);
-    }
+<x-page-style name="rewards-create" />
 
-    .bg-gradient-success {
-        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-    }
-
-    .card {
-        transition: transform 0.2s ease;
-    }
-
-    .card:hover {
-        transform: translateY(-2px);
-    }
-
-    .border-dashed {
-        border-style: dashed !important;
-    }
-
-    .form-control:focus, .form-select:focus {
-        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
-        border-color: var(--color-primary);
-    }
-
-    .input-group-text {
-        transition: all 0.2s ease;
-    }
-
-    .input-group:focus-within .input-group-text {
-        background-color: rgba(46, 125, 50, 0.1);
-        border-color: var(--color-primary);
-    }
-
-    .text-purple {
-        color: var(--color-primary);
-    }
-
-    #imageUploadArea {
-        transition: all 0.3s ease;
-        border-color: #dee2e6;
-    }
-
-    #imageUploadArea:hover {
-        border-color: var(--color-primary) !important;
-        background-color: rgba(46, 125, 50, 0.05);
-    }
-
-    #imageUploadArea.dragover {
-        border-color: var(--color-primary) !important;
-        background-color: rgba(46, 125, 50, 0.1);
-    }
-</style>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Image Upload Handling
-        const imageUploadArea = document.getElementById('imageUploadArea');
-        const imageInput = document.getElementById('image');
-        const imagePreview = document.getElementById('imagePreview');
-        const uploadPlaceholder = document.getElementById('uploadPlaceholder');
-
-        // Click to upload
-        imageUploadArea.addEventListener('click', () => imageInput.click());
-
-        // File selection
-        imageInput.addEventListener('change', function(e) {
-            handleImageFile(e.target.files[0]);
-        });
-
-        function handleImageFile(file) {
-            if (file) {
-                if (!file.type.startsWith('image/')) {
-                    showToast('{{ __("messages.please_select_image_file") }}', 'danger');
-                    return;
-                }
-
-                if (file.size > 5 * 1024 * 1024) {
-                    showToast('{{ __("messages.file_size_exceeds_5mb") }}', 'danger');
-                    return;
-                }
-
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    imagePreview.src = e.target.result;
-                    imagePreview.classList.remove('d-none');
-                    uploadPlaceholder.classList.add('d-none');
-                    imageUploadArea.style.borderStyle = 'solid';
-                    imageUploadArea.style.backgroundColor = 'rgba(46, 125, 50, 0.05)';
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        // Drag and drop
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-            imageUploadArea.addEventListener(eventName, preventDefaults, false);
-        });
-
-        function preventDefaults(e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-
-        ['dragenter', 'dragover'].forEach(eventName => {
-            imageUploadArea.addEventListener(eventName, () => {
-                imageUploadArea.classList.add('dragover');
-            }, false);
-        });
-
-        ['dragleave', 'drop'].forEach(eventName => {
-            imageUploadArea.addEventListener(eventName, () => {
-                imageUploadArea.classList.remove('dragover');
-            }, false);
-        });
-
-        imageUploadArea.addEventListener('drop', function(e) {
-            const dt = e.dataTransfer;
-            const files = dt.files;
-
-            if (files.length > 0) {
-                handleImageFile(files[0]);
-            }
-        });
-
-        // Form submission
-        const form = document.getElementById('rewardForm');
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            // Validate required fields
-            const requiredFields = form.querySelectorAll('[required]');
-            let isValid = true;
-
-            requiredFields.forEach(field => {
-                if (!field.value.trim()) {
-                    isValid = false;
-                    field.classList.add('is-invalid');
-                } else {
-                    field.classList.remove('is-invalid');
-                }
-            });
-
-            if (!isValid) {
-                showToast('{{ __("messages.please_fill_all_required_fields") }}', 'danger');
-                return;
-            }
-
-            // Show loading overlay
-            const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
-            loadingModal.show();
-
-            // Submit form
-            const formData = new FormData(form);
-
-            fetch(form.action, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json',
-                }
-            })
-            .then(response => {
-                loadingModal.hide();
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                return response.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    // Show success modal
-                    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
-                    successModal.show();
-                } else {
-                    showToast(data.message ? escapeHtml(data.message) : '{{ __("messages.failed_to_create_reward") }}', 'danger');
-                }
-            })
-            .catch(error => {
-                loadingModal.hide();
-                console.error('Error:', error);
-                showToast('{{ __("messages.error_occurred") }}', 'danger');
-            });
-        });
-
-        // Status select styling
-        const statusSelect = document.getElementById('status');
-        statusSelect.addEventListener('change', function() {
-            const selectedOption = this.options[this.selectedIndex];
-            const color = selectedOption.dataset.color;
-            if (color) {
-                this.style.borderLeft = `4px solid var(--bs-${color})`;
-            }
-        });
-
-        // Initialize status select if value exists
-        if (statusSelect.value) {
-            statusSelect.dispatchEvent(new Event('change'));
-        }
-
-        // Reset form function
-        window.resetForm = function() {
-            document.getElementById('rewardForm').reset();
-            imagePreview.classList.add('d-none');
-            uploadPlaceholder.classList.remove('d-none');
-            imageUploadArea.style.borderStyle = 'dashed';
-            imageUploadArea.style.backgroundColor = '';
-
-            const successModal = bootstrap.Modal.getInstance(document.getElementById('successModal'));
-            if (successModal) {
-                successModal.hide();
-            }
-
-            // Focus on first field
-            document.getElementById('name').focus();
-        };
-
-        // Toast notification function
-        function showToast(message, type = 'success') {
-            const container = document.createElement('div');
-            container.className = 'toast-container position-fixed top-0 end-0 p-4';
-            container.style.zIndex = '1080';
-
-            const toast = document.createElement('div');
-            toast.className = `toast border-0 shadow-lg rounded-3 bg-${type} text-white`;
-            toast.setAttribute('role', 'alert');
-            toast.setAttribute('aria-live', 'assertive');
-            toast.setAttribute('aria-atomic', 'true');
-
-            toast.innerHTML = `
-                <div class="toast-body">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="fa fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} fa-lg"></i>
-                        <span>${message}</span>
-                    </div>
-                </div>
-            `;
-
-            container.appendChild(toast);
-            document.body.appendChild(container);
-
-            const bsToast = new bootstrap.Toast(toast, { delay: 3000 });
-            bsToast.show();
-
-            toast.addEventListener('hidden.bs.toast', () => {
-                container.remove();
-            });
-        }
-
-        // Auto-calculate points based on name length (example feature)
-        const nameInput = document.getElementById('name');
-        const pointsInput = document.getElementById('points');
-
-        nameInput.addEventListener('input', function() {
-            if (!pointsInput.value) {
-                // Example: Calculate points based on name length (customize as needed)
-                const calculatedPoints = Math.min(1000, Math.max(10, this.value.length * 10));
-                pointsInput.value = calculatedPoints;
-            }
-        });
-    });
-</script>
+<x-page-script name="rewards-create" :data="[
+        'pleaseSelectImageFile' => __('messages.please_select_image_file'),
+        'fileSizeExceeds5mb' => __('messages.file_size_exceeds_5mb'),
+        'pleaseFillAllRequiredFields' => __('messages.please_fill_all_required_fields'),
+        'failedToCreateReward' => __('messages.failed_to_create_reward'),
+        'errorOccurred' => __('messages.error_occurred'),
+    ]" />
 @endsection

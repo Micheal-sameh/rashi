@@ -4,47 +4,43 @@
     <div class="container-fluid px-3 px-lg-4 py-4">
         <x-page-header icon="fa-project-diagram" :title="__('messages.groups_competitions')" />
 
-        <div class="card border-0 mb-4">
-            <div class="card-body">
-                <form method="GET" action="{{ route('groups.competitions') }}" class="row g-3 align-items-end">
-                    <div class="{{ $services->isNotEmpty() ? 'col-md-4' : 'col-md-8' }}">
-                        <label for="group_id" class="form-label">{{ __('messages.select_group_for_flowchart') }}</label>
-                        <x-select id="group_id" name="group_id">
-                            <option value="">{{ __('messages.choose_a_group') }}</option>
-                            @foreach($groups as $group)
-                                <option value="{{ $group->id }}" @selected(optional($selectedGroup)->id === $group->id)>
-                                    {{ $group->name }}
+        <x-card plain class="border-0 mb-4">
+            <form method="GET" action="{{ route('groups.competitions') }}" class="row g-3 align-items-end">
+                <x-form-field :col="$services->isNotEmpty() ? 'col-md-4' : 'col-md-8'" for="group_id" :label="__('messages.select_group_for_flowchart')">
+                    <x-select id="group_id" name="group_id">
+                        <option value="">{{ __('messages.choose_a_group') }}</option>
+                        @foreach($groups as $group)
+                            <option value="{{ $group->id }}" @selected(optional($selectedGroup)->id === $group->id)>
+                                {{ $group->name }}
+                            </option>
+                        @endforeach
+                    </x-select>
+                </x-form-field>
+                @if ($services->isNotEmpty())
+                    <x-form-field col="col-md-4" for="service_id" :label="__('messages.service')">
+                        <x-select id="service_id" name="service_id">
+                            <option value="">{{ __('messages.choose_a_service') }}</option>
+                            @foreach($services as $service)
+                                <option value="{{ $service->id }}" @selected($selectedService?->id === $service->id)>
+                                    {{ $service->name }}
                                 </option>
                             @endforeach
                         </x-select>
-                    </div>
-                    @if ($services->isNotEmpty())
-                        <div class="col-md-4">
-                            <label for="service_id" class="form-label">{{ __('messages.service') }}</label>
-                            <x-select id="service_id" name="service_id">
-                                <option value="">{{ __('messages.choose_a_service') }}</option>
-                                @foreach($services as $service)
-                                    <option value="{{ $service->id }}" @selected($selectedService?->id === $service->id)>
-                                        {{ $service->name }}
-                                    </option>
-                                @endforeach
-                            </x-select>
-                        </div>
+                    </x-form-field>
+                @endif
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-project-diagram me-1"></i>{{ __('messages.show_flowchart') }}
+                    </button>
+                    @if($selectionName)
+                        <a href="{{ route('groups.competitions.exportPdf', array_filter(['group_id' => $selectedGroup?->id, 'service_id' => $selectedService?->id])) }}"
+                            class="btn btn-danger w-100">
+                            <i class="fas fa-file-pdf me-1"></i>{{ __('messages.export_pdf') }}
+                        </a>
                     @endif
-                    <div class="col-md-4 d-flex gap-2">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="fas fa-project-diagram me-1"></i>{{ __('messages.show_flowchart') }}
-                        </button>
-                        @if($selectionName)
-                            <a href="{{ route('groups.competitions.exportPdf', array_filter(['group_id' => $selectedGroup?->id, 'service_id' => $selectedService?->id])) }}"
-                                class="btn btn-danger w-100">
-                                <i class="fas fa-file-pdf me-1"></i>{{ __('messages.export_pdf') }}
-                            </a>
-                        @endif
-                    </div>
-                </form>
-            </div>
-        </div>
+                </div>
+            </form>
+        </x-card>
 
         @if($selectionName)
             @php
@@ -55,44 +51,20 @@
             @endphp
             <div class="row g-3 mb-4">
                 <div class="col-md-3 col-6">
-                    <div class="rs-stat-card tone-success">
-                        <div class="rs-stat-top">
-                            <span class="rs-label-md">{{ __('messages.flow_finished') }}</span>
-                            <div class="rs-stat-icon"><i class="fas fa-check-circle"></i></div>
-                        </div>
-                        <div class="rs-stat-value">{{ $finishedCount }}</div>
-                    </div>
+                    <x-stat-card icon="fas fa-check-circle" tone="success" :label="__('messages.flow_finished')">{{ $finishedCount }}</x-stat-card>
                 </div>
                 <div class="col-md-3 col-6">
-                    <div class="rs-stat-card tone-warning">
-                        <div class="rs-stat-top">
-                            <span class="rs-label-md">{{ __('messages.flow_active') }}</span>
-                            <div class="rs-stat-icon"><i class="fas fa-play-circle"></i></div>
-                        </div>
-                        <div class="rs-stat-value">{{ $activeCount }}</div>
-                    </div>
+                    <x-stat-card icon="fas fa-play-circle" tone="warning" :label="__('messages.flow_active')">{{ $activeCount }}</x-stat-card>
                 </div>
                 <div class="col-md-3 col-6">
-                    <div class="rs-stat-card tone-error">
-                        <div class="rs-stat-top">
-                            <span class="rs-label-md">{{ __('messages.flow_cancelled') }}</span>
-                            <div class="rs-stat-icon"><i class="fas fa-times-circle"></i></div>
-                        </div>
-                        <div class="rs-stat-value">{{ $cancelledCount }}</div>
-                    </div>
+                    <x-stat-card icon="fas fa-times-circle" tone="error" :label="__('messages.flow_cancelled')">{{ $cancelledCount }}</x-stat-card>
                 </div>
                 <div class="col-md-3 col-6">
-                    <div class="rs-stat-card tone-primary">
-                        <div class="rs-stat-top">
-                            <span class="rs-label-md">{{ __('messages.flow_future') }}</span>
-                            <div class="rs-stat-icon"><i class="fas fa-clock"></i></div>
-                        </div>
-                        <div class="rs-stat-value">{{ $futureCount }}</div>
-                    </div>
+                    <x-stat-card icon="fas fa-clock" :label="__('messages.flow_future')">{{ $futureCount }}</x-stat-card>
                 </div>
             </div>
 
-            <div class="card border-0 mb-4">
+            <x-card plain class="border-0 mb-4" :body="false">
                 <div class="card-header">
                     <h4 class="rs-title-lg mb-0">
                         <i class="fas fa-layer-group me-2"></i>
@@ -113,12 +85,12 @@
                     @endphp
 
                     @if($competitionsForChart->isEmpty())
-                        <div class="alert alert-info mb-0">{{ __('messages.no_competitions') }}</div>
+                        <x-notice class="mb-0">{{ __('messages.no_competitions') }}</x-notice>
                     @else
                         <div class="mermaid group-flowchart" data-competitions='@json($competitionsForChart)'></div>
                     @endif
                 </div>
-            </div>
+            </x-card>
         @endif
 
         @if(!$selectionName)
@@ -132,51 +104,10 @@
 
 @push('scripts')
     @include('partials.staged-flowchart-script')
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const STATUS = {
-                pending: {{ App\Enums\CompetitionStatus::PENDING }},
-                active: {{ App\Enums\CompetitionStatus::ACTIVE }},
-                finished: {{ App\Enums\CompetitionStatus::FINISHED }},
-                cancelled: {{ App\Enums\CompetitionStatus::CANCELLED }},
-            };
-
-            const statusClass = {
-                [STATUS.finished]: 'finished',
-                [STATUS.active]: 'active',
-                [STATUS.cancelled]: 'cancelled',
-            };
-
-            const charts = document.querySelectorAll('.group-flowchart');
-
-            charts.forEach((chartEl, chartIndex) => {
-                const competitions = JSON.parse(chartEl.dataset.competitions || '[]');
-
-                if (!competitions.length) {
-                    return;
-                }
-
-                chartEl.textContent = window.StagedFlowchart.build({
-                    items: competitions,
-                    stageKey: (competition) => competition.start_at,
-                    nodeId: (competition) => `GC${chartIndex}_${competition.id}`,
-                    title: (competition) => competition.name,
-                    subtitle: (competition) => `${competition.start_at} → ${competition.end_at}`,
-                    cssClass: (competition) => statusClass[competition.status] || 'future',
-                    classDefs: [
-                        'classDef finished fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#111;',
-                        'classDef active fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#111;',
-                        'classDef cancelled fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#111;',
-                        'classDef future fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#111;',
-                    ],
-                    rowPrefix: `ROW_${chartIndex}_`,
-                    turnPrefix: `TURN_${chartIndex}_`,
-                });
-            });
-
-            mermaid.run({
-                nodes: Array.from(charts),
-            });
-        });
-    </script>
+    <x-page-script name="groups-competitions" :data="[
+        'competitionStatusPending' => App\Enums\CompetitionStatus::PENDING,
+        'competitionStatusActive' => App\Enums\CompetitionStatus::ACTIVE,
+        'competitionStatusFinished' => App\Enums\CompetitionStatus::FINISHED,
+        'competitionStatusCancelled' => App\Enums\CompetitionStatus::CANCELLED,
+    ]" />
 @endpush

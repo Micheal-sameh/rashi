@@ -29,9 +29,7 @@
             @include('rewards.partials._cards')
 
             <!-- Pagination -->
-            <div class="d-flex justify-content-center pt-2">
-                @include('partials.pagination', ['paginator' => $rewards])
-            </div>
+            <x-pagination :paginator="$rewards" class="pt-2" />
 
         @endif
     </div>

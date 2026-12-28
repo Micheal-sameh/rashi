@@ -6,90 +6,59 @@
             <div class="col-12 col-lg-10 col-xl-8">
                 <x-page-header icon="fa-question-circle" :title="__('messages.edit_quiz')">
                     <x-slot:actions>
-                        <a href="{{ route('quizzes.index') }}" class="btn btn-secondary">
-                            <i class="fa fa-arrow-left me-1"></i> {{ __('messages.back') }}
-                        </a>
+                        <x-back-button :href="route('quizzes.index')" />
                     </x-slot>
                 </x-page-header>
 
-        <div class="card rounded-4 shadow-soft">
-            <div class="card-body p-4">
-                <form action="{{ route('quizzes.update', $quiz->id) }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    @method('PUT')
+        <x-card body-class="p-4">
+            <form action="{{ route('quizzes.update', $quiz->id) }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                @method('PUT')
 
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="name" class="form-label fw-bold">{{ __('messages.name') }}</label>
-                            <input type="text" name="name" id="name"
-                                class="form-control @error('name') is-invalid @enderror"
-                                value="{{ old('name', $quiz->name) }}" required>
-                            @error('name')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                <div class="row g-3">
+                    <x-form-field col="col-md-6" for="name" label-class="form-label fw-bold" error="name" :label="__('messages.name')">
+                        <input type="text" name="name" id="name"
+                            class="form-control @error('name') is-invalid @enderror"
+                            value="{{ old('name', $quiz->name) }}" required>
+                    </x-form-field>
 
-                        <div class="col-md-6">
-                            <label for="date" class="form-label fw-bold">{{ __('messages.date') }}</label>
-                            <input type="date" name="date" id="date"
-                                class="form-control @error('date') is-invalid @enderror"
-                                value="{{ old('date', \Carbon\Carbon::parse($quiz->date)->format('Y-m-d')) }}" required>
-                            @error('date')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                    <x-form-field col="col-md-6" for="date" label-class="form-label fw-bold" error="date" :label="__('messages.date')">
+                        <input type="date" name="date" id="date"
+                            class="form-control @error('date') is-invalid @enderror"
+                            value="{{ old('date', \Carbon\Carbon::parse($quiz->date)->format('Y-m-d')) }}" required>
+                    </x-form-field>
 
-                        <div class="col-md-12">
-                            <label for="competition" class="form-label fw-bold">{{ __('messages.competition') }}</label>
-                            <input type="text" name="competition" id="competition" class="form-control"
-                                value="{{ $quiz->competition->name ?? '-' }}" disabled>
-                        </div>
+                    <x-form-field col="col-md-12" for="competition" label-class="form-label fw-bold" :label="__('messages.competition')">
+                        <input type="text" name="competition" id="competition" class="form-control"
+                            value="{{ $quiz->competition->name ?? '-' }}" disabled>
+                    </x-form-field>
 
-                        <div class="col-md-12">
-                            <label for="help" class="form-label fw-bold">{{ __('messages.help_url') }} <span class="text-muted">({{ __('messages.optional') }})</span></label>
-                            <input type="url" name="help" id="help"
-                                class="form-control @error('help') is-invalid @enderror"
-                                value="{{ old('help', $quiz->help) }}"
-                                placeholder="https://example.com/help">
-                            <small class="text-muted">{{ __('messages.help_url_hint') }}</small>
-                            @error('help')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
+                    <x-form-field col="col-md-12" for="help" label-class="form-label fw-bold" error="help">
+                        <x-slot:label>
+                            {{ __('messages.help_url') }} <span class="text-muted">({{ __('messages.optional') }})</span>
+                        </x-slot>
 
-                    <div class="d-flex justify-content-end mt-4">
-                        <button type="submit" class="btn btn-primary px-4">
-                            <i class="fa fa-save me-1"></i> {{ __('messages.update') }}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                        <input type="url" name="help" id="help"
+                            class="form-control @error('help') is-invalid @enderror"
+                            value="{{ old('help', $quiz->help) }}"
+                            placeholder="https://example.com/help">
+                        <small class="text-muted">{{ __('messages.help_url_hint') }}</small>
+                    </x-form-field>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fa fa-save me-1"></i> {{ __('messages.update') }}
+                    </button>
+                </div>
+            </form>
+        </x-card>
             </div>
         </div>
     </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const originalDate = "{{ \Carbon\Carbon::parse($quiz->date)->format('Y-m-d') }}";
-
-        const form = document.querySelector('form[action="{{ route('quizzes.update', $quiz->id) }}"]');
-
-        if (form) {
-            form.addEventListener('submit', function(e) {
-                const dateInput = document.querySelector('input[name="date"]');
-
-                console.log('Original Date:', originalDate);
-                console.log('Current Date:', dateInput ? dateInput.value : 'not found');
-
-                // Remove date input if it hasn't changed
-                if (dateInput && dateInput.value === originalDate) {
-                    console.log('Removing date from submission');
-                    dateInput.removeAttribute('name');
-                }
-            });
-        }
-    });
-</script>
+<x-page-script name="quizzes-edit" :data="[
+        'originalDate' => \Carbon\Carbon::parse($quiz->date)->format('Y-m-d'),
+        'quizzesUpdateUrl' => route('quizzes.update', $quiz->id),
+    ]" />
 @endsection

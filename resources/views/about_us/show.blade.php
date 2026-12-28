@@ -11,16 +11,14 @@
         </x-slot>
     </x-page-header>
 
-    <div class="card">
-        <div class="card-body">
-            <!-- Show the saved HTML as a real rendered page -->
-            @if (blank(trim(strip_tags($aboutUs->value ?? '', '<img><iframe><video><table>'))))
-                <p class="text-muted text-center my-4">{{ __('messages.no_content_yet') }}</p>
-            @else
-                {{ \App\Support\HtmlSanitizer::render($aboutUs->value) }}
-            @endif
-        </div>
-    </div>
+    <x-card plain>
+        <!-- Show the saved HTML as a real rendered page -->
+        @if (blank(trim(strip_tags($aboutUs->value ?? '', '<img><iframe><video><table>'))))
+            <p class="text-muted text-center my-4">{{ __('messages.no_content_yet') }}</p>
+        @else
+            {{ \App\Support\HtmlSanitizer::render($aboutUs->value) }}
+        @endif
+    </x-card>
 
 </div>
 @endsection

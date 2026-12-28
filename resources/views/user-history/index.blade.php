@@ -5,15 +5,13 @@
         <x-page-header icon="fa-history" :title="__('messages.user_history')" />
 
         <!-- Search Form -->
-        <div class="card rounded-4 shadow-soft border-0 mb-4">
-            <div class="card-body">
-                @include('partials.member-search-form', ['action' => route('user-history.index')])
-            </div>
-        </div>
+        <x-card class="border-0 mb-4">
+            @include('partials.member-search-form', ['action' => route('user-history.index')])
+        </x-card>
 
         @if($search && $user)
             <!-- User Info Card -->
-            <div class="card rounded-4 shadow-soft border-0 mb-4">
+            <x-card class="border-0 mb-4" :body="false">
                 <div class="card-header">
                     <div class="d-flex align-items-center">
                         @if ($user->getFirstMediaUrl('profile_images'))
@@ -35,47 +33,23 @@
                 <div class="card-body">
                     <div class="row g-3">
                         <div class="col-md-3 col-sm-6">
-                            <div class="rs-stat-card tone-primary">
-                                <div class="rs-stat-top">
-                                    <span class="rs-label-md">{{ __('messages.current_points') }}</span>
-                                    <div class="rs-stat-icon"><i class="fas fa-coins"></i></div>
-                                </div>
-                                <div class="rs-stat-value">{{ $user->points }}</div>
-                            </div>
+                            <x-stat-card icon="fas fa-coins" :label="__('messages.current_points')">{{ $user->points }}</x-stat-card>
                         </div>
                         <div class="col-md-3 col-sm-6">
-                            <div class="rs-stat-card tone-success">
-                                <div class="rs-stat-top">
-                                    <span class="rs-label-md">{{ __('messages.total_credit') }}</span>
-                                    <div class="rs-stat-icon"><i class="fas fa-arrow-up"></i></div>
-                                </div>
-                                <div class="rs-stat-value">+{{ $totalCredit }}</div>
-                            </div>
+                            <x-stat-card icon="fas fa-arrow-up" tone="success" :label="__('messages.total_credit')">+{{ $totalCredit }}</x-stat-card>
                         </div>
                         <div class="col-md-3 col-sm-6">
-                            <div class="rs-stat-card tone-error">
-                                <div class="rs-stat-top">
-                                    <span class="rs-label-md">{{ __('messages.total_debit') }}</span>
-                                    <div class="rs-stat-icon"><i class="fas fa-arrow-down"></i></div>
-                                </div>
-                                <div class="rs-stat-value">-{{ $totalDebit }}</div>
-                            </div>
+                            <x-stat-card icon="fas fa-arrow-down" tone="error" :label="__('messages.total_debit')">-{{ $totalDebit }}</x-stat-card>
                         </div>
                         <div class="col-md-3 col-sm-6">
-                            <div class="rs-stat-card {{ ($totalCredit - $totalDebit) >= 0 ? 'tone-success' : 'tone-error' }}">
-                                <div class="rs-stat-top">
-                                    <span class="rs-label-md">{{ __('messages.net_balance') }}</span>
-                                    <div class="rs-stat-icon"><i class="fas fa-scale-balanced"></i></div>
-                                </div>
-                                <div class="rs-stat-value">{{ $totalCredit - $totalDebit }}</div>
-                            </div>
+                            <x-stat-card icon="fas fa-scale-balanced" :tone="($totalCredit - $totalDebit) >= 0 ? 'success' : 'error'" :label="__('messages.net_balance')">{{ $totalCredit - $totalDebit }}</x-stat-card>
                         </div>
                     </div>
                 </div>
-            </div>
+            </x-card>
 
             <!-- Point History Table -->
-            <div class="card rounded-4 shadow-soft border-0">
+            <x-card class="border-0" :body="false">
                 <div class="card-header">
                     <h5 class="rs-title-lg mb-0">
                         <i class="fas fa-history me-2" style="color: var(--color-primary);"></i>{{ __('messages.point_history') }}
@@ -84,46 +58,37 @@
                 <div class="card-body p-0">
                     <!-- Desktop Table View -->
                     <div class="d-none d-md-block">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>{{ __('messages.date') }}</th>
-                                        <th>{{ __('messages.type') }}</th>
-                                        <th class="text-end">{{ __('messages.credit') }}</th>
-                                        <th class="text-end">{{ __('messages.debit') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @php $runningBalance = 0; @endphp
-                                    @forelse($pointHistory as $history)
-                                        @php
-                                            $credit = ['Bonus', 'Return', 'Quiz'];
-                                        @endphp
-                                        <tr>
-                                            <td><bdi dir="ltr">{{ $history->created_at->format('Y-m-d H:i') }}</bdi></td>
-                                            <td>
-                                                <span class="badge" style="{{ in_array($history->type, $credit) ? 'background: var(--color-success-container); color: var(--color-on-success-container);' : 'background: var(--color-error-container); color: var(--color-on-error-container);' }}">
-                                                    {{ ucfirst($history->type) }}
-                                                </span>
-                                            </td>
-                                            <td class="text-end text-success fw-bold">
-                                                {{ $history->type == in_array($history->type, $credit) ? '+' . $history->amount : '-' }}
-                                            </td>
-                                            <td class="text-end text-danger fw-bold">
-                                                {{ $history->type == !in_array($history->type, $credit) ? '-' . $history->amount : '-' }}
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="7" class="text-center text-muted py-4">
-                                                {{ __('messages.no_history_found') }}
-                                            </td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
+                        <x-responsive-table head-class="table-light">
+                            <x-slot:head>
+                                <th>{{ __('messages.date') }}</th>
+                                <th>{{ __('messages.type') }}</th>
+                                <th class="text-end">{{ __('messages.credit') }}</th>
+                                <th class="text-end">{{ __('messages.debit') }}</th>
+                            </x-slot>
+
+                            @php $runningBalance = 0; @endphp
+                            @forelse($pointHistory as $history)
+                                @php
+                                    $credit = ['Bonus', 'Return', 'Quiz'];
+                                @endphp
+                                <tr>
+                                    <td><bdi dir="ltr">{{ $history->created_at->format('Y-m-d H:i') }}</bdi></td>
+                                    <td>
+                                        <span class="badge" style="{{ in_array($history->type, $credit) ? 'background: var(--color-success-container); color: var(--color-on-success-container);' : 'background: var(--color-error-container); color: var(--color-on-error-container);' }}">
+                                            {{ ucfirst($history->type) }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end text-success fw-bold">
+                                        {{ $history->type == in_array($history->type, $credit) ? '+' . $history->amount : '-' }}
+                                    </td>
+                                    <td class="text-end text-danger fw-bold">
+                                        {{ $history->type == !in_array($history->type, $credit) ? '-' . $history->amount : '-' }}
+                                    </td>
+                                </tr>
+                            @empty
+                                <x-empty-row colspan="7" class="py-4">{{ __('messages.no_history_found') }}</x-empty-row>
+                            @endforelse
+                        </x-responsive-table>
                     </div>
 
                     <!-- Mobile Card View -->
@@ -137,62 +102,51 @@
                                     $runningBalance -= $history->points;
                                 }
                             @endphp
-                            <div class="card mb-3 border">
-                                <div class="card-body">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <span class="badge" style="{{ $history->type == 'credit' ? 'background: var(--color-success-container); color: var(--color-on-success-container);' : 'background: var(--color-error-container); color: var(--color-on-error-container);' }}">
-                                            {{ ucfirst($history->type) }}
-                                        </span>
-                                        <small class="text-muted"><bdi dir="ltr">{{ $history->created_at->format('Y-m-d H:i') }}</bdi></small>
-                                    </div>
+                            <x-card plain class="mb-3 border">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge" style="{{ $history->type == 'credit' ? 'background: var(--color-success-container); color: var(--color-on-success-container);' : 'background: var(--color-error-container); color: var(--color-on-error-container);' }}">
+                                        {{ ucfirst($history->type) }}
+                                    </span>
+                                    <small class="text-muted"><bdi dir="ltr">{{ $history->created_at->format('Y-m-d H:i') }}</bdi></small>
+                                </div>
 
-                                    <div class="mb-2">
-                                        <small class="text-muted">{{ __('messages.source') }}:</small>
-                                        <div>{{ $history->source ?? __('messages.not_available') }}</div>
-                                    </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">{{ __('messages.source') }}:</small>
+                                    <div>{{ $history->source ?? __('messages.not_available') }}</div>
+                                </div>
 
-                                    <div class="mb-2">
-                                        <small class="text-muted">{{ __('messages.description') }}:</small>
-                                        <div>{{ $history->description ?? '-' }}</div>
-                                    </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">{{ __('messages.description') }}:</small>
+                                    <div>{{ $history->description ?? '-' }}</div>
+                                </div>
 
-                                    <div class="d-flex justify-content-between">
-                                        <div>
-                                            <small class="text-muted">{{ __('messages.amount') }}:</small>
-                                            <div class="fw-bold {{ $history->type == 'credit' ? 'text-success' : 'text-danger' }}">
-                                                {{ $history->type == 'credit' ? '+' : '-' }}{{ $history->points }}
-                                            </div>
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <small class="text-muted">{{ __('messages.amount') }}:</small>
+                                        <div class="fw-bold {{ $history->type == 'credit' ? 'text-success' : 'text-danger' }}">
+                                            {{ $history->type == 'credit' ? '+' : '-' }}{{ $history->points }}
                                         </div>
-                                        <div>
-                                            <small class="text-muted">{{ __('messages.balance') }}:</small>
-                                            <div class="fw-bold">{{ $runningBalance }}</div>
-                                        </div>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted">{{ __('messages.balance') }}:</small>
+                                        <div class="fw-bold">{{ $runningBalance }}</div>
                                     </div>
                                 </div>
-                            </div>
+                            </x-card>
                         @empty
-                            <div class="text-center text-muted py-4">
-                                <i class="fas fa-inbox fa-3x mb-3"></i>
-                                <p class="rs-body-lg">{{ __('messages.no_history_found') }}</p>
-                            </div>
+                            <x-empty-state icon="fa-inbox" class="py-4" text-class="rs-body-lg">{{ __('messages.no_history_found') }}</x-empty-state>
                         @endforelse
                     </div>
                 </div>
-            </div>
+            </x-card>
         @elseif($search)
-            <div class="card rounded-4 shadow-soft border-0">
-                <div class="text-center text-muted py-5">
-                    <i class="fas fa-user-slash fa-3x mb-3"></i>
-                    <p class="rs-body-lg">{{ __('messages.user_not_found') }}</p>
-                </div>
-            </div>
+            <x-card class="border-0" :body="false">
+                <x-empty-state icon="fa-user-slash" class="py-5" text-class="rs-body-lg">{{ __('messages.user_not_found') }}</x-empty-state>
+            </x-card>
         @else
-            <div class="card rounded-4 shadow-soft border-0">
-                <div class="text-center text-muted py-5">
-                    <i class="fas fa-search fa-3x mb-3"></i>
-                    <p class="rs-body-lg">{{ __('messages.enter_user_name_or_code') }}</p>
-                </div>
-            </div>
+            <x-card class="border-0" :body="false">
+                <x-empty-state icon="fa-search" class="py-5" text-class="rs-body-lg">{{ __('messages.enter_user_name_or_code') }}</x-empty-state>
+            </x-card>
         @endif
     </div>
 @endsection

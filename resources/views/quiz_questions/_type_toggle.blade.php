@@ -1,8 +1,9 @@
 <!-- Question Type Toggle -->
-<div class="mb-4">
-    <label class="form-label">
+<x-form-field col="mb-4">
+    <x-slot:label>
         <i class="fa fa-image text-primary me-1"></i> {{ __('messages.question_type') }}
-    </label>
+    </x-slot>
+
     <div class="btn-group w-100" role="group">
         <input type="radio" class="btn-check" name="question_type" id="text_type" value="text"
             {{ $isImage ? '' : 'checked' }}>
@@ -15,4 +16,4 @@
             <i class="fa fa-image me-1"></i> {{ __('messages.image') }}
         </label>
     </div>
-</div>
+</x-form-field>

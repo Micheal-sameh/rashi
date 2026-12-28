@@ -14,121 +14,77 @@
         <!-- Total Groups KPI -->
         <div class="row g-3 mb-4">
             <div class="col-md-4">
-                <div class="rs-stat-card tone-primary">
-                    <div class="rs-stat-top">
-                        <span class="rs-label-md">{{ __('messages.total_groups') }}</span>
-                        <div class="rs-stat-icon"><i class="fas fa-layer-group"></i></div>
-                    </div>
-                    <div class="rs-stat-value">{{ number_format($totalGroups) }}</div>
-                </div>
+                <x-stat-card icon="fas fa-layer-group" :label="__('messages.total_groups')">{{ number_format($totalGroups) }}</x-stat-card>
             </div>
         </div>
 
         <!-- Groups Table Card -->
-        <div class="card border-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>{{ __('messages.name') }}</th>
-                            <th>{{ __('messages.abbreviation') }}</th>
-                            <th class="text-center">{{ __('messages.actions') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($groups as $index => $group)
-                            <tr>
-                                <td>{{ $index + 1 }}</td>
-                                <td>
-                                    <span class="group-name-clickable rs-body-lg fw-semibold text-gradient"
-                                        data-id="{{ $group->id }}" data-name="{{ $group->name }}"
-                                        data-abbreviation="{{ $group->abbreviation }}">
-                                        {{ $group->name }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="badge bg-primary-subtle text-primary">
-                                        {{ $group->abbreviation }}
-                                    </span>
-                                </td>
-                                <td class="text-center">
-                                    <a href="{{ route('groups.usersedit', $group->id) }}"
-                                        class="btn btn-sm btn-secondary">
-                                        <i class="fa fa-users me-1"></i> {{ __('messages.edit_group_users') }}
-                                    </a>
-                                    <a href="{{ route('groups.edit', $group->id) }}"
-                                        class="btn btn-sm btn-secondary" aria-label="{{ __('messages.edit') }}">
-                                        <i class="fa fa-edit me-1"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-4">{{ __('messages.no_groups') }}</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <div class="d-flex justify-content-center pt-3">
-            @include('partials.pagination', ['paginator' => $groups])
-        </div>
+        <x-card plain class="border-0" :body="false">
+            <x-responsive-table>
+                <x-slot:head>
+                    <th>#</th>
+                    <th>{{ __('messages.name') }}</th>
+                    <th>{{ __('messages.abbreviation') }}</th>
+                    <th class="text-center">{{ __('messages.actions') }}</th>
+                </x-slot>
+
+                @forelse($groups as $index => $group)
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td>
+                            <span class="group-name-clickable rs-body-lg fw-semibold text-gradient"
+                                data-id="{{ $group->id }}" data-name="{{ $group->name }}"
+                                data-abbreviation="{{ $group->abbreviation }}">
+                                {{ $group->name }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary">
+                                {{ $group->abbreviation }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ route('groups.usersedit', $group->id) }}"
+                                class="btn btn-sm btn-secondary">
+                                <i class="fa fa-users me-1"></i> {{ __('messages.edit_group_users') }}
+                            </a>
+                            <a href="{{ route('groups.edit', $group->id) }}"
+                                class="btn btn-sm btn-secondary" aria-label="{{ __('messages.edit') }}">
+                                <i class="fa fa-edit me-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                @empty
+                    <x-empty-row colspan="4" class="py-4">{{ __('messages.no_groups') }}</x-empty-row>
+                @endforelse
+            </x-responsive-table>
+        </x-card>
+        <x-pagination :paginator="$groups" class="pt-3" />
     </div>
 
     <!-- Modal for Editing Group Name -->
-    <div class="modal fade" id="editGroupModal" tabindex="-1" aria-labelledby="editGroupModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 shadow">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="editGroupModalLabel">{{ __('messages.edit_name') }}</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
-                </div>
-                <form id="editGroupForm" method="POST">
-                    @csrf
-                    @method('PUT')
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label for="group_name" class="form-label">{{ __('messages.name') }}</label>
-                            <input type="text" class="form-control form-control-lg" id="group_name" name="name"
-                                required>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary"
-                            data-bs-dismiss="modal">{{ __('messages.close') }}</button>
-                        <button type="submit" class="btn btn-primary">{{ __('messages.save') }}</button>
-                    </div>
-                </form>
+    <x-modal id="editGroupModal" content-class="rounded-4 shadow" header-class="bg-primary text-white">
+        <x-slot:title>
+            {{ __('messages.edit_name') }}
+        </x-slot>
+        <form id="editGroupForm" method="POST">
+            @csrf
+            @method('PUT')
+            <div class="modal-body">
+                <x-form-field col="mb-3" for="group_name" :label="__('messages.name')">
+                    <input type="text" class="form-control form-control-lg" id="group_name" name="name"
+                        required>
+                </x-form-field>
             </div>
-        </div>
-    </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                    data-bs-dismiss="modal">{{ __('messages.close') }}</button>
+                <button type="submit" class="btn btn-primary">{{ __('messages.save') }}</button>
+            </div>
+        </form>
+    </x-modal>
 @endsection
 
 @push('scripts')
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const groupNames = document.querySelectorAll('.group-name-clickable');
-
-            groupNames.forEach(groupName => {
-                groupName.style.cursor = 'pointer';
-                groupName.addEventListener('mouseover', () => groupName.classList.add(
-                    'text-decoration-underline'));
-                groupName.addEventListener('mouseout', () => groupName.classList.remove(
-                    'text-decoration-underline'));
-
-                groupName.addEventListener('click', function() {
-                    const groupId = groupName.dataset.id;
-                    const groupNameText = groupName.dataset.name;
-
-                    const modal = new bootstrap.Modal(document.getElementById('editGroupModal'));
-                    document.getElementById('group_name').value = groupNameText;
-                    document.getElementById('editGroupForm').action = '/admin/groups/' + groupId;
-
-                    modal.show();
-                });
-            });
-        });
-    </script>
+    <x-page-script name="groups-index" />
 @endpush

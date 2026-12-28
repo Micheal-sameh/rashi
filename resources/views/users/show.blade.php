@@ -7,22 +7,10 @@
         <!-- Stats -->
         <div class="row g-3 mb-4">
             <div class="col-6 col-lg-3">
-                <div class="rs-stat-card tone-success">
-                    <div class="rs-stat-top">
-                        <span class="rs-label-md">{{ __('messages.points') }}</span>
-                        <div class="rs-stat-icon"><i class="fas fa-coins"></i></div>
-                    </div>
-                    <div class="rs-stat-value">{{ $user->points ?? '0' }}</div>
-                </div>
+                <x-stat-card icon="fas fa-coins" tone="success" :label="__('messages.points')">{{ $user->points ?? '0' }}</x-stat-card>
             </div>
             <div class="col-6 col-lg-3">
-                <div class="rs-stat-card tone-warning">
-                    <div class="rs-stat-top">
-                        <span class="rs-label-md">{{ __('messages.score') }}</span>
-                        <div class="rs-stat-icon"><i class="fas fa-star"></i></div>
-                    </div>
-                    <div class="rs-stat-value">{{ $user->score }}</div>
-                </div>
+                <x-stat-card icon="fas fa-star" tone="warning" :label="__('messages.score')">{{ $user->score }}</x-stat-card>
             </div>
         </div>
 
@@ -38,7 +26,7 @@
         @endif
 
         <!-- User Details Card -->
-        <div class="card rounded-4 shadow-soft mb-4">
+        <x-card class="mb-4" :body="false">
             <div class="card-header">
                 <h4 class="rs-title-lg mb-0">{{ __('messages.user_details') }}</h4>
             </div>
@@ -87,46 +75,37 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </x-card>
 
         <!-- Points History Table -->
-        <div class="card rounded-4 shadow-soft">
+        <x-card :body="false">
             <div class="card-header">
                 <h4 class="rs-title-lg mb-0">{{ __('messages.points_history') }}</h4>
             </div>
             <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th>{{ __('messages.date') }}</th>
-                                <th>{{ __('messages.amount') }}</th>
-                                <th>{{ __('messages.total_points') }}</th>
-                                <th>{{ __('messages.total_score') }}</th>
-                                <th>{{ __('messages.subject_name') }}</th>
-                                <th>{{ __('messages.subject_type') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($points as $point)
-                                <tr>
-                                    <td><bdi dir="ltr">{{ $point->created_at->format('Y-m-d') }}</bdi></td>
-                                    <td>{{ $point->amount }}</td>
-                                    <td><span class="badge" style="background: var(--color-success-container); color: var(--color-on-success-container);">{{ $point->points }}</span></td>
-                                    <td><span class="badge" style="background: var(--color-warning-container); color: var(--color-warning);">{{ $point->score }}</span></td>
-                                    <td>{{ optional($point->subject)->name ?? $point->subject_id }}</td>
-                                    <td>{{ __('messages.' . class_basename($point->subject_type)) }}</td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">
-                                        {{ __('messages.no_points_found') }}
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                <x-responsive-table table-class="table table-hover mb-0">
+                    <x-slot:head>
+                        <th>{{ __('messages.date') }}</th>
+                        <th>{{ __('messages.amount') }}</th>
+                        <th>{{ __('messages.total_points') }}</th>
+                        <th>{{ __('messages.total_score') }}</th>
+                        <th>{{ __('messages.subject_name') }}</th>
+                        <th>{{ __('messages.subject_type') }}</th>
+                    </x-slot>
+
+                    @forelse ($points as $point)
+                        <tr>
+                            <td><bdi dir="ltr">{{ $point->created_at->format('Y-m-d') }}</bdi></td>
+                            <td>{{ $point->amount }}</td>
+                            <td><span class="badge" style="background: var(--color-success-container); color: var(--color-on-success-container);">{{ $point->points }}</span></td>
+                            <td><span class="badge" style="background: var(--color-warning-container); color: var(--color-warning);">{{ $point->score }}</span></td>
+                            <td>{{ optional($point->subject)->name ?? $point->subject_id }}</td>
+                            <td>{{ __('messages.' . class_basename($point->subject_type)) }}</td>
+                        </tr>
+                    @empty
+                        <x-empty-row colspan="6" class="py-4">{{ __('messages.no_points_found') }}</x-empty-row>
+                    @endforelse
+                </x-responsive-table>
 
                 {{-- Pagination --}}
                 <div class="d-flex justify-content-center mt-3">
@@ -151,81 +130,67 @@
                     @endif
                 </div>
             </div>
-        </div>
+        </x-card>
     </div>
 
     <!-- Update Groups Modal -->
-    <div class="modal fade" id="updateGroupsModal" tabindex="-1" aria-labelledby="updateGroupsModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="updateGroupsModalLabel">
-                        <i class="fa fa-users me-2"></i>{{ __('messages.update_user_groups') }}
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
-                </div>
-                <form method="POST" action="{{ route('users.updateGroups', $user->id) }}">
-                    @csrf
-                    @method('PUT')
-                    <div class="modal-body">
-                        <div style="max-height: 400px; overflow-y: auto;">
-                            @foreach ($groups as $group)
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input" type="checkbox" name="groups[]"
-                                        value="{{ $group->id }}" id="modal_group_{{ $group->id }}"
-                                        {{ $user->groups->contains($group->id) ? 'checked' : '' }}>
-                                    <label class="form-check-label" for="modal_group_{{ $group->id }}">
-                                        {{ $group->name }}
-                                    </label>
-                                </div>
-                            @endforeach
+    <x-modal id="updateGroupsModal">
+        <x-slot:title>
+            <i class="fa fa-users me-2"></i>{{ __('messages.update_user_groups') }}
+        </x-slot>
+        <form method="POST" action="{{ route('users.updateGroups', $user->id) }}">
+            @csrf
+            @method('PUT')
+            <div class="modal-body">
+                <div style="max-height: 400px; overflow-y: auto;">
+                    @foreach ($groups as $group)
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="groups[]"
+                                value="{{ $group->id }}" id="modal_group_{{ $group->id }}"
+                                {{ $user->groups->contains($group->id) ? 'checked' : '' }}>
+                            <label class="form-check-label" for="modal_group_{{ $group->id }}">
+                                {{ $group->name }}
+                            </label>
                         </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                            <i class="fa fa-times me-1"></i>{{ __('messages.cancel') }}
-                        </button>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fa fa-save me-1"></i>{{ __('messages.update') }}
-                        </button>
-                    </div>
-                </form>
+                    @endforeach
+                </div>
             </div>
-        </div>
-    </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fa fa-times me-1"></i>{{ __('messages.cancel') }}
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa fa-save me-1"></i>{{ __('messages.update') }}
+                </button>
+            </div>
+        </form>
+    </x-modal>
 
     <!-- Update Role Modal -->
-    <div class="modal fade" id="updateRoleModal" tabindex="-1" aria-labelledby="updateRoleModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="updateRoleModalLabel">
-                        <i class="fa fa-user-shield me-2"></i>{{ __('messages.update_user_role') }}
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('messages.close') }}"></button>
-                </div>
-                <form method="POST" action="{{ route('users.updateRole', $user->id) }}">
-                    @csrf
-                    @method('PUT')
-                    <div class="modal-body">
-                        <x-select name="role" required>
-                            @foreach ($roles as $role)
-                                <option value="{{ $role }}" {{ $user->roles->pluck('name')->contains($role) ? 'selected' : '' }}>
-                                    {{ Lang::has('messages.role_'.$role) ? __('messages.role_'.$role) : $role }}
-                                </option>
-                            @endforeach
-                        </x-select>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                            <i class="fa fa-times me-1"></i>{{ __('messages.cancel') }}
-                        </button>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fa fa-save me-1"></i>{{ __('messages.update') }}
-                        </button>
-                    </div>
-                </form>
+    <x-modal id="updateRoleModal">
+        <x-slot:title>
+            <i class="fa fa-user-shield me-2"></i>{{ __('messages.update_user_role') }}
+        </x-slot>
+        <form method="POST" action="{{ route('users.updateRole', $user->id) }}">
+            @csrf
+            @method('PUT')
+            <div class="modal-body">
+                <x-select name="role" required>
+                    @foreach ($roles as $role)
+                        <option value="{{ $role }}" {{ $user->roles->pluck('name')->contains($role) ? 'selected' : '' }}>
+                            {{ Lang::has('messages.role_'.$role) ? __('messages.role_'.$role) : $role }}
+                        </option>
+                    @endforeach
+                </x-select>
             </div>
-        </div>
-    </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fa fa-times me-1"></i>{{ __('messages.cancel') }}
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa fa-save me-1"></i>{{ __('messages.update') }}
+                </button>
+            </div>
+        </form>
+    </x-modal>
 @endsection

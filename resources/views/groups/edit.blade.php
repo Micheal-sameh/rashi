@@ -8,15 +8,13 @@
                 <x-page-header icon="fa-edit" :title="__('messages.edit') . ' ' . $group->name" />
 
                 <!-- Form Card -->
-                <div class="card border-0">
-                    <div class="card-body">
-                        @include('groups._form', [
-                            'action' => route('groups.update', $group->id),
-                            'submitLabel' => __('messages.update'),
-                            'group' => $group,
-                        ])
-                    </div>
-                </div>
+                <x-card plain class="border-0">
+                    @include('groups._form', [
+                        'action' => route('groups.update', $group->id),
+                        'submitLabel' => __('messages.update'),
+                        'group' => $group,
+                    ])
+                </x-card>
 
             </div>
         </div>

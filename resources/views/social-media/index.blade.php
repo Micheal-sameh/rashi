@@ -7,57 +7,46 @@
 
         @if ($socialMedia->isEmpty())
             <!-- Empty State -->
-            <div class="text-center py-5">
-                <div class="mb-4">
-                    <i class="fa fa-share-alt fa-4x text-muted opacity-25 mb-3"></i>
-                </div>
-                <h3 class="text-muted mb-3">{{ __('messages.no_social_media_found') }}</h3>
-                <p class="text-muted mb-4">{{ __('messages.no_social_media_configured') }}</p>
-            </div>
+            <x-empty-state icon="fa-share-alt" :title="__('messages.no_social_media_found')" class="py-5">
+                    {{ __('messages.no_social_media_configured') }}
+                </x-empty-state>
         @else
             <!-- Social Media Table -->
-            <div class="card">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="bg-light">
-                                <tr>
-                                    <th class="ps-4 py-3 rs-label-md d-none d-md-table-cell">{{ __('messages.id') }}</th>
-                                    <th class="py-3 rs-label-md">{{ __('messages.name') }}</th>
-                                    <th class="py-3 rs-label-md">{{ __('messages.icon') }}</th>
-                                    <th class="py-3 rs-label-md d-none d-md-table-cell">{{ __('messages.link') }}</th>
-                                    <th class="pe-4 py-3 rs-label-md text-end">{{ __('messages.actions') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($socialMedia as $social)
-                                    <tr class="border-bottom border-light">
-                                        <td class="ps-4 py-3 d-none d-md-table-cell">{{ $social->id }}</td>
-                                        <td class="py-3">
-                                            <span class="rs-title-lg">{{ $social->name }}</span>
-                                        </td>
-                                        <td class="py-3">
-                                            <i class="fa {{ $social->icon }} fa-2x text-gradient"></i>
-                                        </td>
-                                        <td class="py-3 d-none d-md-table-cell">
-                                            <a href="{{ $social->link }}" target="_blank" class="text-decoration-none">
-                                                {{ Str::limit($social->link, 50) }}
-                                            </a>
-                                        </td>
-                                        <td class="pe-4 py-3 text-end">
-                                            <a href="{{ route('social-media.edit', $social->id) }}"
-                                               class="btn btn-sm btn-primary">
-                                                <i class="fa fa-edit me-1"></i>
-                                                {{ __('messages.edit') }}
-                                            </a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+            <x-card plain body-class="p-0">
+                <x-responsive-table head-class="bg-light">
+                    <x-slot:head>
+                        <th class="ps-4 py-3 rs-label-md d-none d-md-table-cell">{{ __('messages.id') }}</th>
+                        <th class="py-3 rs-label-md">{{ __('messages.name') }}</th>
+                        <th class="py-3 rs-label-md">{{ __('messages.icon') }}</th>
+                        <th class="py-3 rs-label-md d-none d-md-table-cell">{{ __('messages.link') }}</th>
+                        <th class="pe-4 py-3 rs-label-md text-end">{{ __('messages.actions') }}</th>
+                    </x-slot>
+
+                    @foreach ($socialMedia as $social)
+                        <tr class="border-bottom border-light">
+                            <td class="ps-4 py-3 d-none d-md-table-cell">{{ $social->id }}</td>
+                            <td class="py-3">
+                                <span class="rs-title-lg">{{ $social->name }}</span>
+                            </td>
+                            <td class="py-3">
+                                <i class="fa {{ $social->icon }} fa-2x text-gradient"></i>
+                            </td>
+                            <td class="py-3 d-none d-md-table-cell">
+                                <a href="{{ $social->link }}" target="_blank" class="text-decoration-none">
+                                    {{ Str::limit($social->link, 50) }}
+                                </a>
+                            </td>
+                            <td class="pe-4 py-3 text-end">
+                                <a href="{{ route('social-media.edit', $social->id) }}"
+                                   class="btn btn-sm btn-primary">
+                                    <i class="fa fa-edit me-1"></i>
+                                    {{ __('messages.edit') }}
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-responsive-table>
+            </x-card>
         @endif
     </div>
 @endsection
