@@ -16,9 +16,5 @@
         'add' => __('messages.add'),
         'cancel' => __('messages.cancel'),
         'addQuantity' => __('messages.add_quantity'),
-        'success' => __('messages.success'),
-        'error' => __('messages.error'),
-        'warning' => __('messages.warning'),
-        'close' => __('messages.close'),
         'unitsAdded' => __('messages.units_added'),
     ]" />

@@ -147,6 +147,7 @@
         'question' => __('messages.question'),
         'enterQuestionText' => __('messages.enter_question_text'),
         'answers' => __('messages.answers'),
+        'points' => __('messages.points'),
         'min2Max4' => __('messages.min_2_max_4'),
         'addAnswer' => __('messages.add_answer'),
         'removeQuestion' => __('messages.remove_question'),

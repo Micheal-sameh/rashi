@@ -163,37 +163,6 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 
     // Toast notification function
-    function showToast(message, type = 'success') {
-        const container = document.createElement('div');
-        container.className = 'toast-container position-fixed top-0 end-0 p-4';
-        container.style.zIndex = '1080';
-
-        const toast = document.createElement('div');
-        toast.className = `toast border-0 shadow-lg rounded-3 bg-${type} text-white`;
-        toast.setAttribute('role', 'alert');
-        toast.setAttribute('aria-live', 'assertive');
-        toast.setAttribute('aria-atomic', 'true');
-
-        toast.innerHTML = `
-            <div class="toast-body">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="fa fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} fa-lg"></i>
-                    <span>${message}</span>
-                </div>
-            </div>
-        `;
-
-        container.appendChild(toast);
-        document.body.appendChild(container);
-
-        const bsToast = new bootstrap.Toast(toast, { delay: 3000 });
-        bsToast.show();
-
-        toast.addEventListener('hidden.bs.toast', () => {
-            container.remove();
-        });
-    }
-
     // Auto-calculate points based on name length (example feature)
     const nameInput = document.getElementById('name');
     const pointsInput = document.getElementById('points');

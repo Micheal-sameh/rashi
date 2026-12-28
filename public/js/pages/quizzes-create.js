@@ -26,18 +26,17 @@ function addQuestion() {
             <input type="text" name="questions[${questionIndex}][question]"
                    class="form-control mb-3" placeholder="${pageData.enterQuestionText}" required>
 
-            <x-form-field col="mb-3" label-class="form-label fw-bold" :label="__('messages.points')">
+            <div class="mb-3">
+                <label class="form-label fw-bold">${pageData.points}</label>
                 <input type="number" name="questions[${questionIndex}][points]" class="form-control" min="1" required>
-            </x-form-field>
+            </div>
 
-            <x-form-field col="mb-2" label-class="form-label fw-bold">
-                <x-slot:label>
+            <div class="mb-2">
+                <label class="form-label fw-bold">
                     ${pageData.answers}
                     <span class="badge bg-info ms-2">${pageData.min2Max4}</span>
-                </x-slot>
-
-
-            </x-form-field>
+                </label>
+            </div>
 
             <div class="answers-container" data-question-index="${questionIndex}">
                 ${answersHTML}

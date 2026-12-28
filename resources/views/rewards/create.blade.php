@@ -266,6 +266,7 @@
 
 <x-page-style name="rewards-create" />
 
+<x-toast />
 <x-page-script name="rewards-create" :data="[
         'pleaseSelectImageFile' => __('messages.please_select_image_file'),
         'fileSizeExceeds5mb' => __('messages.file_size_exceeds_5mb'),

@@ -77,5 +77,4 @@
         </div>
     </x-modal>
 
-    <!-- Notification Toast Container -->
-    <div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-4" style="z-index: 1080;"></div>
+    <x-toast />
