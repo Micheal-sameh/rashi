@@ -106,5 +106,11 @@ video { width: 100%; border-radius: 8px; }
 .points-card .qr { width: min(230px, 80%); border-radius: 12px; }
 .points-card .banner { width: 100%; height: 120px; object-fit: cover; border-radius: 12px; }
 
-.pin-form { display: flex; flex-direction: column; gap: 10px; text-align: center; padding-top: 24px; }
-.pin-form input { padding: 12px; border: 1px solid #ccc; border-radius: 10px; text-align: center; font-size: 1.1rem; }
+.pin-form { display: flex; flex-direction: column; gap: 12px; text-align: center; padding: 28px 20px 24px; border-radius: 20px; background: var(--primary-soft); }
+.pin-form p { margin: 4px 0 8px; font-size: 1.05rem; font-weight: 700; }
+.pin-form input { height: 56px; padding: 0 12px; border: 1px solid #c8e6c9; border-radius: 14px; background: #fff; text-align: center; font-size: 1.5rem; letter-spacing: 16px; }
+.pin-form input::placeholder { font-size: 1rem; letter-spacing: 0; color: #999; }
+.pin-form input:focus { outline: none; border: 2px solid var(--primary); }
+.pin-badge { position: relative; align-self: center; }
+.pin-badge .logo { display: block; width: 128px; height: 128px; border: 4px solid #fff; }
+.pin-badge .icon { position: absolute; right: -4px; bottom: -4px; width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: var(--primary); color: #fff; fill: currentColor; }

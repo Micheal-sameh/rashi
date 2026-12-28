@@ -4,7 +4,7 @@
     const boot = JSON.parse(document.getElementById('boot').textContent);
     const root = document.getElementById('app');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
-    const APP_VERSION = '1.0.17';
+    const APP_VERSION = '1.0.18';
     const PRIVACY_URL = 'https://www.freeprivacypolicy.com/live/e746b1e5-2f1f-40e0-a59b-6b28e20fca6f';
     const VIDEO_URL = 'https://firebasestorage.googleapis.com/v0/b/ar-rashi.appspot.com/o/onboarding.mp4?alt=media&token=e02d33bf-3141-4360-a9d9-26a8dcc16c64';
     const asset = (path) => `${boot.assets}/img/${path}`;
@@ -452,6 +452,8 @@
         const submit = h('button', { type: 'submit', class: 'btn block' }, first ? 'حفظ وفتح الكارت' : 'فتح الكارت');
 
         const form = h('form', { class: 'pin-form' },
+            // Rashi and Rafi, with a lock on the corner.
+            h('div', { class: 'pin-badge' }, h('img', { class: 'logo', src: asset('app_logo.png'), alt: '' }), icon('lock')),
             h('p', {}, first ? 'اختر كلمة سر من 4 أرقام لفتح الكارت' : 'أدخل كلمة السر لفتح الكارت'),
             pin, again || '', submit);
         const box = h('div', {}, form);
