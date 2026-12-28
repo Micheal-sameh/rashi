@@ -77,5 +77,14 @@
     wrapper.addEventListener('click', (event) => {
         const sort = event.target.closest('[data-sort]');
         if (sort) return applySort(sort.dataset.sort);
+
+        if (event.target.closest('[data-clear]')) {
+            form.querySelectorAll('input[type="search"], select').forEach((field) => {
+                field.value = '';
+                // Redraws the dashboard dropdown, and reloads the list.
+                field.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            applyFilters();
+        }
     });
 })();

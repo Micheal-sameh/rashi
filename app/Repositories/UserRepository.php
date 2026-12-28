@@ -24,11 +24,11 @@ class UserRepository extends BaseRepository
     {
         $query = $this->model->query()->with([
             'roles:id,name',
+            'groups:id,name',
             'media:id,model_id,model_type,file_name,collection_name,disk',
         ])->when($input, function ($query) use ($input) {
             $query
-                ->when(isset($input->name), fn ($q) => $q->where('name', 'like', $input->name.'%')
-                )
+                ->when(isset($input->name), fn ($q) => $q->search($input->name))
                 ->when(isset($input->group_id), fn ($q) => $q->whereIn('users.id',
                     DB::table('user_groups')->where('group_id', $input->group_id)->select('user_id')
                 ))
@@ -36,7 +36,8 @@ class UserRepository extends BaseRepository
                     DB::table('service_user')->where('service_id', $input->service_id)->select('user_id')
                 ));
         })
-            ->orderBy($input->sort_by ?? 'name', $input->direction ?? 'asc');
+            ->orderBy(in_array($input->sort_by ?? null, User::SORTABLE, true) ? $input->sort_by : 'name', ($input->direction ?? null) === 'desc' ? 'desc' : 'asc')
+            ->orderBy('id');
 
         return $this->execute($query);
     }

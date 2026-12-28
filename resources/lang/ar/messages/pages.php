@@ -279,6 +279,12 @@ return [
     'point_transfer_sent' => 'تم إرسال نقاط',
     'point_transfer_received' => 'تم استلام نقاط',
 
+    // Users list
+    'ascending' => 'تصاعدي',
+    'descending' => 'تنازلي',
+    'search_members' => 'الاسم أو الكود أو الهاتف أو البريد',
+    'users_found' => 'عدد المستخدمين: :count',
+
     // Rewards list
     'out_of_stock' => 'نفد المخزون',
     'units_left' => 'في المخزون',

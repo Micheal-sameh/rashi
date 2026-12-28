@@ -2,91 +2,81 @@
 @php
     $sortBy = request('sort_by');
     $direction = request('direction', 'asc') === 'asc' ? 'asc' : 'desc';
-    $notAvailable = __('messages.not_available');
+    $filtered = request()->filled('name') || request()->filled('group_id') || request()->filled('service_id');
 @endphp
 
-<div class="d-none d-lg-block">
-    <x-responsive-table class="w-100" table-class="table table-hover align-middle mb-0 w-100">
-        <x-slot:head>
-            @foreach (['name', 'email', 'membership_code', 'phone'] as $column)
-                <th scope="col" class="rs-label-md">{{ __('messages.'.$column) }}</th>
-            @endforeach
-            @foreach (['score', 'points'] as $column)
-                <th scope="col" class="rs-label-md text-end"
-                    @if ($sortBy === $column) aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}" @endif>
-                    <button type="button" class="user-sort" data-sort="{{ $column }}">
-                        {{ __('messages.'.$column) }}
-                        <i class="fa {{ $sortBy === $column ? 'fa-sort-'.$direction : 'fa-sort text-muted' }}" aria-hidden="true"></i>
-                    </button>
-                </th>
-            @endforeach
-            <th scope="col" class="rs-label-md">{{ __('messages.image') }}</th>
-        </x-slot>
+<div class="users-toolbar">
+    <div class="users-result">
+        <span aria-live="polite">{{ __('messages.users_found', ['count' => number_format($users->total())]) }}</span>
+        @if ($filtered)
+            <button type="button" class="btn btn-link btn-sm p-0" data-clear>{{ __('messages.clear_filters') }}</button>
+        @endif
+    </div>
 
-        @forelse ($users as $user)
-            <tr data-href="{{ route('users.show', $user->id) }}" tabindex="0">
-                <td class="fw-semibold">{{ $user->name ?? $notAvailable }}</td>
-                <td>{{ $user->email ?? $notAvailable }}</td>
-                <td>
-                    @if ($user->membership_code)
-                        <span class="badge user-code">{{ $user->membership_code }}</span>
-                    @else
-                        {{ $notAvailable }}
-                    @endif
-                </td>
-                <td>{{ $user->phone ?? $notAvailable }}</td>
-                <td class="text-end fw-semibold">{{ $user->score ?? 0 }}</td>
-                <td class="text-end fw-semibold">{{ $user->points ?? 0 }}</td>
-                <td>
-                    @if ($user->hasMedia('profile_images'))
-                        @include('users.partials.avatar', ['size' => 44])
-                    @else
-                        <span class="text-muted">{{ $notAvailable }}</span>
-                    @endif
-                </td>
-            </tr>
-        @empty
-            <x-empty-row colspan="7" class="py-4">{{ __('messages.no_users') }}</x-empty-row>
-        @endforelse
-    </x-responsive-table>
-</div>
-
-<div class="d-lg-none">
-    <div class="row g-3">
-        @forelse ($users as $user)
-            <div class="col-12">
-                <x-card class="h-100" :body="false" data-href="{{ route('users.show', $user->id) }}" tabindex="0">
-                    <div class="card-body d-flex align-items-center p-4">
-                        <div class="me-3">
-                            @if ($user->hasMedia('profile_images'))
-                                @include('users.partials.avatar', ['size' => 60])
-                            @else
-                                <div class="user-avatar-empty rounded-circle d-flex align-items-center justify-content-center">
-                                    <span class="text-muted small">{{ $notAvailable }}</span>
-                                </div>
-                            @endif
-                        </div>
-                        <div class="flex-grow-1 min-w-0 text-break">
-                            <h2 class="h6 card-title fw-bold mb-1">{{ $user->name ?? $notAvailable }}</h2>
-                            <p class="card-text mb-1"><small class="text-muted">{{ $user->email ?? $notAvailable }}</small></p>
-                            <p class="card-text mb-1"><small class="text-muted">{{ $user->phone ?? $notAvailable }}</small></p>
-                            @if ($user->membership_code)
-                                <span class="badge user-code mb-2">{{ $user->membership_code }}</span>
-                            @endif
-                            <div class="d-flex justify-content-between">
-                                <small class="text-muted">{{ __('messages.score') }}: {{ $user->score ?? 0 }}</small>
-                                <small class="text-muted">{{ __('messages.points') }}: {{ $user->points ?? 0 }}</small>
-                            </div>
-                        </div>
-                    </div>
-                </x-card>
-            </div>
-        @empty
-            <div class="col-12">
-                <x-empty-state class="py-4">{{ __('messages.no_users') }}</x-empty-state>
-            </div>
-        @endforelse
+    <div class="users-sorts">
+        @foreach (\App\Models\User::SORTABLE as $column)
+            <button type="button" data-sort="{{ $column }}" aria-pressed="{{ $sortBy === $column ? 'true' : 'false' }}"
+                @if ($sortBy === $column) data-direction="{{ $direction === 'asc' ? 'ascending' : 'descending' }}" @endif>
+                {{ __('messages.'.$column) }}
+                @if ($sortBy === $column)
+                    <i class="fa fa-arrow-{{ $direction === 'asc' ? 'up' : 'down' }}" aria-hidden="true"></i>
+                    <span class="visually-hidden">{{ __('messages.'.($direction === 'asc' ? 'ascending' : 'descending')) }}</span>
+                @endif
+            </button>
+        @endforeach
     </div>
 </div>
 
-<x-pagination :paginator="$users" class="pt-2" />
+<div class="members-grid">
+    @forelse ($users as $user)
+        <article class="member-card" data-href="{{ route('users.show', $user->id) }}" tabindex="0"
+            style="--hue: {{ [134, 168, 204, 262, 24, 340][$user->id % 6] }}">
+            <div class="member-head">
+                @if ($user->hasMedia('profile_images'))
+                    @include('users.partials.avatar', ['size' => 64])
+                @else
+                    <span class="member-initial" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                @endif
+                <div class="member-who">
+                    <h2>{{ $user->name }}</h2>
+                    @if ($user->membership_code)
+                        <span class="member-code" dir="ltr">{{ $user->membership_code }}</span>
+                    @endif
+                </div>
+            </div>
+
+            <ul class="member-contact">
+                @if ($user->phone)
+                    <li><i class="fa fa-phone" aria-hidden="true"></i><span dir="ltr">{{ $user->phone }}</span></li>
+                @endif
+                @if ($user->email)
+                    <li><i class="fa fa-envelope" aria-hidden="true"></i><span dir="ltr" title="{{ $user->email }}">{{ $user->email }}</span></li>
+                @endif
+            </ul>
+
+            <div class="member-tags">
+                @foreach ($user->roles->pluck('name')->intersect(\App\Models\User::PANEL_ROLES) as $role)
+                    <span class="member-role">{{ __('messages.role_'.$role) }}</span>
+                @endforeach
+                @foreach ($user->groups as $group)
+                    <span>{{ $group->name }}</span>
+                @endforeach
+            </div>
+
+            <dl class="member-figures">
+                <div class="is-points">
+                    <dt>{{ __('messages.points') }}</dt>
+                    <dd>{{ number_format($user->points ?? 0) }}</dd>
+                </div>
+                <div>
+                    <dt>{{ __('messages.score') }}</dt>
+                    <dd>{{ number_format($user->score ?? 0) }}</dd>
+                </div>
+            </dl>
+        </article>
+    @empty
+        <x-empty-state icon="fa-users" class="members-empty">{{ __('messages.no_users') }}</x-empty-state>
+    @endforelse
+</div>
+
+<x-pagination :paginator="$users" class="pt-4" />

@@ -298,6 +298,12 @@ return [
     'point_transfer_sent' => 'Points sent',
     'point_transfer_received' => 'Points received',
 
+    // Users list
+    'ascending' => 'ascending',
+    'descending' => 'descending',
+    'search_members' => 'Name, code, phone or email',
+    'users_found' => ':count users',
+
     // Rewards list
     'out_of_stock' => 'Out of stock',
     'units_left' => 'in stock',

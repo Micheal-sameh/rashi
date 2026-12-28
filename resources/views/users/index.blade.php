@@ -9,66 +9,66 @@
 @endpush
 
 @section('content')
-    @php($filterColumn = $services->isNotEmpty() ? 'col-md-4' : 'col-md-6')
-
-    <div class="container-fluid px-3 px-lg-4 py-4">
-        <x-page-header icon="fa-users" :title="__('messages.users')" :subtitle="__('messages.manage_users_subtitle')">
-            <x-slot:actions>
-                <a href="{{ route('users.admins') }}" class="btn btn-secondary">
-                    <i class="fas fa-user-shield me-2" aria-hidden="true"></i>{{ __('messages.admin_users') }}
-                </a>
-                <a href="{{ route('users.export', request()->except('page', 'is_filter')) }}" id="exportUsers"
-                    data-base-url="{{ route('users.export') }}" class="btn btn-success">
-                    <i class="fa fa-file-excel me-2" aria-hidden="true"></i>{{ __('messages.export_excel') }}
-                </a>
-            </x-slot>
-        </x-page-header>
-
-        <div class="row g-3 mb-4">
-            @foreach ([
-                ['tone' => 'primary', 'icon' => 'fa-users', 'label' => 'total_users', 'value' => $totalUsers],
-                ['tone' => 'success', 'icon' => 'fa-home', 'label' => 'total_families', 'value' => $totalFamilies],
-            ] as $stat)
-                <div class="col-6 col-lg-3">
-                    <x-stat-card :icon="'fas '.$stat['icon']" :tone="$stat['tone']" :label="__('messages.'.$stat['label'])">{{ number_format($stat['value']) }}</x-stat-card>
+    <div class="container-fluid px-3 px-lg-4 py-4 users-page">
+        <header class="users-hero">
+            <div class="users-hero-top">
+                <div>
+                    <h1>{{ __('messages.users') }}</h1>
+                    <p>{{ __('messages.manage_users_subtitle') }}</p>
                 </div>
-            @endforeach
-        </div>
+                <div class="users-hero-actions">
+                    <a href="{{ route('users.admins') }}" class="users-hero-button">
+                        <i class="fas fa-user-shield" aria-hidden="true"></i>{{ __('messages.admin_users') }}
+                    </a>
+                    <a href="{{ route('users.export', request()->except('page', 'is_filter')) }}" id="exportUsers"
+                        data-base-url="{{ route('users.export') }}" class="users-hero-button is-solid">
+                        <i class="fa fa-file-excel" aria-hidden="true"></i>{{ __('messages.export_excel') }}
+                    </a>
+                </div>
+            </div>
 
-        <form id="userFilters" class="card rounded-4 shadow-soft mb-4" method="GET" action="{{ route('users.index') }}"
+            <dl class="users-hero-stats">
+                @foreach (['total_users' => ['fa-users', $totalUsers], 'total_families' => ['fa-house-chimney-user', $totalFamilies]] as $label => [$icon, $value])
+                    <div>
+                        <i class="fa {{ $icon }}" aria-hidden="true"></i>
+                        <dt>{{ __('messages.'.$label) }}</dt>
+                        <dd>{{ number_format($value) }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </header>
+
+        <form id="userFilters" class="users-filters" method="GET" action="{{ route('users.index') }}"
             role="search" onsubmit="return false" data-error-message="{{ __('messages.error_loading_data') }}">
             <input type="hidden" name="sort_by" value="{{ request('sort_by') }}">
             <input type="hidden" name="direction" value="{{ request('direction', 'asc') }}">
 
-            <div class="card-body">
-                <div class="row g-3">
-                    <x-form-field :col="$filterColumn" for="nameFilter" label-class="rs-label-md" :label="__('messages.filter_by_name')">
-                        <input type="search" id="nameFilter" name="name" class="form-control" autocomplete="off"
-                            placeholder="{{ __('messages.filter_by_name') }}" value="{{ request('name') }}">
-                    </x-form-field>
-                    <x-form-field :col="$filterColumn" for="groupFilter" label-class="rs-label-md" :label="__('messages.groups')">
-                        <x-select id="groupFilter" name="group_id">
-                            <option value="">{{ __('messages.groups') }}</option>
-                            @foreach ($groups as $group)
-                                <option value="{{ $group->id }}" @selected(request('group_id') == $group->id)>{{ $group->name }}</option>
-                            @endforeach
-                        </x-select>
-                    </x-form-field>
-                    @if ($services->isNotEmpty())
-                        <x-form-field :col="$filterColumn" for="serviceFilter" label-class="rs-label-md" :label="__('messages.services')">
-                            <x-select id="serviceFilter" name="service_id">
-                                <option value="">{{ __('messages.all_services') }}</option>
-                                @foreach ($services as $service)
-                                    <option value="{{ $service->id }}" @selected(request('service_id') == $service->id)>{{ $service->name }}</option>
-                                @endforeach
-                            </x-select>
-                        </x-form-field>
-                    @endif
-                </div>
+            <div class="users-search">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <input type="search" name="name" class="form-control" autocomplete="off" value="{{ request('name') }}"
+                    placeholder="{{ __('messages.search_members') }}" aria-label="{{ __('messages.search_members') }}">
             </div>
+            <div class="users-filter">
+                <x-select name="group_id" aria-label="{{ __('messages.groups') }}">
+                    <option value="">{{ __('messages.all_groups') }}</option>
+                    @foreach ($groups as $group)
+                        <option value="{{ $group->id }}" @selected(request('group_id') == $group->id)>{{ $group->name }}</option>
+                    @endforeach
+                </x-select>
+            </div>
+            @if ($services->isNotEmpty())
+                <div class="users-filter">
+                    <x-select name="service_id" aria-label="{{ __('messages.services') }}">
+                        <option value="">{{ __('messages.all_services') }}</option>
+                        @foreach ($services as $service)
+                            <option value="{{ $service->id }}" @selected(request('service_id') == $service->id)>{{ $service->name }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
+            @endif
         </form>
 
-        <div id="userTableWrapper" class="rounded-4 shadow-soft overflow-hidden">
+        <div id="userTableWrapper">
             @include('users.user-table', ['users' => $users])
         </div>
     </div>
