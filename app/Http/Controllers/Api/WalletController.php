@@ -6,6 +6,10 @@ use App\Models\AppleWalletRegistration;
 use App\Models\User;
 use App\Services\AppleWalletService;
 use App\Services\GoogleWalletService;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Illuminate\Support\Facades\URL;
 
 class WalletController extends BaseController
@@ -38,6 +42,19 @@ class WalletController extends BaseController
             'google_added' => $google['added'] ?? false,
             'apple_url' => $appleUrl,
             'apple_added' => AppleWalletRegistration::where('user_id', $user->id)->exists(),
+        ]);
+    }
+
+    /**
+     * The QR code on the in-app card, for phones without a wallet. It holds the
+     * same link as the wallet cards, always for the signed-in member only.
+     */
+    public function qr()
+    {
+        $writer = new Writer(new ImageRenderer(new RendererStyle(300, 2), new SvgImageBackEnd));
+
+        return $this->apiResponse([
+            'qr_svg' => $writer->writeString(User::findOrFail(auth()->id())->pointsUrl()),
         ]);
     }
 

@@ -148,6 +148,7 @@ class MobileApiContractTest extends TestCase
             ['google_url' => '?string', 'apple_url' => '?string', 'google_added' => 'bool', 'apple_added' => 'bool'],
             $this->data($this->prefix.'/wallet/card'),
         );
+        $this->assertShape(['qr_svg' => 'string'], $this->data($this->prefix.'/wallet/qr'));
     }
 
     public function test_terms_and_about(): void

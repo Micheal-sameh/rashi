@@ -28,6 +28,7 @@
     }
 
     const ICONS = {
+        qr: 'M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h3v3h-3v-3zm5 0h3v3h-3v-3zm-5 5h3v3h-3v-3zm5 0h3v3h-3v-3zm-2.5-2.5h3v3h-3v-3z',
         account: 'M12 2a10 10 0 100 20 10 10 0 000-20zm0 4a3.5 3.5 0 110 7 3.5 3.5 0 010-7zm0 14c-2.5 0-4.7-1.3-6-3.2.1-2 4-3.1 6-3.1s5.9 1.1 6 3.100A7.2 7.2 0 0112 20z',
         book: 'M21 5c-1.100-.35-2.300-.5-3.500-.5-1.950 0-4.050.4-5.500 1.500-1.450-1.100-3.550-1.500-5.500-1.500S2.450 4.900 1 6v14.650c0 .25.25.5.500.5.100 0 .150-.05.25-.05C3.100 20.450 5.050 20 6.500 20c1.950 0 4.050.4 5.500 1.500 1.350-.850 3.800-1.500 5.500-1.500 1.650 0 3.350.3 4.750 1.050.100.050.150.050.25.050.25 0 .500-.25.500-.500V6c-.600-.450-1.250-.750-2-1zm0 13.500c-1.100-.350-2.300-.500-3.500-.500-1.700 0-4.150.650-5.500 1.500V8c1.350-.850 3.800-1.500 5.500-1.500 1.200 0 2.400.150 3.500.500z',
         trophy: 'M19 5h-2V3H7v2H5a2 2 0 00-2 2v1c0 2.550 1.920 4.630 4.390 4.940A5 5 0 0011 15.900V19H7v2h10v-2h-4v-3.100a5 5 0 003.610-2.960A5 5 0 0021 8V7a2 2 0 00-2-2zM5 8V7h2v3.820A3 3 0 015 8zm14 0a3 3 0 01-2 2.820V7h2z',
@@ -396,6 +397,24 @@
         };
     }
 
+    /** The points card, for phones without a wallet. */
+    async function cardScreen() {
+        const [me, { data }] = await Promise.all([loadMe(), api('wallet/qr')]);
+
+        return {
+            title: 'كارتي',
+            body: [
+                h('div', { class: 'points-card' },
+                    h('div', {}, 'راشي ورافي'),
+                    h('h2', {}, me.name),
+                    h('strong', {}, `⭐ ${me.score ?? 0} نقطة`),
+                    h('img', { class: 'qr', src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(data.qr_svg)}`, alt: 'QR' }),
+                    h('img', { class: 'banner', src: asset('hero.jpeg'), alt: '' })),
+                walletButton(),
+            ],
+        };
+    }
+
     async function competitionsScreen() {
         const labels = { future: 'قريباً', present: 'الان', past: 'انتهت' };
         const list = await pagedList('competitions', (competition) => {
@@ -607,16 +626,18 @@
         [/^result$/, resultScreen],
         [/^leaderboard$/, leaderboardScreen, 'leaderboard'],
         [/^presents$/, presentsScreen, 'presents'],
+        [/^card$/, cardScreen, 'card'],
         [/^terms$/, () => documentScreen('terms', 'سياسة الخصوصية')],
         [/^about$/, () => documentScreen('about_us', 'من نحن')],
         [/^video$/, videoScreen],
     ];
 
     const tabs = [
-        ['account', 'حسابي', 'account'],
         ['competitions', 'المسابقات', 'book'],
         ['leaderboard', 'الاوائل', 'trophy'],
+        ['account', 'حسابي', 'account'],
         ['presents', 'الهدايا', 'gift'],
+        ['card', 'كارتي', 'qr'],
     ];
 
     function frame({ title, back, start, actions = [], body }, tab) {
