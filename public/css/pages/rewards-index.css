@@ -1,0 +1,187 @@
+.rewards-page .card:hover {
+    transform: none;
+}
+
+.rewards-empty .card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 4rem 1.5rem;
+    text-align: center;
+}
+
+.rewards-empty i {
+    font-size: 2.5rem;
+    color: var(--color-primary);
+}
+
+.rewards-empty h2 {
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.rewards-empty p {
+    max-width: 32rem;
+    margin: 0;
+    color: var(--color-on-surface-variant);
+}
+
+.rewards-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background: var(--color-border);
+}
+
+.rewards-summary div {
+    padding: 0.75rem 1rem;
+    background: var(--color-surface-container-lowest);
+}
+
+.rewards-summary dt {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-on-surface-variant);
+}
+
+.rewards-summary dd {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.rewards-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.rewards-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.rewards-filters a {
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: 2rem;
+    background: var(--color-surface-container-lowest);
+    color: var(--color-on-surface);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.rewards-filters a span {
+    opacity: 0.65;
+    margin-inline-start: 0.25rem;
+}
+
+.rewards-filters a.active {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.rewards-search {
+    display: flex;
+    gap: 0.5rem;
+    flex: 0 1 22rem;
+}
+
+.rewards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 1rem;
+}
+
+.reward-card {
+    overflow: hidden;
+    border-radius: 0.75rem;
+}
+
+.reward-card-media {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    background: var(--color-surface-container);
+}
+
+.reward-card-media > i {
+    font-size: 2.5rem;
+    color: var(--color-outline);
+}
+
+.reward-card-media button {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.reward-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.reward-card-media .badge {
+    position: absolute;
+    top: 0.6rem;
+    inset-inline-start: 0.6rem;
+}
+
+.reward-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.9rem 1rem 1rem;
+}
+
+.reward-card-body h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.reward-card-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.reward-card-points {
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.reward-card-audience {
+    font-size: 0.875rem;
+    color: var(--color-on-surface-variant);
+}
+
+.reward-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.6rem;
+}
+
+.reward-card-actions .btn {
+    flex: 1;
+}

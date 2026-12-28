@@ -279,6 +279,14 @@ return [
     'point_transfer_sent' => 'تم إرسال نقاط',
     'point_transfer_received' => 'تم استلام نقاط',
 
+    // Rewards list
+    'out_of_stock' => 'نفد المخزون',
+    'units_left' => 'في المخزون',
+    'no_matching_rewards' => 'لا توجد جوائز تطابق بحثك',
+    'clear_filters' => 'مسح التصفية',
+    'stock_will_be_zero' => 'سيصبح مخزونها صفرًا.',
+    'rewards_empty_help' => 'الجائزة هي شيء يستبدله الأعضاء بنقاطهم. أضف اسمًا وصورة وسعرها بالنقاط والكمية المتوفرة.',
+
     // Create reward page
     'reward_details' => 'تفاصيل الجائزة',
     'who_can_get_it' => 'من يمكنه الحصول عليها',
