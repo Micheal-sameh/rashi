@@ -71,6 +71,7 @@
     <link rel="stylesheet" href="{{ asset('css/ui.css') }}">
     <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
     <link rel="stylesheet" href="{{ asset('css/select.css') }}?v={{ filemtime(public_path('css/select.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/design.css') }}?v={{ filemtime(public_path('css/design.css')) }}">
     @yield('styles')
     @stack('styles')
 </head>

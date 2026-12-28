@@ -18,6 +18,22 @@
                     </a>
                 </x-slot>
             @endif
+            @if ($total)
+                <x-slot:stats>
+                    @foreach ([
+                        'total_rewards' => ['fa-gift', $total],
+                        'active_rewards' => ['fa-circle-check', $activeRewardsCount],
+                        'available_quantity' => ['fa-box', $totalQuantity],
+                        'total_points_value' => ['fa-star', $totalPointsValue],
+                    ] as $label => [$icon, $value])
+                        <div>
+                            <i class="fa {{ $icon }}" aria-hidden="true"></i>
+                            <dt>{{ __('messages.'.$label) }}</dt>
+                            <dd>{{ number_format($value) }}</dd>
+                        </div>
+                    @endforeach
+                </x-slot>
+            @endif
         </x-page-header>
 
         @if (! $total)
@@ -28,20 +44,6 @@
                 <a href="{{ route('rewards.create') }}" class="btn btn-primary px-4">{{ __('messages.create_first_reward') }}</a>
             </x-card>
         @else
-            <dl class="rewards-summary">
-                @foreach ([
-                    'total_rewards' => $total,
-                    'active_rewards' => $activeRewardsCount,
-                    'available_quantity' => $totalQuantity,
-                    'total_points_value' => $totalPointsValue,
-                ] as $label => $value)
-                    <div>
-                        <dt>{{ __('messages.'.$label) }}</dt>
-                        <dd>{{ number_format($value) }}</dd>
-                    </div>
-                @endforeach
-            </dl>
-
             <div class="rewards-toolbar">
                 <nav class="rewards-filters" aria-label="{{ __('messages.status') }}">
                     @foreach ([0 => ['name' => __('messages.all'), 'count' => $total]] + collect(RewardStatus::options())->keyBy('value')->map(fn ($o) => ['name' => $o['name'], 'count' => $statusCounts[$o['value']] ?? 0])->all() as $value => $filter)

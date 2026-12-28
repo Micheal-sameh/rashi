@@ -10,24 +10,17 @@
 
 @section('content')
     <div class="container-fluid px-3 px-lg-4 py-4 users-page">
-        <header class="users-hero">
-            <div class="users-hero-top">
-                <div>
-                    <h1>{{ __('messages.users') }}</h1>
-                    <p>{{ __('messages.manage_users_subtitle') }}</p>
-                </div>
-                <div class="users-hero-actions">
-                    <a href="{{ route('users.admins') }}" class="users-hero-button">
-                        <i class="fas fa-user-shield" aria-hidden="true"></i>{{ __('messages.admin_users') }}
-                    </a>
-                    <a href="{{ route('users.export', request()->except('page', 'is_filter')) }}" id="exportUsers"
-                        data-base-url="{{ route('users.export') }}" class="users-hero-button is-solid">
-                        <i class="fa fa-file-excel" aria-hidden="true"></i>{{ __('messages.export_excel') }}
-                    </a>
-                </div>
-            </div>
-
-            <dl class="users-hero-stats">
+        <x-page-header icon="fa-users" :title="__('messages.users')" :subtitle="__('messages.manage_users_subtitle')">
+            <x-slot:actions>
+                <a href="{{ route('users.admins') }}" class="btn btn-secondary">
+                    <i class="fas fa-user-shield me-2" aria-hidden="true"></i>{{ __('messages.admin_users') }}
+                </a>
+                <a href="{{ route('users.export', request()->except('page', 'is_filter')) }}" id="exportUsers"
+                    data-base-url="{{ route('users.export') }}" class="btn btn-primary">
+                    <i class="fa fa-file-excel me-2" aria-hidden="true"></i>{{ __('messages.export_excel') }}
+                </a>
+            </x-slot>
+            <x-slot:stats>
                 @foreach (['total_users' => ['fa-users', $totalUsers], 'total_families' => ['fa-house-chimney-user', $totalFamilies]] as $label => [$icon, $value])
                     <div>
                         <i class="fa {{ $icon }}" aria-hidden="true"></i>
@@ -35,8 +28,8 @@
                         <dd>{{ number_format($value) }}</dd>
                     </div>
                 @endforeach
-            </dl>
-        </header>
+            </x-slot>
+        </x-page-header>
 
         <form id="userFilters" class="users-filters" method="GET" action="{{ route('users.index') }}"
             role="search" onsubmit="return false" data-error-message="{{ __('messages.error_loading_data') }}">

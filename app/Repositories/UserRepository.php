@@ -139,7 +139,7 @@ class UserRepository extends BaseRepository
                         ->orWhere('membership_code', 'like', "{$search}%");
                 });
             })
-            ->with(['media', 'groups'])
+            ->with(['media', 'groups', 'roles:id,name'])
             ->latest();
 
         return $this->execute($query);
