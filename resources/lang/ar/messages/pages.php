@@ -278,4 +278,13 @@ return [
     'text' => 'رسالة',
     'point_transfer_sent' => 'تم إرسال نقاط',
     'point_transfer_received' => 'تم استلام نقاط',
+
+    // Create reward page
+    'reward_details' => 'تفاصيل الجائزة',
+    'who_can_get_it' => 'من يمكنه الحصول عليها',
+    'reward_audience_help' => 'اتركهما فارغين لتكون متاحة للجميع. إذا اخترت الاثنين، يكفي الانتماء لأحدهما.',
+    'reward_image_rules' => 'PNG أو JPG بحد أقصى 5 ميجابايت',
+    'everyone' => 'الجميع',
+    'please_fill_this_field' => 'من فضلك املأ هذا الحقل.',
+    'enter_whole_number_above_zero' => 'أدخل رقمًا صحيحًا أكبر من صفر.',
 ];

@@ -1,52 +1,116 @@
-.bg-gradient-primary {
-    background: var(--color-primary);
+.reward-create .card:hover {
+    transform: none;
 }
 
-.bg-gradient-success {
-    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-}
-
-.card {
-    transition: transform 0.2s ease;
-}
-
-.card:hover {
-    transform: translateY(-2px);
-}
-
-.border-dashed {
-    border-style: dashed !important;
-}
-
-.form-control:focus, .form-select:focus {
-    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+.reward-create .btn-primary:disabled {
+    background-color: var(--color-primary);
     border-color: var(--color-primary);
+    color: var(--color-on-primary);
 }
 
-.input-group-text {
-    transition: all 0.2s ease;
+.reward-section-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
 }
 
-.input-group:focus-within .input-group-text {
-    background-color: rgba(46, 125, 50, 0.1);
+.reward-hint,
+.reward-create .rs-label-md.d-block {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.8125rem;
+    color: var(--color-on-surface-variant);
+}
+
+.reward-drop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px dashed var(--color-outline-variant);
+    border-radius: 0.75rem;
+    background: var(--color-surface-container-low);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.reward-drop:hover,
+.reward-drop.dragover,
+#image:focus-visible + .reward-drop {
     border-color: var(--color-primary);
+    background: var(--color-primary-soft);
 }
 
-.text-purple {
+.reward-drop.has-image {
+    border-style: solid;
+}
+
+.reward-drop.is-invalid {
+    border-color: var(--bs-danger);
+}
+
+.reward-drop img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.reward-drop img[hidden],
+.reward-drop.has-image .reward-drop-empty {
+    display: none;
+}
+
+.reward-drop-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 1rem;
+    text-align: center;
+}
+
+.reward-drop-empty i {
+    font-size: 2rem;
     color: var(--color-primary);
 }
 
-#imageUploadArea {
-    transition: all 0.3s ease;
-    border-color: #dee2e6;
+.reward-drop-empty small {
+    color: var(--color-on-surface-variant);
 }
 
-#imageUploadArea:hover {
-    border-color: var(--color-primary) !important;
-    background-color: rgba(46, 125, 50, 0.05);
+.reward-summary {
+    margin-top: 1rem;
 }
 
-#imageUploadArea.dragover {
-    border-color: var(--color-primary) !important;
-    background-color: rgba(46, 125, 50, 0.1);
+.reward-summary-name {
+    font-weight: 600;
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+}
+
+.reward-summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.35rem;
+}
+
+.reward-summary-points {
+    font-weight: 600;
+    color: var(--color-primary);
+}
+
+.reward-summary-audience {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    color: var(--color-on-surface-variant);
+}
+
+@media (min-width: 992px) {
+    .reward-aside {
+        position: sticky;
+        top: 1rem;
+    }
 }

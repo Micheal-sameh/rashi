@@ -297,4 +297,13 @@ return [
     'text' => 'Message',
     'point_transfer_sent' => 'Points sent',
     'point_transfer_received' => 'Points received',
+
+    // Create reward page
+    'reward_details' => 'Reward details',
+    'who_can_get_it' => 'Who can get it',
+    'reward_audience_help' => 'Leave empty to offer it to everyone. If you choose both, belonging to either one is enough.',
+    'reward_image_rules' => 'PNG or JPG, up to 5MB',
+    'everyone' => 'Everyone',
+    'please_fill_this_field' => 'Please fill in this field.',
+    'enter_whole_number_above_zero' => 'Enter a whole number above zero.',
 ];

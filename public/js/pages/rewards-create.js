@@ -1,177 +1,160 @@
-document.addEventListener('DOMContentLoaded', function() {
-    // Image Upload Handling
-    const imageUploadArea = document.getElementById('imageUploadArea');
-    const imageInput = document.getElementById('image');
-    const imagePreview = document.getElementById('imagePreview');
-    const uploadPlaceholder = document.getElementById('uploadPlaceholder');
-
-    // Click to upload
-    imageUploadArea.addEventListener('click', () => imageInput.click());
-
-    // File selection
-    imageInput.addEventListener('change', function(e) {
-        handleImageFile(e.target.files[0]);
-    });
-
-    function handleImageFile(file) {
-        if (file) {
-            if (!file.type.startsWith('image/')) {
-                showToast(pageData.pleaseSelectImageFile, 'danger');
-                return;
-            }
-
-            if (file.size > 5 * 1024 * 1024) {
-                showToast(pageData.fileSizeExceeds5mb, 'danger');
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                imagePreview.src = e.target.result;
-                imagePreview.classList.remove('d-none');
-                uploadPlaceholder.classList.add('d-none');
-                imageUploadArea.style.borderStyle = 'solid';
-                imageUploadArea.style.backgroundColor = 'rgba(46, 125, 50, 0.05)';
-            };
-            reader.readAsDataURL(file);
-        }
-    }
-
-    // Drag and drop
-    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-        imageUploadArea.addEventListener(eventName, preventDefaults, false);
-    });
-
-    function preventDefaults(e) {
-        e.preventDefault();
-        e.stopPropagation();
-    }
-
-    ['dragenter', 'dragover'].forEach(eventName => {
-        imageUploadArea.addEventListener(eventName, () => {
-            imageUploadArea.classList.add('dragover');
-        }, false);
-    });
-
-    ['dragleave', 'drop'].forEach(eventName => {
-        imageUploadArea.addEventListener(eventName, () => {
-            imageUploadArea.classList.remove('dragover');
-        }, false);
-    });
-
-    imageUploadArea.addEventListener('drop', function(e) {
-        const dt = e.dataTransfer;
-        const files = dt.files;
-
-        if (files.length > 0) {
-            handleImageFile(files[0]);
-        }
-    });
-
-    // Form submission
+document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('rewardForm');
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
+    const imageInput = document.getElementById('image');
+    const imageDrop = document.getElementById('imageDrop');
+    const imagePreview = document.getElementById('imagePreview');
+    const submitButton = document.getElementById('submitButton');
+    const spinner = submitButton.querySelector('.spinner-border');
+    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
 
-        // Validate required fields
-        const requiredFields = form.querySelectorAll('[required]');
-        let isValid = true;
+    function setError(field, message) {
+        const box = form.querySelector(`[data-error="${field}"]`);
+        if (box) box.textContent = message;
 
-        requiredFields.forEach(field => {
-            if (!field.value.trim()) {
-                isValid = false;
-                field.classList.add('is-invalid');
-            } else {
-                field.classList.remove('is-invalid');
-            }
+        const control = field === 'image' ? imageDrop : form.elements[field];
+        control?.classList?.toggle('is-invalid', Boolean(message));
+    }
+
+    function clearErrors() {
+        form.querySelectorAll('[data-error]').forEach((box) => setError(box.dataset.error, ''));
+    }
+
+    // The picked file is checked here, so a bad one never stays in the input.
+    function showImage() {
+        const file = imageInput.files[0];
+        let problem = '';
+
+        if (file && !['image/png', 'image/jpeg'].includes(file.type)) problem = pageData.pleaseSelectImageFile;
+        else if (file && file.size > 5 * 1024 * 1024) problem = pageData.fileSizeExceeds5mb;
+        if (problem) imageInput.value = '';
+
+        setError('image', problem);
+        URL.revokeObjectURL(imagePreview.src);
+
+        const chosen = imageInput.files[0];
+        imagePreview.hidden = !chosen;
+        imageDrop.classList.toggle('has-image', Boolean(chosen));
+        if (chosen) imagePreview.src = URL.createObjectURL(chosen);
+        else imagePreview.removeAttribute('src');
+    }
+
+    imageInput.addEventListener('change', showImage);
+
+    ['dragenter', 'dragover'].forEach((name) => imageDrop.addEventListener(name, (event) => {
+        event.preventDefault();
+        imageDrop.classList.add('dragover');
+    }));
+
+    imageDrop.addEventListener('dragleave', (event) => {
+        if (!imageDrop.contains(event.relatedTarget)) imageDrop.classList.remove('dragover');
+    });
+
+    imageDrop.addEventListener('drop', (event) => {
+        event.preventDefault();
+        imageDrop.classList.remove('dragover');
+        if (!event.dataTransfer.files.length) return;
+
+        // Into the input itself, so the dropped file is submitted with the form.
+        // One picture only, so what is previewed is what gets sent.
+        const one = new DataTransfer();
+        one.items.add(event.dataTransfer.files[0]);
+        imageInput.files = one.files;
+        showImage();
+    });
+
+    function updateSummary() {
+        const { name, points, quantity } = form.elements;
+        const audience = ['group_id', 'service_id']
+            .map((field) => form.elements[field])
+            .filter((select) => select?.value)
+            .map((select) => select.options[select.selectedIndex].text.trim());
+
+        document.getElementById('summaryName').textContent = name.value.trim() || pageData.rewardName;
+        document.getElementById('summaryPoints').textContent = points.value || 0;
+        document.getElementById('summaryQuantity').textContent = quantity.value || 0;
+        document.getElementById('summaryAudience').textContent = audience.join(' · ') || pageData.everyone;
+    }
+
+    form.addEventListener('input', (event) => {
+        if (event.target.name !== 'image') setError(event.target.name, '');
+        updateSummary();
+    });
+    form.addEventListener('change', updateSummary);
+
+    // Runs for the Reset button and for "Create another"; the fields are cleared after this event.
+    form.addEventListener('reset', () => setTimeout(() => {
+        clearErrors();
+        showImage();
+        updateSummary();
+    }));
+
+    function validate() {
+        clearErrors();
+
+        if (!form.elements.name.value.trim()) setError('name', pageData.pleaseFillThisField);
+        ['points', 'quantity'].forEach((field) => {
+            const value = Number(form.elements[field].value);
+            if (!Number.isInteger(value) || value < 1) setError(field, pageData.enterWholeNumberAboveZero);
         });
+        if (!imageInput.files.length) setError('image', pageData.pleaseSelectImageFile);
+    }
 
-        if (!isValid) {
-            showToast(pageData.pleaseFillAllRequiredFields, 'danger');
-            return;
-        }
+    function focusFirstError() {
+        const invalid = form.querySelector('.is-invalid');
+        if (!invalid) return;
 
-        // Show loading overlay
-        const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
-        loadingModal.show();
+        const target = invalid === imageDrop ? imageInput : invalid;
+        target.focus({ preventScroll: true });
+        invalid.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
 
-        // Submit form
-        const formData = new FormData(form);
+    function setBusy(busy) {
+        submitButton.disabled = busy;
+        spinner.hidden = !busy;
+    }
 
-        fetch(form.action, {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json',
-            }
-        })
-        .then(response => {
-            loadingModal.hide();
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (data.success) {
-                // Show success modal
-                const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        validate();
+        if (form.querySelector('.is-invalid')) return focusFirstError();
+
+        const body = new FormData(form);
+        setBusy(true);
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body,
+                headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+            });
+            const data = await response.json().catch(() => ({}));
+
+            if (response.status === 422 && data.errors) {
+                Object.entries(data.errors).forEach(([field, messages]) => setError(field, messages[0]));
+                focusFirstError();
+            } else if (response.ok && data.success) {
+                spinner.hidden = true;
                 successModal.show();
+                return; // Stays disabled, so the same reward cannot be sent twice.
             } else {
                 showToast(data.message ? escapeHtml(data.message) : pageData.failedToCreateReward, 'danger');
             }
-        })
-        .catch(error => {
-            loadingModal.hide();
-            console.error('Error:', error);
+        } catch (error) {
+            console.error(error);
             showToast(pageData.errorOccurred, 'danger');
-        });
-    });
-
-    // Status select styling
-    const statusSelect = document.getElementById('status');
-    statusSelect.addEventListener('change', function() {
-        const selectedOption = this.options[this.selectedIndex];
-        const color = selectedOption.dataset.color;
-        if (color) {
-            this.style.borderLeft = `4px solid var(--bs-${color})`;
-        }
-    });
-
-    // Initialize status select if value exists
-    if (statusSelect.value) {
-        statusSelect.dispatchEvent(new Event('change'));
-    }
-
-    // Reset form function
-    window.resetForm = function() {
-        document.getElementById('rewardForm').reset();
-        imagePreview.classList.add('d-none');
-        uploadPlaceholder.classList.remove('d-none');
-        imageUploadArea.style.borderStyle = 'dashed';
-        imageUploadArea.style.backgroundColor = '';
-
-        const successModal = bootstrap.Modal.getInstance(document.getElementById('successModal'));
-        if (successModal) {
-            successModal.hide();
         }
 
-        // Focus on first field
-        document.getElementById('name').focus();
-    };
-
-    // Toast notification function
-    // Auto-calculate points based on name length (example feature)
-    const nameInput = document.getElementById('name');
-    const pointsInput = document.getElementById('points');
-
-    nameInput.addEventListener('input', function() {
-        if (!pointsInput.value) {
-            // Example: Calculate points based on name length (customize as needed)
-            const calculatedPoints = Math.min(1000, Math.max(10, this.value.length * 10));
-            pointsInput.value = calculatedPoints;
-        }
+        setBusy(false);
     });
+
+    // However the popup is closed, the form starts over.
+    document.getElementById('successModal').addEventListener('hidden.bs.modal', () => {
+        form.reset();
+        setBusy(false);
+        form.elements.name.focus();
+    });
+    document.getElementById('createAnother').addEventListener('click', () => successModal.hide());
+
+    updateSummary();
 });
