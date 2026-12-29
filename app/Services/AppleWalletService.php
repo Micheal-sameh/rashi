@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Response;
 use RuntimeException;
@@ -60,6 +61,10 @@ class AppleWalletService
                 ],
             ],
         ];
+
+        if (! Setting::cardQrVisible()) {
+            unset($pass['barcodes']);
+        }
 
         // With a web service iOS reports when the pass is added or removed. Apple only accepts https.
         $appUrl = rtrim((string) config('app.url'), '/');

@@ -514,7 +514,7 @@
             h('div', {}, 'راشي ورافي'),
             h('h2', {}, name),
             tayo === undefined ? '' : h('strong', {}, `⭐ ${tayo} طايو`),
-            h('img', { class: 'qr', src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`, alt: 'QR' }),
+            qr ? h('img', { class: 'qr', src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`, alt: 'QR' }) : '',
             h('img', { class: 'banner', src: asset('hero.jpeg'), alt: '' }));
     }
 

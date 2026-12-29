@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\CardPinRequest;
 use App\Models\AppleWalletRegistration;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\AppleWalletService;
 use App\Services\GoogleWalletService;
@@ -84,6 +85,11 @@ class WalletController extends BaseController
         }
 
         RateLimiter::clear($attempts);
+
+        // Switched off in the settings: the card still opens, without a code.
+        if (! Setting::cardQrVisible()) {
+            return $this->apiResponse(['qr_svg' => null]);
+        }
         $writer = new Writer(new ImageRenderer(new RendererStyle(300, 2), new SvgImageBackEnd));
 
         return $this->apiResponse(['qr_svg' => $writer->writeString($user->cardCode())]);
