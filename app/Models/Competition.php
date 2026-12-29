@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CompetitionStatus;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -51,6 +52,32 @@ class Competition extends Model implements HasMedia
         return $query->where(fn (Builder $q) => $q
             ->whereHas('groups', fn ($g) => $g->whereIn('groups.id', $groupIds))
             ->orWhereHas('services', fn ($s) => $s->whereIn('services.id', $serviceIds)));
+    }
+
+    /**
+     * What this member takes part in. Someone in no group or service is not limited to any.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeOpenToMember(Builder $query, ?User $member): Builder
+    {
+        $groupIds = $member?->groups()->pluck('groups.id') ?? collect();
+        $serviceIds = $member?->services()->pluck('services.id') ?? collect();
+
+        return $query->when($groupIds->isNotEmpty() || $serviceIds->isNotEmpty(), fn (Builder $q) => $q->openTo($groupIds, $serviceIds));
+    }
+
+    /**
+     * Whose quizzes the member may read: theirs, once started and unless cancelled.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeReadableBy(Builder $query, ?User $member): Builder
+    {
+        return $query->openToMember($member)
+            ->whereNotIn('status', [CompetitionStatus::PENDING, CompetitionStatus::CANCELLED]);
     }
 
     /** Everyone in any of the competition's groups or services. */

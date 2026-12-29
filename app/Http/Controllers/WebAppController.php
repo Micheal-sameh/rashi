@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Auth\MemberSession;
+use App\Auth\SessionVersion;
 use App\Http\Controllers\Auth\AvarewaseSsoController;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -21,9 +21,9 @@ class WebAppController extends Controller
      * remember token. Revoking a user on the SSO rotates that token, which
      * drops the account from every browser holding it.
      */
-    protected const ACCOUNTS_KEY = 'webapp.accounts';
+    public const ACCOUNTS_KEY = 'webapp.accounts';
 
-    protected const TOKEN_NAME = 'webapp';
+    public const TOKEN_NAME = 'webapp';
 
     public function show(Request $request)
     {
@@ -121,7 +121,7 @@ class WebAppController extends Controller
     protected function remember(Request $request, User $user): bool
     {
         // Checked first, so a revoked session is never recorded as a new account.
-        if (! MemberSession::isCurrent($request->session(), $user)) {
+        if (! SessionVersion::isCurrent($request->session(), 'member', $user)) {
             return false;
         }
 

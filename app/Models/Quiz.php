@@ -28,6 +28,18 @@ class Quiz extends Model
         return $this->belongsTo(Competition::class);
     }
 
+    /**
+     * Quizzes whose questions the member may see: not before their day.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeReadableBy(Builder $query, ?User $member): Builder
+    {
+        return $query->whereDate('date', '<=', today())
+            ->whereIn('competition_id', Competition::query()->readableBy($member)->select('id'));
+    }
+
     /** @return MorphMany<PointHistory, $this> */
     public function pointHistories(): MorphMany
     {

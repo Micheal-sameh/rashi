@@ -61,6 +61,19 @@ class GoogleWalletService
         return $this->patch($this->api($this->serviceAccount()), $this->object($user)) !== null;
     }
 
+    /** Marks the card saved under this code as no longer in use. */
+    public function deactivate(string $cardCode): void
+    {
+        $id = config('wallet.google.issuer_id').".rashi_card_{$cardCode}";
+        $response = $this->api($this->serviceAccount())
+            ->patch(self::API_URL."/genericObject/{$id}", ['state' => 'INACTIVE', 'barcode' => null]);
+
+        // 404: this member never made a Google card.
+        if ($response->status() !== 404) {
+            $response->throw();
+        }
+    }
+
     public function object(User $user): array
     {
         $issuer = config('wallet.google.issuer_id');

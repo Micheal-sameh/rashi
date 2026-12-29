@@ -42,6 +42,6 @@ class RashiAvarewaseLogoutWebhookController extends AvarewaseLogoutWebhookContro
     {
         parent::invalidateLocalSession($user);
 
-        User::whereKey($user->getAuthIdentifier())->increment('session_version');
+        User::findOrFail($user->getAuthIdentifier())->endSessions();
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\ResetPasswordRequest;
+use App\Services\RefreshTokenService;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -58,6 +59,11 @@ class ForgotPasswordController extends Controller
                 ])->setRememberToken(Str::random(60));
 
                 $user->save();
+
+                // Whoever else holds the account loses it too.
+                $user->endSessions();
+                $user->tokens()->delete();
+                app(RefreshTokenService::class)->revokeAllForUser($user->id);
 
                 event(new PasswordReset($user));
 

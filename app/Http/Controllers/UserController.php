@@ -81,6 +81,14 @@ class UserController extends Controller
         return redirect()->back()->with('success', __('messages.card_pin_reset'));
     }
 
+    /** For a lost or copied card: the old code stops working. */
+    public function resetCardCode($id)
+    {
+        User::findOrFail($id)->revokeCard();
+
+        return redirect()->back()->with('success', __('messages.card_code_reset'));
+    }
+
     public function updateRole(UpdateUserRoleRequest $request, $id)
     {
         $this->userService->updateRole($request->role, $id);

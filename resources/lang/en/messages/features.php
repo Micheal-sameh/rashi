@@ -265,4 +265,7 @@ return [
     'pending_orders' => 'Pending Orders',
     'pending_approvals' => 'Pending Approvals',
 
+    'reset_card_code' => 'Replace member card',
+    'reset_card_code_confirm' => 'Replace this card? The old one stops working and the member has to save the new one.',
+    'card_code_reset' => 'The old card no longer works.',
 ];
