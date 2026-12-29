@@ -291,3 +291,69 @@
         margin-inline: 0.5rem;
     }
 }
+
+/* ---- Row actions and their "more" menu ---- */
+.content-wrapper .row-actions .btn {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-container-lowest);
+    color: var(--color-on-surface);
+    font-weight: 500;
+}
+
+.content-wrapper .row-actions .btn:is(:hover, :focus-visible),
+.content-wrapper .row-actions .action-toggle.show {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.content-wrapper .action-menu {
+    min-width: 14rem;
+    padding: 0.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background: var(--color-surface-container-lowest);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    text-align: start;
+    font-size: 0.85rem;
+}
+
+.content-wrapper .action-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.35rem 0.5rem;
+    border-radius: 0.5rem;
+    text-align: start;
+}
+
+.content-wrapper .action-menu .dropdown-item:is(:hover, :focus-visible) {
+    background: var(--color-surface-container);
+    color: var(--color-on-surface);
+}
+
+.content-wrapper .action-menu .dropdown-item.text-danger:is(:hover, :focus-visible) {
+    background: rgba(220, 38, 38, 0.1);
+    color: #dc2626;
+}
+
+.content-wrapper .action-menu .dropdown-divider {
+    margin: 0.3rem 0.25rem;
+}
+
+.action-menu .dropdown-item > i {
+    display: inline-flex;
+    flex: 0 0 1.75rem;
+    align-items: center;
+    justify-content: center;
+    height: 1.75rem;
+    border-radius: 0.45rem;
+    font-size: 0.8rem;
+}
+
+.action-menu .tone-green { background: rgba(22, 163, 74, 0.14); color: #16a34a; }
+.action-menu .tone-purple { background: rgba(124, 58, 237, 0.14); color: #7c3aed; }
+.action-menu .tone-blue { background: rgba(37, 99, 235, 0.14); color: #2563eb; }
+.action-menu .tone-amber { background: rgba(217, 119, 6, 0.16); color: #d97706; }
+.action-menu .tone-red { background: rgba(220, 38, 38, 0.14); color: #dc2626; }
