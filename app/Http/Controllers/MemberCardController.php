@@ -57,6 +57,11 @@ class MemberCardController extends Controller
 
     public function logout(Request $request)
     {
+        // The web app on this browser must not offer the account again.
+        $user = Auth::guard('member')->user();
+        $user->tokens()->where('name', WebAppController::TOKEN_NAME)->delete();
+        $request->session()->forget(WebAppController::ACCOUNTS_KEY.'.'.$user->id);
+
         // Not invalidate(): an admin may be logged in on the same browser.
         Auth::guard('member')->logoutCurrentDevice();
         $request->session()->regenerate();

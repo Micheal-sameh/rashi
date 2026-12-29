@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\Competition;
 use App\Models\QuestionAnswer;
 use App\Models\Quiz;
 use App\Models\QuizQuestion;
@@ -22,6 +23,7 @@ class QuizRepository extends BaseRepository
         $query = $this->model->query()
             ->with('competition:id,name')
             ->when(request()->is('api/*'), fn ($q) => $q->with('isSolved')) // read by QuizResource
+            ->when(request()->is('api/*'), fn ($q) => $q->whereIn('competition_id', Competition::query()->readableBy(request()->user())->select('id')))
             ->when(isset($competition_id), fn ($q) => $q->where('competition_id', $competition_id))
             ->when(isset($search), fn ($q) => $q->where('name', 'like', $search.'%'))
             ->orderByRaw('DATE(date) = CURDATE() DESC') // put today's first
@@ -68,7 +70,9 @@ class QuizRepository extends BaseRepository
 
     public function dropdown($id)
     {
-        return $this->model->where('competition_id', $id)->get();
+        return $this->model->where('competition_id', $id)
+            ->when(request()->is('api/*'), fn ($q) => $q->whereIn('competition_id', Competition::query()->readableBy(request()->user())->select('id')))
+            ->get();
     }
 
     public function delete($id)

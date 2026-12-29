@@ -63,6 +63,12 @@ class User extends Authenticatable implements HasMedia
         'password' => 'hashed',
     ];
 
+    /** Signs the user out of every browser session, on its next request. */
+    public function endSessions(): void
+    {
+        static::whereKey($this->id)->increment('session_version');
+    }
+
     public function groups()
     {
         return $this->belongsToMany(Group::class, 'user_groups')->withTimestamps();
@@ -163,6 +169,27 @@ class User extends Authenticatable implements HasMedia
             $this->hasRole('reward_agent') => route('redeem.show'),
             default => null,
         };
+    }
+
+    /**
+     * Retires the card: a copy of the old code stops working, and the next use
+     * of cardCode() issues a new one. The member has to save the card again.
+     */
+    public function revokeCard(): void
+    {
+        $old = $this->card_code;
+
+        if (! $old) {
+            return;
+        }
+
+        $this->forceFill(['card_code' => null])->save();
+        AppleWalletRegistration::where('user_id', $this->id)->delete();
+
+        $google = app(GoogleWalletService::class);
+        if ($google->isConfigured()) {
+            rescue(fn () => $google->deactivate($old));
+        }
     }
 
     /**

@@ -25,6 +25,17 @@
             </form>
         @endif
 
+        @if ($user->card_code)
+            <form method="POST" action="{{ route('users.resetCardCode', $user->id) }}" class="mb-3 text-end"
+                onsubmit="return confirm(@js(__('messages.reset_card_code_confirm')))">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-sm btn-secondary">
+                    <i class="fa fa-id-card me-1"></i>{{ __('messages.reset_card_code') }}
+                </button>
+            </form>
+        @endif
+
         <!-- User Details Card -->
         <x-card class="mb-4" :body="false">
             <div class="card-header">

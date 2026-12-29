@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use App\Auth\MemberSession;
 use App\Auth\RashiAvarewaseUserProvisioner;
+use App\Auth\SessionVersion;
 use App\Http\Controllers\Auth\RashiAvarewaseLogoutWebhookController;
 use App\Models\User;
 use App\View\Composers\SidebarComposer;
@@ -32,10 +32,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Every member sign-in, also from the remember cookie, notes the version it started at.
+        // Every session sign-in, also from the remember cookie, notes the version it started at.
         Event::listen(function (Login $event) {
-            if ($event->guard === 'member' && $event->user instanceof User && request()->hasSession()) {
-                MemberSession::record(request()->session(), $event->user);
+            if (in_array($event->guard, SessionVersion::GUARDS, true) && $event->user instanceof User && request()->hasSession()) {
+                SessionVersion::record(request()->session(), $event->guard, $event->user);
             }
         });
 

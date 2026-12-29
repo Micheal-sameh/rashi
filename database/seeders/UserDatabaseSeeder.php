@@ -14,17 +14,18 @@ class UserDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        if (app()->environment('production')) {
-            // Never seed a well-known password in production.
-            $password = env('SEED_ADMIN_PASSWORD');
+        // Read through config: env() is empty once the config is cached.
+        $password = config('app.seed_admin_password');
 
-            if (empty($password)) {
-                $this->command?->warn('SEED_ADMIN_PASSWORD is not set; skipping super_admin seeding in production.');
+        if (empty($password)) {
+            // A well-known password is only for a developer's machine and the tests.
+            if (! app()->environment('local', 'testing')) {
+                $this->command?->warn('SEED_ADMIN_PASSWORD is not set; skipping super_admin seeding.');
 
                 return;
             }
-        } else {
-            $password = env('SEED_ADMIN_PASSWORD', 'password');
+
+            $password = 'password';
         }
 
         $user = User::create([

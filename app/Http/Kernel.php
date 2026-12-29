@@ -44,7 +44,7 @@ class Kernel extends HttpKernel
         'web' => [
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
-            \App\Http\Middleware\EnsureMemberSessionIsCurrent::class,
+            \App\Http\Middleware\EnsureSessionsAreCurrent::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ],
 

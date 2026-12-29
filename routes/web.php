@@ -165,6 +165,7 @@ Route::group(['middleware' => ['setlocale']], function () {
             Route::put('/{id}/update-groups', [UserController::class, 'updateGroups'])->name('users.updateGroups');
             Route::put('/{id}/update-role', [UserController::class, 'updateRole'])->name('users.updateRole');
             Route::delete('/{id}/card-pin', [UserController::class, 'resetCardPin'])->name('users.resetCardPin');
+            Route::delete('/{id}/card-code', [UserController::class, 'resetCardCode'])->name('users.resetCardCode');
         });
 
         Route::prefix('competitions')->group(function () {
