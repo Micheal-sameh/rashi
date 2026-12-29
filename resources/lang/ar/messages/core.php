@@ -262,6 +262,8 @@ return [
     'message_label' => 'الرسالة:',
     'competition_activated' => 'تم تفعيل المسابقة',
     'competition_activated_body' => 'تم تفعيل المسابقة \':name\' وهي الآن فعاله!',
+    'quiz_reminder' => 'اختبار اليوم',
+    'quiz_reminder_body' => 'لسه محلتش اختبار \':name\'. حله النهارده قبل ما يقفل!',
     'automatic_message' => 'رسالة تلقائية:',
     'new_order_created' => 'تم إنشاء طلب جديد',
     'order_created_body' => 'تم إنشاء الطلب #:id لـ :reward.',

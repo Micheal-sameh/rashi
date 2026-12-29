@@ -7,6 +7,7 @@ use App\Enums\BonusPenaltyType;
 use App\Events\BonusPenaltyCreated;
 use App\Models\BonusPenalty;
 use App\Models\PointHistory;
+use App\Models\User;
 use App\Repositories\BonusPenaltyRepository;
 use App\Repositories\UserRepository;
 use Illuminate\Support\Facades\Cache;
@@ -151,7 +152,7 @@ class BonusPenaltyService
                 'type' => BonusPenaltyType::WELCOME_BONUS,
                 'reason' => __('messages.Welcome points'),
                 'status' => BonusPenaltyStatus::APPLIED,
-                'created_by' => 1,
+                'created_by' => User::whereHas('roles', fn ($q) => $q->where('name', 'admin'))->orderBy('id')->value('id') ?? $user->id,
             ]);
 
             $this->processPoints($bonusPenalty);

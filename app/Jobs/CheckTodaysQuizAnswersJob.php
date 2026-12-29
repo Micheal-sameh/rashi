@@ -3,7 +3,13 @@
 namespace App\Jobs;
 
 use App\Enums\CompetitionStatus;
+use App\Models\FcmToken;
+use App\Models\Notification;
+use App\Models\PointHistory;
 use App\Models\Quiz;
+use App\Models\UserAnswer;
+use App\Models\UserNotification;
+use App\Services\FirebaseService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -16,6 +22,8 @@ class CheckTodaysQuizAnswersJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    private const CHUNK_SIZE = 500;
+
     public $tries = 3;
 
     public $timeout = 120;
@@ -26,62 +34,78 @@ class CheckTodaysQuizAnswersJob implements ShouldQueue
     }
 
     /**
-     * Execute the job.
+     * Remind members who have not answered today's quiz, once per quiz per day.
      */
-    public function handle(): void
+    public function handle(FirebaseService $firebaseService): void
     {
-        Log::info('Checking users who have not answered today\'s quiz in active competitions...');
-
-        // Get today's quizzes in active competitions
-        $todaysQuizzes = Quiz::whereDate('date', today())
-            ->whereHas('competition', function ($query) {
-                $query->where('status', CompetitionStatus::ACTIVE);
-            })
-            ->with(['competition', 'questions'])
+        $quizzes = Quiz::whereDate('date', today())
+            ->whereHas('competition', fn ($query) => $query->where('status', CompetitionStatus::ACTIVE))
+            ->whereHas('questions')
+            ->with('competition')
             ->get();
 
-        if ($todaysQuizzes->isEmpty()) {
-            Log::info('No quizzes scheduled for today in active competitions.');
+        foreach ($quizzes as $quiz) {
+            $this->remind($quiz, $firebaseService);
+        }
+    }
 
+    private function remind(Quiz $quiz, FirebaseService $firebaseService): void
+    {
+        // A retry or a manual run of the command must not notify anyone twice.
+        $alreadySent = Notification::where('subject_type', Quiz::class)
+            ->where('subject_id', $quiz->id)
+            ->whereDate('created_at', today())
+            ->exists();
+
+        if ($alreadySent) {
             return;
         }
 
-        Log::info('Found '.$todaysQuizzes->count().' quiz(es) for today.');
+        // One submission closes the quiz, so a partial answer counts as answered.
+        $userIds = $quiz->competition->audience()
+            ->whereNotIn('users.id', UserAnswer::select('user_id')
+                ->whereIn('quiz_question_id', $quiz->questions()->select('id')))
+            ->whereNotIn('users.id', PointHistory::select('user_id')
+                ->where('subject_type', Quiz::class)
+                ->where('subject_id', $quiz->id))
+            ->pluck('users.id');
 
-        foreach ($todaysQuizzes as $quiz) {
-            Log::info("Checking quiz: {$quiz->id} (Competition: {$quiz->competition_id})");
-
-            $totalQuestions = $quiz->questions->count();
-            Log::info("Total questions: {$totalQuestions}");
-
-            // Get all users in the competition's groups and services
-            $usersInGroups = $quiz->competition->audience()->get(['users.id']);
-
-            // One grouped query for all users instead of one count per user
-            $answeredByUser = DB::table('user_answers')
-                ->join('quiz_questions', 'user_answers.quiz_question_id', '=', 'quiz_questions.id')
-                ->where('quiz_questions.quiz_id', $quiz->id)
-                ->whereIn('user_answers.user_id', $usersInGroups->pluck('id'))
-                ->groupBy('user_answers.user_id')
-                ->selectRaw('user_answers.user_id as user_id, COUNT(DISTINCT quiz_questions.id) as answered')
-                ->pluck('answered', 'user_id');
-
-            $usersNotAnswered = $usersInGroups
-                ->filter(fn ($user) => (int) ($answeredByUser[$user->id] ?? 0) < $totalQuestions)
-                ->pluck('id');
-
-            if ($usersNotAnswered->isNotEmpty()) {
-                // Placeholder: only logs ids/counts. Notification logic is not implemented yet.
-                Log::info('Users who have not fully answered this quiz', [
-                    'quiz_id' => $quiz->id,
-                    'count' => $usersNotAnswered->count(),
-                    'user_ids' => $usersNotAnswered->all(),
-                ]);
-            } else {
-                Log::info('All users in this competition have fully answered this quiz.');
-            }
+        if ($userIds->isEmpty()) {
+            return;
         }
 
-        Log::info('Check completed.');
+        $title = __('messages.quiz_reminder');
+        $body = __('messages.quiz_reminder_body', ['name' => $quiz->name]);
+
+        DB::transaction(function () use ($quiz, $title, $body, $userIds) {
+            $notification = Notification::create([
+                'title' => $title,
+                'message' => $body,
+                'type' => 'info',
+                'subject_type' => Quiz::class,
+                'subject_id' => $quiz->id,
+                'data' => ['quiz_id' => $quiz->id, 'competition_id' => $quiz->competition_id],
+            ]);
+
+            $now = now();
+
+            foreach ($userIds->chunk(self::CHUNK_SIZE) as $chunk) {
+                UserNotification::insert($chunk->map(fn ($userId) => [
+                    'user_id' => $userId,
+                    'notification_id' => $notification->id,
+                    'is_read' => false,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ])->values()->all());
+            }
+        });
+
+        FcmToken::whereIn('user_id', $userIds)
+            ->distinct()
+            ->pluck('token')
+            ->chunk(self::CHUNK_SIZE)
+            ->each(fn ($tokens) => $firebaseService->sendToDevices($tokens->values()->all(), $title, $body));
+
+        Log::info('Quiz reminder sent', ['quiz_id' => $quiz->id, 'users' => $userIds->count()]);
     }
 }

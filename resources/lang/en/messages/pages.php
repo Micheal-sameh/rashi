@@ -184,6 +184,8 @@ return [
     'please contact Ava Rewase Church Admins' => 'Please contact Ava Rewase Church Admins',
     'competition_activated' => 'Competition activated',
     'competition_activated_body' => 'The competition \':name\' has been activated and is now live!',
+    'quiz_reminder' => 'Today\'s quiz',
+    'quiz_reminder_body' => 'You have not answered \':name\' yet. Solve it today before it closes!',
     'automatic_message' => 'Automatic message:',
     'order_created_body' => 'Order #:id was created for :reward.',
     'order_received' => 'Order received',
