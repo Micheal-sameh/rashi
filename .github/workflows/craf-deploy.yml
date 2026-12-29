@@ -1,0 +1,47 @@
+# Manual deploy, run from Craf's Deploy page (folder /var/www/rashi) or from GitHub's "Run workflow".
+# Craf runs only the "Deploy" step: it sends deploy.sh to the server as the signed-in user.
+name: Deploy with Craf
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "code: pull and migrate. rebuild: also rebuild the PHP image. rollback: previous image."
+        type: choice
+        default: code
+        options:
+          - code
+          - rebuild
+          - rollback
+
+jobs:
+  deploy:
+    name: Deploy to Server
+    runs-on: ubuntu-latest
+
+    # Shared with deploy.yml: one deploy at a time
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          HOST: ${{ secrets.SERVER_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan "$HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy
+        env:
+          SERVER: ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }}
+          DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/var/www/rashi' }}
+          DEPLOY_MODE: ${{ inputs.mode || 'code' }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$SERVER" \
+            "DEPLOY_DIR='$DEPLOY_DIR' DEPLOY_SHA='$GITHUB_SHA' DEPLOY_MODE='$DEPLOY_MODE' bash -s" < deploy.sh
