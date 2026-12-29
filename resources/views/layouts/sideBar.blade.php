@@ -20,6 +20,9 @@
                     document.documentElement.setAttribute('data-theme', saved);
                 }
             } catch (e) {}
+            try {
+                if (localStorage.getItem('sidebarRail') === '1') document.documentElement.classList.add('sidebar-rail');
+            } catch (e) {}
         })();
 
         // Escape text (e.g. server messages, user-entered names) before it goes into innerHTML.

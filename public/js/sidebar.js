@@ -20,6 +20,25 @@ document.addEventListener('DOMContentLoaded', () => {
         if (logo.complete && logo.naturalWidth === 0) showFallback();
     }
 
+    // Narrow "icons only" sidebar on wide screens; the choice is remembered.
+    // The class is already on <html> if it was saved (see the layout's head).
+    const rail = document.getElementById('sidebarRailToggle');
+    const syncRail = () => {
+        const narrow = document.documentElement.classList.contains('sidebar-rail');
+        const label = narrow ? rail.dataset.expand : rail.dataset.collapse;
+        rail.setAttribute('aria-expanded', String(!narrow));
+        rail.setAttribute('aria-label', label);
+        rail.title = label;
+    };
+    if (rail) {
+        syncRail();
+        rail.addEventListener('click', () => {
+            const narrow = document.documentElement.classList.toggle('sidebar-rail');
+            localStorage.setItem('sidebarRail', narrow ? '1' : '0');
+            syncRail();
+        });
+    }
+
     toggle?.addEventListener('click', () => sidebar?.classList.toggle('show'));
     back?.addEventListener('click', () => window.history.back());
 

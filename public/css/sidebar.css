@@ -298,6 +298,112 @@
     }
 }
 
+/* ---- The arrow that narrows the sidebar to its icons ---- */
+.sidebar .brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.sidebar-rail-toggle {
+    display: flex;
+    flex: 0 0 28px;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: 50%;
+    background: var(--color-surface-container-lowest);
+    color: var(--color-on-surface-variant);
+    font-size: 0.72rem;
+}
+
+.sidebar-rail-toggle:hover,
+.sidebar-rail-toggle:focus-visible {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.sidebar-rail-toggle i {
+    transition: transform .25s ease;
+}
+
+[dir="rtl"] .sidebar-rail-toggle i,
+.sidebar-rail .sidebar-rail-toggle i {
+    transform: rotate(180deg);
+}
+
+[dir="rtl"].sidebar-rail .sidebar-rail-toggle i {
+    transform: none;
+}
+
+/* Below this width the sidebar is a drawer and is never narrowed. */
+@media (max-width: 991px) {
+    .sidebar-rail-toggle {
+        display: none;
+    }
+}
+
+@media (min-width: 992px) {
+    :root.sidebar-rail {
+        --sidebar-width: 68px;
+    }
+
+    .sidebar-rail .sidebar .brand {
+        flex-direction: column;
+        padding-inline: 6px;
+    }
+
+    .sidebar-rail .sidebar .brand-inner > div,
+    .sidebar-rail .sidebar .nav-section-toggle {
+        display: none;
+    }
+
+    .sidebar-rail .sidebar .nav-sections {
+        padding-inline: 10px;
+    }
+
+    .sidebar-rail .sidebar .nav-section + .nav-section {
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid var(--color-outline-variant);
+    }
+
+    /* A section folded in the wide sidebar still shows its icons here. */
+    .sidebar-rail .sidebar .nav-section-body {
+        grid-template-rows: 1fr;
+    }
+
+    .sidebar-rail .sidebar nav a {
+        position: relative;
+        justify-content: center;
+        padding-block: 5px;
+    }
+
+    /* Names stay readable to screen readers; hover shows them as a tooltip. */
+    .sidebar-rail .sidebar .nav-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    /* A count becomes a dot on its icon. */
+    .sidebar-rail .sidebar nav a:has(.badge)::after {
+        content: "";
+        position: absolute;
+        top: 4px;
+        inset-inline-end: 8px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #e08a0b;
+    }
+}
+
 /* Mobile Header */
 .mobile-header {
     display: none;

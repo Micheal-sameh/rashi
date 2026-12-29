@@ -178,6 +178,8 @@ return [
     'membership_code_placeholder' => 'مثال: 10023',
     'sign_in' => 'تسجيل الدخول',
     'menu' => 'القائمة',
+    'collapse_sidebar' => 'طي القائمة الجانبية',
+    'expand_sidebar' => 'توسيع القائمة الجانبية',
     'token_refreshed' => 'تم تحديث الرمز بنجاح',
     'competition_finished_subject' => 'انتهت المسابقة - :name',
     'competition_leaderboard_export_subject' => 'تصدير لوحة صدارة المسابقة - :name',
