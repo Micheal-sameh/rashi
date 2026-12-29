@@ -4,7 +4,7 @@
     <main class="card">
         <img src="{{ asset('wallet/hero.png') }}" alt="راشي ورافي">
         <h1>{{ $user->name }}</h1>
-        <p class="points">{{ (int) $user->score }} نقطة</p>
+        <p class="points">{{ (int) $user->points }} طايو</p>
 
         @forelse ($wallets as $platform => $wallet)
             @include('member.wallet-button')
@@ -17,7 +17,7 @@
         <dialog id="wallet-prompt" aria-labelledby="wallet-prompt-title">
             <img src="{{ asset('wallet/hero.png') }}" alt="">
             <h2 id="wallet-prompt-title">{{ $user->name }}</h2>
-            <p class="points">{{ (int) $user->score }} نقطة</p>
+            <p class="points">{{ (int) $user->points }} طايو</p>
             @foreach ($wallets as $platform => $wallet)
                 @include('member.wallet-button')
             @endforeach

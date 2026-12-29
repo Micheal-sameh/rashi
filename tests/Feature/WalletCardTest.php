@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SyncGoogleWalletCard;
 use App\Models\User;
 use App\Services\AppleWalletService;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 use ZipArchive;
@@ -151,6 +153,71 @@ class WalletCardTest extends TestCase
         Sanctum::actingAs(User::factory()->create());
 
         $this->getJson('/api/wallet/card')->assertJsonPath('data.google_added', true);
+    }
+
+    public function test_a_tayo_change_updates_the_saved_google_card(): void
+    {
+        $this->configureGoogle();
+        Http::fake(fn () => Http::response(['access_token' => 'token']));
+        $user = User::factory()->create();
+        $user->cardCode();
+
+        $user->increment('points', 30);
+
+        Http::assertSent(fn ($request) => $request->method() === 'PATCH'
+            && $request['header']['defaultValue']['value'] === '⭐ 30 طايو');
+    }
+
+    public function test_only_tayo_changes_queue_a_card_update(): void
+    {
+        $this->configureGoogle();
+        $user = User::factory()->create();
+        Queue::fake();
+
+        $user->increment('score', 5);
+        Queue::assertNotPushed(SyncGoogleWalletCard::class);
+
+        $user->increment('points', 5);
+        Queue::assertPushed(SyncGoogleWalletCard::class, fn ($job) => $job->userId === $user->id);
+    }
+
+    public function test_members_without_a_card_are_left_alone(): void
+    {
+        $this->configureGoogle();
+        Http::fake();
+        $user = User::factory()->create();
+
+        $user->increment('points', 30);
+        $this->artisan('wallet:sync')->expectsOutput('Updated 0 cards, 0 failed.')->assertSuccessful();
+
+        Http::assertNothingSent();
+    }
+
+    public function test_wallet_sync_updates_cards_google_has_and_creates_none(): void
+    {
+        $this->configureGoogle();
+        $saved = User::factory()->create();
+        $missing = User::factory()->create();
+        $saved->cardCode();
+        $code = $missing->cardCode();
+        Http::fake(fn ($request) => str_contains($request->url(), $code)
+            ? Http::response([], 404)
+            : Http::response(['access_token' => 'token']));
+
+        $this->artisan('wallet:sync')->expectsOutput('Updated 1 cards, 0 failed.')->assertSuccessful();
+
+        Http::assertNotSent(fn ($request) => $request->method() === 'POST' && str_contains($request->url(), 'walletobjects'));
+    }
+
+    private function configureGoogle(): void
+    {
+        [$private] = $this->keyPair();
+        config([
+            'wallet.google.issuer_id' => '123',
+            'wallet.google.service_account_path' => $this->tempFile(json_encode([
+                'client_email' => 'w@example.test', 'private_key' => $private,
+            ])),
+        ]);
     }
 
     private function configureApple(): void

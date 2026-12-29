@@ -405,7 +405,7 @@
         const dialog = modal({},
             h('img', { src: asset('hero.jpeg'), alt: '', style: 'height:120px' }),
             h('h2', {}, state.me.name),
-            h('p', {}, `${state.me.score ?? 0} نقطة`),
+            h('p', {}, `${state.me.points ?? 0} طايو`),
             walletButton(() => dialog.close()),
             h('button', { type: 'button', class: 'text-btn', onclick: () => dialog.close() }, 'لاحقاً'));
     }
@@ -509,11 +509,11 @@
 
     /* ---------- points card ---------- */
 
-    function pointsCard({ name, score, qr }) {
+    function pointsCard({ name, tayo, qr }) {
         return h('div', { class: 'points-card' },
             h('div', {}, 'راشي ورافي'),
             h('h2', {}, name),
-            h('strong', {}, `⭐ ${score} نقطة`),
+            tayo === undefined ? '' : h('strong', {}, `⭐ ${tayo} طايو`),
             h('img', { class: 'qr', src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`, alt: 'QR' }),
             h('img', { class: 'banner', src: asset('hero.jpeg'), alt: '' }));
     }
@@ -565,7 +565,7 @@
             title: 'كارتي',
             body: [pinForm(!data.has_pin, async (pin) => {
                 const { data: card } = await api('wallet/qr', { method: 'POST', body: { pin } });
-                const shown = { name: me.name, score: me.score ?? 0, qr: card.qr_svg };
+                const shown = { name: me.name, tayo: me.points ?? 0, qr: card.qr_svg };
                 await saveCard(state.userId, pin, shown).catch(console.error);
                 return [pointsCard(shown), walletButton()];
             })],
