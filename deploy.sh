@@ -6,6 +6,8 @@
 #   ./deploy.sh --rebuild  # also rebuild the PHP image (use when docker/php/Dockerfile changed)
 #   ./deploy.sh --rollback # switch containers back to the previous image build (code and database are not touched)
 #
+# Without an argument, DEPLOY_MODE=code|rebuild|rollback does the same (used by craf-deploy.yml).
+#
 # Every deploy dumps the database BEFORE anything changes and stops if the dump fails.
 # The previous git SHA is written to $BACKUP_DIR/deploys.log.
 #
@@ -137,12 +139,19 @@ rollback_image() {
 }
 
 deploy() {
-    local rebuild=false
-    case "${1:-}" in
+    local rebuild=false option="${1:-}"
+    if [[ -z "$option" ]]; then
+        case "${DEPLOY_MODE:-code}" in
+            code) ;;
+            rebuild|rollback) option="--$DEPLOY_MODE" ;;
+            *) echo "Unknown DEPLOY_MODE: $DEPLOY_MODE"; exit 1 ;;
+        esac
+    fi
+    case "$option" in
         "") ;;
         --rebuild) rebuild=true ;;
         --rollback) rollback_image; return ;;
-        *) echo "Unknown option: $1"; exit 1 ;;
+        *) echo "Unknown option: $option"; exit 1 ;;
     esac
 
     if [[ "$(git rev-parse --abbrev-ref HEAD)" != "$BRANCH" ]]; then
