@@ -6,6 +6,9 @@ use App\Models\FcmToken;
 
 class FcmTokenRepository extends BaseRepository
 {
+    /** Devices one user can be registered on for push. */
+    private const PER_USER = 10;
+
     public function __construct(FcmToken $model)
     {
         parent::__construct($model);
@@ -29,7 +32,15 @@ class FcmTokenRepository extends BaseRepository
             ? ['user_id' => $data['user_id'], 'imei' => $imei]
             : ['user_id' => $data['user_id'], 'token' => $data['token']];
 
-        return $this->model->updateOrCreate($keys, array_merge($data, ['imei' => $imei ?? '']));
+        $token = $this->model->updateOrCreate($keys, array_merge($data, ['imei' => $imei ?? '']));
+        // So that registering again counts as recent even when nothing changed.
+        $token->touch();
+
+        $keep = $this->model->where('user_id', $data['user_id'])
+            ->orderByDesc('updated_at')->orderByDesc('id')->limit(self::PER_USER)->pluck('id');
+        $this->model->where('user_id', $data['user_id'])->whereNotIn('id', $keep)->delete();
+
+        return $token;
     }
 
     public function getTokensByUserId($userId)

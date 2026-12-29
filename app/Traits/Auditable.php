@@ -100,6 +100,8 @@ trait Auditable
             'refresh_token',
             'avarewase_sub',
             'avarewase_avatar',
+            'card_pin',
+            'card_code',
         ];
 
         foreach ($sensitiveFields as $field) {

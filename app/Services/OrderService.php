@@ -50,6 +50,11 @@ class OrderService
                 throw new BusinessRuleException(__('messages.quantity_not_enough'));
             }
 
+            // Status and audience can have changed since validation too.
+            if (! Reward::availableTo($user)->whereKey($reward->id)->exists()) {
+                throw new BusinessRuleException(__('messages.redeem_not_available'));
+            }
+
             if ($user->points < $reward->points * $quantity) {
                 throw new BusinessRuleException(__('messages.points_not_enough'));
             }

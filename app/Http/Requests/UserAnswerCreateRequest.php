@@ -7,14 +7,26 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UserAnswerCreateRequest extends FormRequest
 {
+    /** Far more than a quiz holds. */
+    private const MAX_QUESTIONS = 200;
+
     public function rules(): array
     {
-        return [
+        $rules = [
             'quiz_id' => ['required', 'integer', 'exists:quizzes,id', new CanSolveQuizRule],
-            'questions' => 'required|array',
+            'questions' => 'required|array|max:'.self::MAX_QUESTIONS,
+        ];
+
+        // Each item costs several queries, so none are checked in an oversized list.
+        if (is_array($this->input('questions')) && count($this->input('questions')) > self::MAX_QUESTIONS) {
+            return $rules;
+        }
+
+        return $rules + [
             'questions.*.question_id' => [
                 'required',
                 'integer',
+                'distinct',
                 'exists:quiz_questions,id',
                 function ($attribute, $value, $fail) {
                     $quizId = $this->input('quiz_id');

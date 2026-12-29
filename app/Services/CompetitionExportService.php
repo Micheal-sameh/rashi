@@ -25,11 +25,11 @@ class CompetitionExportService
     ) {}
 
     /**
-     * Render the leaderboard PDF and queue the Excel export job.
+     * Render the leaderboard PDF and, if asked, queue the emailed Excel export.
      *
      * @return array{content: string, filename: string}
      */
-    public function exportLeaderboardPdf($competitionId, array $userIds = [], $groupId = null, ?int $serviceId = null): array
+    public function exportLeaderboardPdf($competitionId, array $userIds = [], $groupId = null, ?int $serviceId = null, bool $email = false): array
     {
         $data = $this->competitionService->getLeaderboardExportData($competitionId, $userIds, $groupId, $serviceId);
         $competition = $data['competition'];
@@ -44,7 +44,9 @@ class CompetitionExportService
         $mpdf = new Mpdf(['mode' => 'utf-8', 'format' => 'A4', 'default_font' => 'arial']);
         $mpdf->WriteHTML($html);
 
-        ProcessCompetitionLeaderboardExport::dispatch($competition->id, $data['userIds'], $groupId, $serviceId);
+        if ($email) {
+            ProcessCompetitionLeaderboardExport::dispatch($competition->id, $data['userIds'], $groupId, $serviceId);
+        }
 
         return [
             'content' => $mpdf->Output('', Destination::STRING_RETURN),

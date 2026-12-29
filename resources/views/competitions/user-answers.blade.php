@@ -4,9 +4,12 @@
     <div class="container-fluid px-4">
         <x-page-header icon="fa-users" :title="__('messages.competitions') . ': ' . $competition->name">
             <x-slot:actions>
-                <a href="{{ route('competitions.leaderboard.export', array_merge(['id' => $competition->id], request()->only(['user_ids', 'group_id', 'service_id']))) }}" class="btn btn-primary">
-                    <i class="fa fa-download me-1"></i> {{ __('messages.export_leaderboard_pdf') }}
-                </a>
+                <form method="POST" action="{{ route('competitions.leaderboard.send', array_merge(['id' => $competition->id], request()->only(['user_ids', 'group_id', 'service_id']))) }}" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-download me-1"></i> {{ __('messages.export_leaderboard_pdf') }}
+                    </button>
+                </form>
                 <x-back-button :href="route('competitions.index')" />
             </x-slot>
         </x-page-header>

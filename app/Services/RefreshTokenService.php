@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Exceptions\InvalidRefreshTokenException;
+use App\Models\FcmToken;
 use App\Models\RefreshToken;
 use App\Repositories\RefreshTokenRepository;
 use Illuminate\Support\Facades\DB;
@@ -100,7 +102,7 @@ class RefreshTokenService
      *
      * @return array{0: string, 1: \App\Models\User} [newPlainRefreshToken, user]
      *
-     * @throws \RuntimeException if the token is missing, revoked, or expired
+     * @throws InvalidRefreshTokenException if the token is missing, revoked, or expired
      */
     public function rotateByPlain(string $plain): array
     {
@@ -110,13 +112,18 @@ class RefreshTokenService
         $result = DB::transaction(function () use ($hashed) {
             $token = RefreshToken::where('token', $hashed)->lockForUpdate()->first();
 
-            if (! $token || $token->isExpired()) {
+            if (! $token) {
                 return null;
             }
 
+            // Before the expiry check: replaying an old token matters even after it ran out.
             if ($token->isRevoked()) {
                 $this->revokeFamily($token);
 
+                return null;
+            }
+
+            if ($token->isExpired()) {
                 return null;
             }
 
@@ -126,7 +133,7 @@ class RefreshTokenService
         });
 
         if ($result === null) {
-            throw new \RuntimeException('Invalid or expired refresh token');
+            throw new InvalidRefreshTokenException('Invalid or expired refresh token');
         }
 
         return $result;
@@ -141,9 +148,15 @@ class RefreshTokenService
         if ($token->family_id) {
             RefreshToken::where('family_id', $token->family_id)->delete();
         } else {
-            $token->delete();
+            // Its descendants cannot be told apart, so every login goes.
+            RefreshToken::where('user_id', $token->user_id)->delete();
         }
 
         $token->user?->tokens()->delete();
+
+        // Only this device: the apps register for push at sign-in, not on refresh.
+        if ($token->imei) {
+            FcmToken::where('user_id', $token->user_id)->where('imei', $token->imei)->delete();
+        }
     }
 }

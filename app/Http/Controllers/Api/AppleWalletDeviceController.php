@@ -14,6 +14,9 @@ use Illuminate\Http\Request;
  */
 class AppleWalletDeviceController extends BaseController
 {
+    /** Devices one member's pass can report being on. */
+    private const PER_USER = 10;
+
     public function __construct(protected AppleWalletService $appleWallet) {}
 
     public function register(Request $request, string $device, string $passType, string $serial)
@@ -25,6 +28,12 @@ class AppleWalletDeviceController extends BaseController
             ['user_id' => $user->id, 'device_library_identifier' => $device],
             ['push_token' => $data['pushToken']],
         );
+
+        $registration->touch();
+
+        $keep = AppleWalletRegistration::where('user_id', $user->id)
+            ->orderByDesc('updated_at')->orderByDesc('id')->limit(self::PER_USER)->pluck('id');
+        AppleWalletRegistration::where('user_id', $user->id)->whereNotIn('id', $keep)->delete();
 
         return response()->noContent($registration->wasRecentlyCreated ? 201 : 200);
     }

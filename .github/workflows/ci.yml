@@ -8,6 +8,9 @@ on:
   # Pushes to main run this through deploy.yml, which deploys only if it passes
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   tests:
     name: Lint and test
@@ -31,7 +34,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: "8.2"
           extensions: mbstring, exif, pcntl, bcmath, gd, zip, pdo_mysql

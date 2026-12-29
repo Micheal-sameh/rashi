@@ -81,7 +81,7 @@ class AvarewaseSsoController extends Controller
         // (OIDC prompt=login) instead of silently reusing its own session,
         // so logging out here actually stops the next person at this
         // browser from being signed straight back in.
-        if ($request->session()->pull(self::SESSION_FORCE_LOGIN_KEY)) {
+        if ($request->session()->get(self::SESSION_FORCE_LOGIN_KEY)) {
             $url .= '&'.http_build_query(['prompt' => 'login']);
         }
 
@@ -172,6 +172,8 @@ class AvarewaseSsoController extends Controller
 
         $request->session()->regenerate();
 
+        $request->session()->forget(self::SESSION_FORCE_LOGIN_KEY);
+
         AvarewaseUserAuthenticated::dispatch($user, $userInfo, $tokens);
 
         return redirect()->intended($user->panelHome())
@@ -201,6 +203,8 @@ class AvarewaseSsoController extends Controller
         Auth::guard('member')->login($user, $toWebApp);
 
         $request->session()->regenerate();
+
+        $request->session()->forget(self::SESSION_FORCE_LOGIN_KEY);
 
         AvarewaseUserAuthenticated::dispatch($user, $userInfo, $tokens);
 

@@ -10,8 +10,11 @@ use App\Models\Stage;
 use App\Models\User;
 use Avarewase\SsoClient\Contracts\ProvisionsAvarewaseUsers;
 use Avarewase\SsoClient\DataObjects\AvarewaseUserInfo;
+use finfo;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Spatie\Permission\Models\Role;
 use Throwable;
 
@@ -145,11 +148,37 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
         }
 
         try {
-            $user->addMediaFromUrl($pictureUrl)->toMediaCollection('profile_images');
+            $this->storeAvatar($user, $pictureUrl);
         } catch (Throwable) {
             // Network hiccups or an unreachable/invalid picture URL shouldn't
             // block login — avarewase_avatar above still has the raw URL.
         }
+    }
+
+    /** Larger pictures are dropped part way through the download. */
+    private const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
+
+    /** No redirects: only the first URL has been checked. */
+    private function storeAvatar(User $user, string $pictureUrl): void
+    {
+        $response = Http::withOptions([
+            'allow_redirects' => false,
+            'progress' => function ($total, $downloaded) {
+                if (max($total, $downloaded) > self::AVATAR_MAX_BYTES) {
+                    throw new RuntimeException('Picture too large.');
+                }
+            },
+        ])->timeout(10)->get($pictureUrl);
+
+        $body = $response->body();
+        $type = (new finfo(FILEINFO_MIME_TYPE))->buffer($body);
+        $extension = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'][$type] ?? null;
+
+        if ($response->status() !== 200 || strlen($body) > self::AVATAR_MAX_BYTES || $extension === null) {
+            return;
+        }
+
+        $user->addMediaFromString($body)->usingFileName("avatar.{$extension}")->toMediaCollection('profile_images');
     }
 
     /**

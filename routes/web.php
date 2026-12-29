@@ -176,6 +176,9 @@ Route::group(['middleware' => ['setlocale']], function () {
             Route::get('/{id}/quizzes-flowchart', [CompetitionController::class, 'quizzesFlowchart'])->name('competitions.quizzesFlowchart');
             Route::get('/{id}/user-answers', [CompetitionController::class, 'userAnswers'])->name('competitions.userAnswers');
             Route::get('/{id}/leaderboard/export', [CompetitionController::class, 'exportLeaderboard'])->name('competitions.leaderboard.export');
+            // Also emails the spreadsheet, so it needs the CSRF token a POST carries.
+            Route::post('/{id}/leaderboard/export', [CompetitionController::class, 'exportLeaderboard'])
+                ->middleware('throttle:5,1')->name('competitions.leaderboard.send');
             Route::get('/{id}/export', [CompetitionController::class, 'exportCompetition'])->name('competitions.export');
             // Route::post('/change-status', [CompetitionController::class, 'changeStatus'])->name('competitions.changeStatus');
             Route::post('/', [CompetitionController::class, 'store'])->name('competitions.store');
@@ -208,7 +211,7 @@ Route::group(['middleware' => ['setlocale']], function () {
         Route::prefix('settings')->group(function () {
             Route::get('/', [SettingController::class, 'index'])->name('settings.index');
             Route::put('/', [SettingController::class, 'update'])->name('settings.update');
-            Route::post('/delete-all-tokens', [SettingController::class, 'deleteAllTokens'])->name('settings.deleteAllTokens');
+            Route::post('/delete-all-tokens', [SettingController::class, 'deleteAllTokens'])->middleware('throttle:5,1')->name('settings.deleteAllTokens');
         });
 
         Route::prefix('services')->group(function () {

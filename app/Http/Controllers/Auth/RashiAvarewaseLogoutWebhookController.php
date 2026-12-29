@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Models\FcmToken;
 use App\Models\User;
 use App\Services\RefreshTokenService;
 use Avarewase\SsoClient\Contracts\ProvisionsAvarewaseUsers;
@@ -30,6 +31,8 @@ class RashiAvarewaseLogoutWebhookController extends AvarewaseLogoutWebhookContro
     protected function revokeSanctumTokens(Authenticatable $user): void
     {
         $this->refreshTokenService->revokeAllForUser($user->getAuthIdentifier());
+
+        FcmToken::where('user_id', $user->getAuthIdentifier())->delete();
 
         parent::revokeSanctumTokens($user);
     }

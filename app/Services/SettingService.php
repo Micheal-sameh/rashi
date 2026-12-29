@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\FcmToken;
 use App\Models\RefreshToken;
 use App\Models\Setting;
 use App\Models\User;
@@ -33,6 +34,7 @@ class SettingService
     {
         PersonalAccessToken::query()->delete();
         RefreshToken::query()->delete();
+        FcmToken::query()->delete();
 
         // "Remember me" cookies would otherwise sign people straight back in.
         User::query()->toBase()->whereNotNull('remember_token')->update(['remember_token' => null]);

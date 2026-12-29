@@ -123,7 +123,7 @@ class CompetitionController extends Controller
 
     public function exportLeaderboard($id)
     {
-        $pdf = $this->competitionExportService->exportLeaderboardPdf($id, request('user_ids', []), request('group_id'), request()->integer('service_id') ?: null);
+        $pdf = $this->competitionExportService->exportLeaderboardPdf($id, request('user_ids', []), request('group_id'), request()->integer('service_id') ?: null, email: request()->isMethod('post'));
 
         return response($pdf['content'], 200, [
             'Content-Type' => 'application/pdf',

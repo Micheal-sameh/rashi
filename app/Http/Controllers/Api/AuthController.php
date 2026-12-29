@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\InvalidRefreshTokenException;
 use App\Http\Requests\LogoutRequest;
 use App\Http\Requests\RefreshTokenRequest;
 use App\Services\FcmTokenService;
@@ -62,7 +63,7 @@ class AuthController extends BaseController
                 'token' => $token,
                 'refresh_token' => $refreshToken,
             ], 'token refreshed successfully');
-        } catch (\RuntimeException $e) {
+        } catch (InvalidRefreshTokenException $e) {
             return $this->apiErrorResponse($e->getMessage(), 401);
         }
     }

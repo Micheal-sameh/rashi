@@ -7,6 +7,7 @@ use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvi
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -43,6 +44,12 @@ class RouteServiceProvider extends ServiceProvider
             $value = $request->input($field);
             $value = is_string($value) ? $value : '';
             $identifier = $request->is('api/*') ? hash('sha256', $value) : strtolower($value);
+
+            // The database matches other spellings of a code too, so count per account.
+            // Accents, full-width letters and invisible characters all fold away.
+            if ($field === 'membership_code') {
+                $identifier = preg_replace('/[^a-z0-9]/', '', strtolower(Str::ascii($value)));
+            }
 
             // The caller chooses the identifier, so also cap each IP.
             [$scope, $perIp] = $request->is('api/*') ? ['api', 60] : ['web', 20];

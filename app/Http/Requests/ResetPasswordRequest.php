@@ -15,7 +15,7 @@ class ResetPasswordRequest extends FormRequest
     {
         return [
             'token' => 'required',
-            'email' => 'required|email:rfc,strict|exists:users,email',
+            'email' => 'required|email:rfc,strict',
             'password' => 'required|min:8|confirmed',
         ];
     }
@@ -26,7 +26,6 @@ class ResetPasswordRequest extends FormRequest
             'token.required' => 'Reset token is required.',
             'email.required' => 'Email address is required.',
             'email.email' => 'Please enter a valid email address.',
-            'email.exists' => 'No account found with this email address.',
             'password.required' => 'Password is required.',
             'password.min' => 'Password must be at least 8 characters long.',
             'password.confirmed' => 'Password confirmation does not match.',

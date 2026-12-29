@@ -19,9 +19,13 @@ class SwaggerBasicAuth
 
         $key = 'swagger-auth:'.$request->ip();
 
-        if (RateLimiter::tooManyAttempts($key, 5)) {
+        $failures = $key.':failures';
+
+        // The second count is taken before the check, to bound requests sent together.
+        // It is above 5 because one page load fetches several files at once.
+        if (RateLimiter::tooManyAttempts($failures, 5) || RateLimiter::hit($key, 60) > 20) {
             return response('Too Many Attempts', 429, [
-                'Retry-After' => RateLimiter::availableIn($key),
+                'Retry-After' => max(RateLimiter::availableIn($key), RateLimiter::availableIn($failures)),
             ]);
         }
 
@@ -30,11 +34,12 @@ class SwaggerBasicAuth
 
         if ($validUser && $validPassword && $userOk && $passwordOk) {
             RateLimiter::clear($key);
+            RateLimiter::clear($failures);
 
             return $next($request);
         }
 
-        RateLimiter::hit($key, 60);
+        RateLimiter::hit($failures, 60);
 
         return response('Unauthorized', 401, [
             'WWW-Authenticate' => 'Basic realm="Swagger Documentation"',
