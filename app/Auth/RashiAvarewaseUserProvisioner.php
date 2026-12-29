@@ -39,15 +39,21 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
         // Fallback matches only ever claim accounts not yet linked to an SSO
         // identity: an already-linked account must never be re-linked to a
         // different `sub`, or whoever controls that sub takes it over.
+        // Neither fallback claims an admin or reward agent account: an operator
+        // links those with `php artisan sso:link`.
         if (! $user && $userInfo->membershipCode) {
-            $user = User::query()
+            $candidate = User::query()
                 ->whereNull('avarewase_sub')
                 ->where('membership_code', $userInfo->membershipCode)
                 ->first();
+
+            if ($candidate && ! $candidate->hasRole(User::PANEL_ROLES)) {
+                $user = $candidate;
+            }
         }
 
-        // Email is only trusted once the SSO has verified it, never for
-        // admin or reward agent accounts, and never against a conflicting membership_code.
+        // Email is only trusted once the SSO has verified it, and never
+        // against a conflicting membership_code.
         if (! $user && $userInfo->email && $userInfo->emailVerified) {
             $candidate = User::query()
                 ->whereNull('avarewase_sub')
@@ -93,7 +99,7 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
 
             if (User::query()->where('membership_code', $userInfo->membershipCode)->exists()) {
                 throw new SsoProvisioningException(
-                    'Avarewase SSO login\'s membership_code belongs to a rashi account already linked to a different SSO identity.'
+                    'Avarewase SSO login\'s membership_code belongs to a rashi account that is linked to a different SSO identity, or to a staff account that an administrator has to link.'
                 );
             }
 

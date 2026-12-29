@@ -2,12 +2,16 @@
 
 namespace App\Providers;
 
+use App\Auth\MemberSession;
 use App\Auth\RashiAvarewaseUserProvisioner;
 use App\Http\Controllers\Auth\RashiAvarewaseLogoutWebhookController;
+use App\Models\User;
 use App\View\Composers\SidebarComposer;
 use Avarewase\SsoClient\Contracts\ProvisionsAvarewaseUsers;
 use Avarewase\SsoClient\Http\Controllers\AvarewaseLogoutWebhookController;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -28,6 +32,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Every member sign-in, also from the remember cookie, notes the version it started at.
+        Event::listen(function (Login $event) {
+            if ($event->guard === 'member' && $event->user instanceof User && request()->hasSession()) {
+                MemberSession::record(request()->session(), $event->user);
+            }
+        });
+
         // Force HTTPS
         if (config('app.env') !== 'local') {
             URL::forceScheme('https');

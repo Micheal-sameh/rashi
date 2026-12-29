@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Models\User;
 use App\Services\RefreshTokenService;
 use Avarewase\SsoClient\Contracts\ProvisionsAvarewaseUsers;
 use Avarewase\SsoClient\Http\Controllers\AvarewaseLogoutWebhookController;
@@ -31,5 +32,16 @@ class RashiAvarewaseLogoutWebhookController extends AvarewaseLogoutWebhookContro
         $this->refreshTokenService->revokeAllForUser($user->getAuthIdentifier());
 
         parent::revokeSanctumTokens($user);
+    }
+
+    /**
+     * The package finds sessions by `user_id`, which is empty for some member
+     * sessions. Raising the version ends every one of them on its next request.
+     */
+    protected function invalidateLocalSession(Authenticatable $user): void
+    {
+        parent::invalidateLocalSession($user);
+
+        User::whereKey($user->getAuthIdentifier())->increment('session_version');
     }
 }
