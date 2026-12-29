@@ -84,58 +84,7 @@
                                 @endif
                             </td>
                             <td class="text-center">
-                                <div class="btn-group" role="group">
-                                    <a href="{{ route('competitions.edit', $competition->id) }}"
-                                        class="btn btn-sm btn-outline-primary"
-                                        title="{{ __('messages.edit') }}">
-                                        <i class="fa fa-edit"></i>
-                                    </a>
-                                    <a href="{{ route('competitions.export', $competition->id) }}"
-                                        class="btn btn-sm btn-outline-info"
-                                        title="{{ __('messages.export_competition') }}">
-                                        <i class="fa fa-download"></i>
-                                    </a>
-                                    <a href="{{ route('competitions.quizzesFlowchart', $competition->id) }}"
-                                        class="btn btn-sm btn-outline-primary"
-                                        title="{{ __('messages.quiz_flowchart_report') }}">
-                                        <i class="fa fa-project-diagram"></i>
-                                    </a>
-                                    <button type="button" class="btn btn-sm btn-outline-success"
-                                        title="{{ __('messages.upload_quizzes') }}"
-                                        onclick="openUploadModal({{ $competition->id }}, @js($competition->name))">
-                                        <i class="fa fa-file-excel"></i>
-                                    </button>
-                                    <a href="{{ route('competitions.userAnswers', $competition->id) }}"
-                                        class="btn btn-sm btn-outline-info"
-                                        title="{{ __('messages.user_answers') }}">
-                                        <i class="fa fa-users"></i>
-                                    </a>
-                                    <form action="{{ route('competitions.setActive', $competition->id) }}"
-                                        method="POST" class="d-inline">
-                                        @csrf
-                                        @method('put')
-                                        <button type="submit" class="btn btn-sm btn-outline-success"
-                                            data-confirm="{{ __('messages.confirm_set_active_competition', ['name' => $competition->name]) }}"
-                                            data-confirm-label="{{ __('messages.set_active') }}"
-                                            data-confirm-style="btn-success"
-                                            title="{{ __('messages.set_active') }}">
-                                            <i class="fa fa-play"></i>
-                                        </button>
-                                    </form>
-                                    <form action="{{ route('competitions.cancel', $competition->id) }}"
-                                        method="POST" class="d-inline">
-                                        @csrf
-                                        @method('put')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger"
-                                            data-confirm="{{ __('messages.confirm_cancel_competition', ['name' => $competition->name]) }}"
-                                            data-confirm-title="{{ __('messages.cancel_competition') }}"
-                                            data-confirm-label="{{ __('messages.cancel_competition') }}"
-                                            data-confirm-dismiss="{{ __('messages.back') }}"
-                                            title="{{ __('messages.cancel_competition') }}">
-                                            <i class="fa fa-ban"></i>
-                                        </button>
-                                    </form>
-                                </div>
+                                @include('competitions._actions')
                             </td>
                         </tr>
                     @endforeach
@@ -199,24 +148,7 @@
                             </p>
                         </div>
 
-                        <div class="d-flex flex-wrap gap-2">
-                            <a href="{{ route('competitions.edit', $competition->id) }}"
-                                class="btn btn-sm btn-outline-primary">
-                                <i class="fa fa-edit me-1"></i>{{ __('messages.edit') }}
-                            </a>
-                            <button type="button" class="btn btn-sm btn-outline-success"
-                                onclick="openUploadModal({{ $competition->id }}, @js($competition->name))">
-                                <i class="fa fa-file-excel me-1"></i>{{ __('messages.upload') }}
-                            </button>
-                            <a href="{{ route('competitions.quizzesFlowchart', $competition->id) }}"
-                                class="btn btn-sm btn-outline-primary">
-                                <i class="fa fa-project-diagram me-1"></i>{{ __('messages.report') }}
-                            </a>
-                            <a href="{{ route('competitions.userAnswers', $competition->id) }}"
-                                class="btn btn-sm btn-outline-info">
-                                <i class="fa fa-users me-1"></i>{{ __('messages.answers') }}
-                            </a>
-                        </div>
+                        @include('competitions._actions')
                     </x-card>
                 @endforeach
 

@@ -178,6 +178,8 @@ return [
     'membership_code_placeholder' => 'e.g. 10023',
     'sign_in' => 'Sign in',
     'menu' => 'Menu',
+    'collapse_sidebar' => 'Collapse sidebar',
+    'expand_sidebar' => 'Expand sidebar',
     'here' => 'here',
     'please contact Ava Rewase Church Admins' => 'Please contact Ava Rewase Church Admins',
     'competition_activated' => 'Competition activated',
