@@ -3,7 +3,7 @@
 .sidebar {
     position: fixed;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     width: var(--sidebar-width);
     height: 100vh;
     background: var(--sidebar-bg);
@@ -23,11 +23,6 @@
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: thin;
-}
-
-[dir="rtl"] .sidebar {
-    left: auto;
-    right: 0;
 }
 
 .sidebar .brand {
@@ -165,11 +160,6 @@
     transition: background .2s ease, color .2s ease;
 }
 
-/* Section icons add noise next to the per-link icons */
-.nav-section-toggle > i:first-child {
-    display: none;
-}
-
 .nav-section-toggle:hover {
     background: var(--color-surface-container-high);
     color: var(--color-on-surface-variant);
@@ -212,6 +202,102 @@
     padding: 0 0 6px;
 }
 
+/* ---- Light and compact: green marks only the current page ---- */
+.sidebar .brand {
+    padding: 11px 14px;
+}
+
+.sidebar .brand img,
+.sidebar .brand-logo-fallback {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+}
+
+.sidebar .nav-sections {
+    padding: 4px 10px 12px;
+}
+
+.sidebar .nav-section + .nav-section {
+    margin-top: 2px;
+}
+
+.sidebar .nav-section-toggle {
+    padding: 7px 8px 3px;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+/* Arabic lines are taller; take the difference out of the section titles. */
+[dir="rtl"] .sidebar .nav-section-toggle {
+    padding-top: 5px;
+}
+
+.sidebar .nav-section-toggle:hover {
+    background: transparent;
+    color: var(--color-primary);
+}
+
+.sidebar nav a {
+    gap: 9px;
+    margin: 0;
+    padding: 2px 6px;
+    border-radius: 0.6rem;
+    font-size: 0.84rem;
+    color: var(--color-on-surface);
+}
+
+/* Each icon sits in its own small tile. */
+.sidebar nav a > i {
+    display: flex;
+    flex: 0 0 24px;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 0.45rem;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 0.75rem;
+}
+
+.sidebar nav a.active,
+.sidebar nav a.active:hover {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    box-shadow: 0 4px 10px rgba(16, 48, 20, 0.2);
+}
+
+.sidebar nav a.active > i {
+    background: rgba(255, 255, 255, 0.22);
+    color: inherit;
+}
+
+.sidebar nav a.active:focus-visible {
+    outline-color: var(--color-on-primary);
+    outline-offset: -3px;
+}
+
+.sidebar .nav-label .badge {
+    min-width: 1.4rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 2rem;
+    text-align: center;
+}
+
+/* !important twice over: ui.css and Bootstrap colour these badges that way. */
+.sidebar nav a.active .nav-label .badge {
+    background: #fff !important;
+    color: #15501b !important;
+}
+
+/* Fingers need taller rows than a mouse does. */
+@media (pointer: coarse) {
+    .sidebar nav a {
+        padding-block: 7px;
+    }
+}
+
 /* Mobile Header */
 .mobile-header {
     display: none;
@@ -244,7 +330,10 @@
 }
 
 @media (max-width: 991px) {
+    /* The drawer opens below the fixed header instead of underneath it. */
     .sidebar {
+        top: var(--mobile-header-height);
+        height: calc(100dvh - var(--mobile-header-height));
         transform: translateX(-100%);
     }
 
