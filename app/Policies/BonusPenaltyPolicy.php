@@ -8,6 +8,14 @@ use App\Models\User;
 class BonusPenaltyPolicy
 {
     /**
+     * Only admins may file a request, as on the dashboard.
+     */
+    public function create(User $user): bool
+    {
+        return $user->hasRole('admin');
+    }
+
+    /**
      * Only admins may list every user's bonus/penalties at once.
      */
     public function viewAny(User $user): bool
