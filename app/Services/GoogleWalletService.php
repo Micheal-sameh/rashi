@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Setting;
 use App\Models\User;
 use Firebase\JWT\JWT;
 use Illuminate\Http\Client\PendingRequest;
@@ -77,7 +78,8 @@ class GoogleWalletService
             'subheader' => $text($user->name),
             'header' => $text("⭐ {$tayo} طايو"),
             // A servant scans this and enters the code on the redeem page.
-            'barcode' => ['type' => 'QR_CODE', 'value' => $user->cardCode()],
+            // Null takes the code off a card that is already saved.
+            'barcode' => Setting::cardQrVisible() ? ['type' => 'QR_CODE', 'value' => $user->cardCode()] : null,
             'logo' => $image('wallet/logo.png'),
             'heroImage' => $image('wallet/banner.png'),
             'hexBackgroundColor' => '#c8553d',
@@ -99,7 +101,7 @@ class GoogleWalletService
             $class->throw();
         }
 
-        $api->post(self::API_URL.'/genericObject', $object)->throw();
+        $api->post(self::API_URL.'/genericObject', array_filter($object))->throw();
 
         return false;
     }
@@ -109,8 +111,10 @@ class GoogleWalletService
     {
         // A patch keeps whatever it leaves out, so the old text under the QR code is
         // cleared with null.
-        $cleared = ['barcode' => ['alternateText' => null]];
-        $response = $api->patch(self::API_URL."/genericObject/{$object['id']}", array_replace_recursive($object, $cleared));
+        if ($object['barcode']) {
+            $object['barcode']['alternateText'] = null;
+        }
+        $response = $api->patch(self::API_URL."/genericObject/{$object['id']}", $object);
 
         return $response->status() === 404 ? null : $response->throw();
     }

@@ -52,6 +52,8 @@ class SettingValidatorRule implements ValidationRule
                     },
                 ],
 
+                'card_qr' => ['required', 'in:0,1'],
+
                 default => [],
             };
 

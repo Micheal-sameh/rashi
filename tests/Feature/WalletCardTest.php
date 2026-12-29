@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\SyncGoogleWalletCard;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\AppleWalletService;
 use Firebase\JWT\JWT;
@@ -207,6 +208,43 @@ class WalletCardTest extends TestCase
         $this->artisan('wallet:sync')->expectsOutput('Updated 1 cards, 0 failed.')->assertSuccessful();
 
         Http::assertNotSent(fn ($request) => $request->method() === 'POST' && str_contains($request->url(), 'walletobjects'));
+    }
+
+    public function test_the_card_qr_setting_hides_and_brings_back_the_code(): void
+    {
+        $this->configureGoogle();
+        Http::fake(fn () => Http::response(['access_token' => 'token']));
+        $user = User::factory()->create();
+        $code = $user->cardCode();
+        $setting = Setting::where('name', 'card_qr')->firstOrFail();
+        Sanctum::actingAs($user);
+        $this->postJson('/api/wallet/qr', ['pin' => '1234'])->assertOk();
+
+        $setting->update(['value' => '0']);
+
+        Http::assertSent(fn ($request) => $request->method() === 'PATCH'
+            && array_key_exists('barcode', $request->data()) && $request['barcode'] === null);
+        $this->postJson('/api/wallet/qr', ['pin' => '1234'])->assertOk()->assertJsonPath('data.qr_svg', null);
+        $this->postJson('/api/wallet/qr', ['pin' => '9999'])->assertStatus(422);
+        $this->assertArrayNotHasKey('barcodes', app(AppleWalletService::class)->passData($user));
+
+        $setting->update(['value' => '1']);
+
+        Http::assertSent(fn ($request) => $request->method() === 'PATCH'
+            && ($request['barcode']['value'] ?? null) === $code);
+        $this->assertStringContainsString('<svg', $this->postJson('/api/wallet/qr', ['pin' => '1234'])->json('data.qr_svg'));
+    }
+
+    public function test_an_admin_switches_the_card_qr_on_the_settings_page(): void
+    {
+        $admin = $this->makeAdmin();
+        $setting = Setting::where('name', 'card_qr')->firstOrFail();
+        $this->actingAs($admin, 'web')->get('/admin/settings')->assertOk()->assertSee('name="settings['.$setting->id.'][value]"', false);
+
+        $this->put('/admin/settings', ['settings' => [$setting->id => ['value' => 'no']]])->assertSessionHasErrors();
+        $this->put('/admin/settings', ['settings' => [$setting->id => ['value' => '0']]])->assertSessionHasNoErrors();
+
+        $this->assertFalse(Setting::cardQrVisible());
     }
 
     private function configureGoogle(): void

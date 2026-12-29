@@ -23,7 +23,7 @@
                             <!-- Setting Header -->
                             <div class="mb-3">
                                 <h6 class="rs-title-lg text-capitalize mb-1">
-                                    {{ str_replace('_', ' ', $setting->name) }}
+                                    {{ $setting->name === 'card_qr' ? __('messages.card_qr') : str_replace('_', ' ', $setting->name) }}
                                 </h6>
                                 <span class="badge bg-light text-dark border">{{ $setting->type }}</span>
                             </div>
@@ -52,6 +52,12 @@
                                             @endif
                                         </div>
                                     @endif
+                                @elseif ($setting->type === 'boolean')
+                                    <select name="settings[{{ $setting->id }}][value]" class="form-select"
+                                        aria-label="{{ __('messages.card_qr') }}">
+                                        <option value="1" @selected($setting->value !== '0')>{{ __('messages.card_qr_show') }}</option>
+                                        <option value="0" @selected($setting->value === '0')>{{ __('messages.card_qr_hide') }}</option>
+                                    </select>
                                 @else
                                     <input type="text" name="settings[{{ $setting->id }}][value]"
                                         value="{{ $setting->value }}" class="form-control">
