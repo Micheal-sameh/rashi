@@ -31,7 +31,7 @@ class MemberCardWebTest extends TestCase
     public function test_sso_login_from_the_member_page_signs_in_a_member_only(): void
     {
         $user = User::factory()->create(['membership_code' => 'E1C1F9NR1']);
-        $user->forceFill(['score' => 340])->save();
+        $user->forceFill(['score' => 340, 'points' => 25])->save();
 
         $this->mock(AvarewaseClient::class, function ($mock) {
             $mock->shouldReceive('exchangeCodeForTokens')->andReturn(new AvarewaseTokens('access', null, 'Bearer', 3600));
@@ -49,7 +49,7 @@ class MemberCardWebTest extends TestCase
 
         $this->assertTrue(Auth::guard('member')->check());
         $this->assertFalse(Auth::guard('web')->check());
-        $this->get('/me/card')->assertOk()->assertSee('مينا')->assertSee('340 نقطة');
+        $this->get('/me/card')->assertOk()->assertSee('مينا')->assertSee('25 طايو');
     }
 
     public function test_a_member_session_opens_no_admin_page_even_for_an_admin_account(): void

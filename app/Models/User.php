@@ -4,6 +4,8 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Events\UserPointsUpdated;
+use App\Jobs\SyncGoogleWalletCard;
+use App\Services\GoogleWalletService;
 use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -195,6 +197,11 @@ class User extends Authenticatable implements HasMedia
             if ($user->wasChanged(['points', 'score'])) {
                 Cache::forget('auth_user_'.$user->id);
                 UserPointsUpdated::dispatch($user->id);
+            }
+
+            // The saved wallet card shows طايو. After commit: a rolled back change must not reach it.
+            if ($user->wasChanged('points') && app(GoogleWalletService::class)->isConfigured()) {
+                SyncGoogleWalletCard::dispatch($user->id)->afterCommit();
             }
         });
     }

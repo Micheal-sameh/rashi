@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use Firebase\JWT\JWT;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 class GoogleWalletService
@@ -48,6 +49,17 @@ class GoogleWalletService
         return ['url' => 'https://pay.google.com/gp/v/save/'.$jwt, 'added' => $added];
     }
 
+    /** Brings an existing card up to date. Returns false if the member has no card. */
+    public function refresh(User $user): bool
+    {
+        // Members without a card code never had a card made; no need to ask Google.
+        if (! $user->card_code) {
+            return false;
+        }
+
+        return $this->patch($this->api($this->serviceAccount()), $this->object($user)) !== null;
+    }
+
     public function object(User $user): array
     {
         $issuer = config('wallet.google.issuer_id');
@@ -77,14 +89,7 @@ class GoogleWalletService
     {
         $api = $this->api($key);
 
-        // A patch keeps whatever it leaves out, so the old text under the QR code is
-        // cleared with null.
-        $cleared = ['barcode' => ['alternateText' => null]];
-        $response = $api->patch(self::API_URL."/genericObject/{$object['id']}", array_replace_recursive($object, $cleared));
-
-        if ($response->status() !== 404) {
-            $response->throw();
-
+        if ($response = $this->patch($api, $object)) {
             return (bool) $response->json('hasUsers');
         }
 
@@ -97,6 +102,17 @@ class GoogleWalletService
         $api->post(self::API_URL.'/genericObject', $object)->throw();
 
         return false;
+    }
+
+    /** Null when Google has no card with this id. */
+    private function patch(PendingRequest $api, array $object): ?Response
+    {
+        // A patch keeps whatever it leaves out, so the old text under the QR code is
+        // cleared with null.
+        $cleared = ['barcode' => ['alternateText' => null]];
+        $response = $api->patch(self::API_URL."/genericObject/{$object['id']}", array_replace_recursive($object, $cleared));
+
+        return $response->status() === 404 ? null : $response->throw();
     }
 
     private function api(array $key): PendingRequest
