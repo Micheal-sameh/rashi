@@ -152,7 +152,7 @@ class BonusPenaltyService
                 'type' => BonusPenaltyType::WELCOME_BONUS,
                 'reason' => __('messages.Welcome points'),
                 'status' => BonusPenaltyStatus::APPLIED,
-                'created_by' => User::role('admin')->orderBy('id')->value('id') ?? $user->id,
+                'created_by' => User::whereHas('roles', fn ($q) => $q->where('name', 'admin'))->orderBy('id')->value('id') ?? $user->id,
             ]);
 
             $this->processPoints($bonusPenalty);
