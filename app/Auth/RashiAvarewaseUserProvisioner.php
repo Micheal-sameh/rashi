@@ -8,6 +8,7 @@ use App\Models\Group;
 use App\Models\Service;
 use App\Models\Stage;
 use App\Models\User;
+use App\Services\BonusPenaltyService;
 use Avarewase\SsoClient\Contracts\ProvisionsAvarewaseUsers;
 use Avarewase\SsoClient\DataObjects\AvarewaseUserInfo;
 use finfo;
@@ -110,6 +111,8 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
                 'membership_code' => $userInfo->membershipCode,
                 'password' => Str::random(40),
             ]);
+
+            $this->awardWelcomeBonus($user);
         }
 
         if ($user->roles->isEmpty()) {
@@ -124,6 +127,21 @@ class RashiAvarewaseUserProvisioner implements ProvisionsAvarewaseUsers
         }
 
         return $user;
+    }
+
+    /**
+     * A new member starts with points. A failure here must not block the sign-in.
+     */
+    protected function awardWelcomeBonus(User $user): void
+    {
+        try {
+            app(BonusPenaltyService::class)->welcomeBonus($user);
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        // The points changed in the database, not on this object.
+        $user->refresh();
     }
 
     /**

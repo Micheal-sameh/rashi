@@ -128,7 +128,7 @@ class FamilyService
                 'date' => $o->created_at,
             ]),
             'last_bonus' => $this->indexByUser(
-                $bonusPenaltyData->where('type', BonusPenaltyType::BONUS),
+                $bonusPenaltyData->whereIn('type', [BonusPenaltyType::BONUS, BonusPenaltyType::WELCOME_BONUS])->sortBy('created_at'),
                 fn ($b) => ['value' => $b->points, 'date' => $b->created_at]
             ),
             'last_penalty' => $this->indexByUser(
@@ -221,7 +221,7 @@ class FamilyService
                 FROM bonuses_penalties
                 WHERE user_id IN ({$in})
                   AND status = ?
-                  AND type IN (?, ?)
+                  AND type IN (?, ?, ?)
             )
             SELECT user_id, points, created_at, type
             FROM ranked_bp
@@ -231,6 +231,7 @@ class FamilyService
             BonusPenaltyStatus::APPLIED,
             BonusPenaltyType::BONUS,
             BonusPenaltyType::PENALTY,
+            BonusPenaltyType::WELCOME_BONUS,
         ]);
     }
 

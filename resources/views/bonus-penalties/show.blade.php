@@ -17,7 +17,7 @@
 
                 <!-- Type -->
                 <x-form-field col="col-md-6" label-class="form-label d-block" :label="__('messages.type')">
-                    <span class="badge {{ $bonusPenalty->type == \App\Enums\BonusPenaltyType::BONUS ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
+                    <span class="badge {{ $bonusPenalty->type != \App\Enums\BonusPenaltyType::PENALTY ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
                         {{ \App\Enums\BonusPenaltyType::getStringValue($bonusPenalty->type) }}
                     </span>
                 </x-form-field>
