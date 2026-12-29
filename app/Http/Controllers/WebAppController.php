@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Auth\MemberSession;
 use App\Http\Controllers\Auth\AvarewaseSsoController;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -119,6 +120,11 @@ class WebAppController extends Controller
      */
     protected function remember(Request $request, User $user): bool
     {
+        // Checked first, so a revoked session is never recorded as a new account.
+        if (! MemberSession::isCurrent($request->session(), $user)) {
+            return false;
+        }
+
         $accounts = $request->session()->get(self::ACCOUNTS_KEY, []);
         $accounts[$user->id] ??= $this->fingerprint($user);
         $request->session()->put(self::ACCOUNTS_KEY, $accounts);
@@ -133,6 +139,7 @@ class WebAppController extends Controller
     protected function dropRevoked(Request $request): ?User
     {
         $accounts = $this->accounts($request);
+        unset($accounts[Auth::guard('member')->id()]);
 
         if (! $next = array_key_first($accounts)) {
             $this->endSession($request);
