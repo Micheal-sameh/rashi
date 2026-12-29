@@ -1,9 +1,9 @@
 /* The dashboard's look: green banner, floating panels, soft rounded cards.
    Loaded after app.css, ui.css and theme.css so it has the last word. */
 :root {
-    --design-radius: 1.1rem;
-    --design-shadow: 0 6px 22px rgba(16, 48, 20, 0.07);
-    --design-lift: 0 12px 30px rgba(16, 48, 20, 0.13);
+    --design-radius: 0.6rem;
+    --design-shadow: 0 1px 4px rgba(16, 48, 20, 0.07);
+    --design-lift: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 :root[data-theme="dark"] {
@@ -24,34 +24,10 @@
     overflow: hidden;
     width: 100%;
     margin-bottom: 1.5rem;
-    padding: 1.6rem 1.75rem;
-    border-radius: 1.25rem;
-    background: linear-gradient(120deg, #123f17 0%, #2e7d32 55%, #4a9a52 100%);
+    padding: 1.1rem 1.5rem;
+    border-radius: 0.75rem;
+    background: #1b5e20;
     color: #fff;
-}
-
-/* Two soft circles, only for depth. */
-.rs-page-header::before,
-.rs-page-header::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.07);
-}
-
-.rs-page-header::before {
-    width: 18rem;
-    height: 18rem;
-    top: -10rem;
-    inset-inline-end: -4rem;
-}
-
-.rs-page-header::after {
-    width: 11rem;
-    height: 11rem;
-    bottom: -7rem;
-    inset-inline-end: 12rem;
 }
 
 .rs-page-header-top {
@@ -63,16 +39,16 @@
 }
 
 .rs-page-header .rs-page-icon {
-    width: 54px;
-    height: 54px;
-    border-radius: 1rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 0.6rem;
     background: rgba(255, 255, 255, 0.16);
     color: #fff;
-    font-size: 1.35rem;
+    font-size: 1rem;
 }
 
 .rs-page-header .rs-headline-lg {
-    font-size: 1.75rem;
+    font-size: 1.35rem;
     font-weight: 700;
     color: #fff;
     overflow-wrap: anywhere;
@@ -81,6 +57,10 @@
 .rs-page-header .rs-body-lg {
     color: rgba(255, 255, 255, 0.85);
     font-size: 0.9rem;
+}
+
+.rs-page-header .rs-page-header-actions {
+    margin-inline-start: auto;
 }
 
 .rs-page-header .rs-page-header-actions .btn {
@@ -151,7 +131,7 @@
 .rs-page-header:has(+ form[method="get" i]),
 .rs-page-header:has(+ .row > * > .rs-stat-card) {
     margin-bottom: 0;
-    padding-bottom: 3.5rem;
+    padding-bottom: 3rem;
 }
 
 .rs-page-header + .card:has(form[method="get" i]),
@@ -159,7 +139,7 @@
 .rs-page-header + .row:has(> * > .rs-stat-card) {
     position: relative;
     z-index: 2;
-    margin-top: -2.25rem;
+    margin-top: -2rem;
     margin-bottom: 1.25rem;
 }
 
@@ -171,7 +151,7 @@
 .rs-page-header + form[method="get" i] {
     margin-inline: 1.25rem;
     border: 1px solid var(--color-border);
-    border-radius: 1rem;
+    border-radius: 0.6rem;
     background: var(--color-surface-container-lowest);
     box-shadow: var(--design-lift);
 }
@@ -237,7 +217,7 @@
 }
 
 .content-wrapper .table tbody td {
-    padding-block: 0.8rem;
+    padding-block: 0.55rem;
 }
 
 .content-wrapper table.table-hover tbody tr:hover {

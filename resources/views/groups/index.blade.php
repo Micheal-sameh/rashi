@@ -39,9 +39,11 @@
                             </span>
                         </td>
                         <td>
-                            <span class="badge bg-primary-subtle text-primary">
-                                {{ $group->abbreviation }}
-                            </span>
+                            @if ($group->abbreviation)
+                                <span class="badge bg-primary-subtle text-primary">{{ $group->abbreviation }}</span>
+                            @else
+                                —
+                            @endif
                         </td>
                         <td class="text-center">
                             <a href="{{ route('groups.usersedit', $group->id) }}"
