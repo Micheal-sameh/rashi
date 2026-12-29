@@ -168,7 +168,10 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE', env('APP_ENV', 'production') === 'production'),
+    // An empty value counts as unset, so a copied example file keeps the default.
+    'secure' => in_array(env('SESSION_SECURE_COOKIE'), [null, ''], true)
+        ? env('APP_ENV', 'production') === 'production'
+        : env('SESSION_SECURE_COOKIE'),
 
     /*
     |--------------------------------------------------------------------------

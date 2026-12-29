@@ -12,6 +12,8 @@ use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -66,6 +68,16 @@ class WalletController extends BaseController
      * and only for their card PIN. The first PIN sent becomes theirs.
      */
     public function qr(CardPinRequest $request)
+    {
+        // One guess at a time: the file cache cannot count parallel ones.
+        try {
+            return Cache::lock('card-pin-lock:'.auth()->id(), 10)->block(5, fn () => $this->checkPin($request));
+        } catch (LockTimeoutException) {
+            return $this->apiErrorResponse(__('messages.card_pin_locked', ['minutes' => 1]), 429);
+        }
+    }
+
+    private function checkPin(CardPinRequest $request)
     {
         $user = User::findOrFail(auth()->id());
         $attempts = "card-pin:{$user->id}";

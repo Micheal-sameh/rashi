@@ -6,7 +6,7 @@
         <!-- Page Header -->
         <x-page-header icon="fa-cogs" :title="__('messages.Application Settings')" :subtitle="__('messages.settings')">
             <x-slot:actions>
-                <x-back-button :href="url()->previous()" />
+                <x-back-button :href="route('competitions.index')" />
             </x-slot:actions>
         </x-page-header>
 

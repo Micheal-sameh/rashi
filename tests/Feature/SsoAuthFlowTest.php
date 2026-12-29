@@ -361,10 +361,15 @@ class SsoAuthFlowTest extends TestCase
         parse_str((string) parse_url($first, PHP_URL_QUERY), $query);
         $this->assertSame('login', $query['prompt'] ?? null);
 
-        // Only the first login after a logout is forced.
+        // Giving up on that attempt does not lift it.
         $second = $this->get(route('avarewase.login'))->headers->get('Location');
         parse_str((string) parse_url($second, PHP_URL_QUERY), $query);
-        $this->assertArrayNotHasKey('prompt', $query);
+        $this->assertSame('login', $query['prompt'] ?? null);
+
+        // A sign-in that succeeds does.
+        $admin = $this->makeAdmin(['avarewase_sub' => 'admin-sub']);
+        $this->fakeSsoCallback($this->userInfo(['sub' => 'admin-sub', 'membership_code' => $admin->membership_code]));
+        $this->callbackWithState()->assertRedirect()->assertSessionMissing('avarewase_sso.force_login');
     }
 
     public function test_check_config_flags_a_missing_webhook_secret_and_non_database_sessions(): void

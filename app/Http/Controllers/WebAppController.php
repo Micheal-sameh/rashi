@@ -98,6 +98,9 @@ class WebAppController extends Controller
         unset($accounts[$id]);
         $request->session()->put(self::ACCOUNTS_KEY, $accounts);
 
+        // Otherwise the SSO's own session signs the removed account straight back in.
+        AvarewaseSsoController::requireFreshSsoLogin($request);
+
         if ($id !== $current->id) {
             return response()->json(['signed_in' => true]);
         }
@@ -109,7 +112,6 @@ class WebAppController extends Controller
         }
 
         $this->endSession($request);
-        AvarewaseSsoController::requireFreshSsoLogin($request);
 
         return response()->json(['signed_in' => false]);
     }
@@ -158,7 +160,8 @@ class WebAppController extends Controller
         // Not invalidate(): an admin may be logged in on the same browser.
         Auth::guard('member')->logoutCurrentDevice();
         $request->session()->forget(self::ACCOUNTS_KEY);
-        $request->session()->regenerate();
+        // true: the old session record would otherwise stay signed in.
+        $request->session()->regenerate(true);
     }
 
     protected function signIn(Request $request, int $id): void

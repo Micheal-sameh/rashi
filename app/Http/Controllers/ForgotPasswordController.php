@@ -26,7 +26,9 @@ class ForgotPasswordController extends Controller
      */
     public function sendResetLinkEmail(ForgotPasswordRequest $request)
     {
-        Password::sendResetLink($request->only('email'));
+        // Sent after the response, so its timing does not show whether the account exists.
+        $credentials = $request->only('email');
+        dispatch(fn () => Password::sendResetLink($credentials))->afterResponse();
 
         \Log::info('Password reset link requested', [
             'email_hash' => hash('sha256', strtolower($request->email)),

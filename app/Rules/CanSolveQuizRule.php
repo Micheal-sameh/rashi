@@ -33,6 +33,12 @@ class CanSolveQuizRule implements ValidationRule
             return;
         }
 
+        if (Carbon::parse($quiz->date)->startOfDay()->gt(today())) {
+            $fail(__('messages.this_quiz_is_no_longer_available_to_solve'));
+
+            return;
+        }
+
         // Points only come from running competitions the user takes part in
         // (same scoping as the API competition listing).
         $competition = $quiz->competition;

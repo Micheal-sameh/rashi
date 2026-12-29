@@ -24,7 +24,8 @@ class CompetitionRepository extends BaseRepository
             ->where('status', '!=', CompetitionStatus::CANCELLED)
             ->when(request()->is('api/*') && auth()->check(), function ($query) {
                 $user = Cache::get('auth_user_'.auth()->id()) ?? auth()->user();
-                $userGroupIds = $user->groups->pluck('id') ?? [];
+                // From the database: the cached user keeps removed groups for a while.
+                $userGroupIds = $user->groups()->pluck('groups.id');
 
                 $userServiceIds = $user->services()->pluck('services.id');
 

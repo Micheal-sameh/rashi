@@ -64,7 +64,8 @@ class MemberCardController extends Controller
 
         // Not invalidate(): an admin may be logged in on the same browser.
         Auth::guard('member')->logoutCurrentDevice();
-        $request->session()->regenerate();
+        // true: the old session record would otherwise stay signed in.
+        $request->session()->regenerate(true);
         AvarewaseSsoController::requireFreshSsoLogin($request);
 
         return redirect()->route('member.login');
