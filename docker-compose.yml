@@ -28,6 +28,7 @@ services:
     volumes:
       - ./:/var/www/rashi
       - ./docker/php/custom.ini:/usr/local/etc/php/conf.d/custom.ini
+      - ./docker/php/fpm-allowed-clients.conf:/usr/local/etc/php-fpm.d/zzz-allowed-clients.conf:ro
     networks:
       - rashi
       - central_net
