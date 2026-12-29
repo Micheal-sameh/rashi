@@ -54,7 +54,7 @@ class GoogleWalletService
         $text = fn (string $value) => ['defaultValue' => ['language' => 'ar', 'value' => $value]];
         // Not asset(): behind a TLS proxy it can produce http:// links, which Google rejects.
         $image = fn (string $path) => ['sourceUri' => ['uri' => rtrim(config('app.url'), '/').'/'.$path]];
-        $points = (int) $user->score;
+        $tayo = (int) $user->points;
 
         return [
             'id' => "{$issuer}.rashi_card_{$user->cardCode()}",
@@ -63,7 +63,7 @@ class GoogleWalletService
             'cardTitle' => $text(config('wallet.organization_name')),
             // subheader and header are what a generic card shows on its front.
             'subheader' => $text($user->name),
-            'header' => $text("⭐ {$points} نقطة"),
+            'header' => $text("⭐ {$tayo} طايو"),
             // A servant scans this and enters the code on the redeem page.
             'barcode' => ['type' => 'QR_CODE', 'value' => $user->cardCode()],
             'logo' => $image('wallet/logo.png'),

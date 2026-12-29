@@ -51,9 +51,9 @@ class AppleWalletService
                 ['format' => 'PKBarcodeFormatQR', 'message' => $user->cardCode(), 'messageEncoding' => 'iso-8859-1'],
             ],
             'storeCard' => [
-                // Points sit at the top, above the banner; the name is below it.
+                // The طايو balance sits at the top, above the banner; the name is below it.
                 'headerFields' => [
-                    ['key' => 'points', 'label' => 'مجموع النقاط', 'value' => '⭐ '.(int) $user->score.' نقطة'],
+                    ['key' => 'points', 'label' => 'رصيدك', 'value' => '⭐ '.(int) $user->points.' طايو'],
                 ],
                 'secondaryFields' => [
                     ['key' => 'name', 'label' => 'الاسم', 'value' => $user->name, 'textAlignment' => 'PKTextAlignmentRight'],
