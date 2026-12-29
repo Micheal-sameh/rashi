@@ -30,7 +30,7 @@ class UsersPageTest extends TestCase
             ->assertOk()
             ->assertSee(['id="userFilters"', 'id="userTableWrapper"', 'id="imageViewer"', 'js/users-index.js', 'css/users.css'], false)
             ->assertSee('users/export?name=Jo&amp;sort_by=score&amp;direction=desc', false)
-            ->assertSee('aria-sort="descending"', false)
+            ->assertSee('data-direction="descending"', false)
             ->assertSee('data-sort="points"', false)
             // Empty parameters break the controller, so only the script may send the filters.
             ->assertSee('onsubmit="return false"', false);
@@ -44,7 +44,7 @@ class UsersPageTest extends TestCase
 
         $html = $this->actingAs($this->admin)->get('/admin/users?is_filter=1&sort_by=points')
             ->assertOk()
-            ->assertSee('aria-sort="ascending"', false)
+            ->assertSee('data-direction="ascending"', false)
             ->getContent();
 
         $this->assertStringNotContainsString('<html', $html);
@@ -64,5 +64,18 @@ class UsersPageTest extends TestCase
             ->assertOk()
             ->assertSee('data-preview-title="Pictured"', false)
             ->assertSee('data-preview="'.$user->getFirstMediaUrl('profile_images').'"', false);
+    }
+
+    public function test_search_matches_any_part_of_name_code_or_phone_and_ignores_an_unknown_sort(): void
+    {
+        $this->makeUser(['name' => 'Mina Adel', 'membership_code' => 'E1C1F7NR2', 'phone' => '01000000007']);
+        $this->makeUser(['name' => 'Peter Sami', 'membership_code' => 'E2C3F9NR1', 'phone' => '01111111119']);
+
+        foreach (['Adel', 'F7NR', '0000007'] as $term) {
+            $this->actingAs($this->admin)->get('/admin/users?is_filter=1&name='.$term)
+                ->assertOk()->assertSee('Mina Adel')->assertDontSee('Peter Sami');
+        }
+
+        $this->actingAs($this->admin)->get('/admin/users?sort_by=nonsense')->assertOk()->assertSee('Peter Sami');
     }
 }

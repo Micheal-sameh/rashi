@@ -32,7 +32,13 @@ class RewardRepository extends BaseRepository
             $query->where('status', RewardStatus::ACTIVE);
 
         }
-        $query->orderBy('status');
+        if (! request()->is('api/*')) {
+            // The dashboard grid: searched and filtered here so it covers every page, not just the one shown.
+            $this->perPage = 12;
+            $query->when(request()->string('search')->trim()->value(), fn ($q, $term) => $q->where('name', 'like', '%'.addcslashes($term, '%_\\').'%'))
+                ->when(request()->integer('status'), fn ($q, $status) => $q->where('status', $status));
+        }
+        $query->orderBy('status')->orderByDesc('id');
 
         return $this->execute($query);
     }
@@ -122,6 +128,13 @@ class RewardRepository extends BaseRepository
             'quantity' => $reward->quantity + $quantity,
             'status' => (int) $reward->status === RewardStatus::FINISHED ? RewardStatus::ACTIVE : $reward->status,
         ]);
+    }
+
+    /** @return array<int, int> number of rewards per status */
+    public function countByStatus(): array
+    {
+        return $this->model->query()->selectRaw('status, count(*) as total')->groupBy('status')
+            ->pluck('total', 'status')->map(fn ($total) => (int) $total)->all();
     }
 
     public function countActiveRewards(): int

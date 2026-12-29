@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\BonusPenaltyStatus;
+use App\Enums\RewardStatus;
 use App\Models\BonusPenalty;
 use App\Models\Group;
 use App\Models\InfoVideo;
@@ -262,6 +263,17 @@ class AdminWebTest extends TestCase
     }
 
     // ---- rewards -----------------------------------------------------------------------
+
+    public function test_the_reward_list_is_searched_and_filtered_and_sold_out_stock_can_be_refilled(): void
+    {
+        Reward::factory()->create(['name' => 'Blue Kite', 'status' => RewardStatus::ACTIVE]);
+        Reward::factory()->create(['name' => 'Red Drum', 'status' => RewardStatus::FINISHED, 'quantity' => 0]);
+
+        $this->asAdmin()->get('/admin/rewards?search=kite')->assertOk()->assertSee('Blue Kite')->assertDontSee('Red Drum');
+        $this->asAdmin()->get('/admin/rewards?status='.RewardStatus::FINISHED)->assertOk()
+            ->assertSee('Red Drum')->assertDontSee('Blue Kite')->assertSee('data-action="add"', false);
+        $this->asAdmin()->get('/admin/rewards?search=100%25')->assertOk()->assertDontSee('Blue Kite');
+    }
 
     public function test_reward_store_validates_input(): void
     {

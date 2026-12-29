@@ -1,0 +1,313 @@
+/* The dashboard's look: green banner, floating panels, soft rounded cards.
+   Loaded after app.css, ui.css and theme.css so it has the last word. */
+:root {
+    --design-radius: 1.1rem;
+    --design-shadow: 0 6px 22px rgba(16, 48, 20, 0.07);
+    --design-lift: 0 12px 30px rgba(16, 48, 20, 0.13);
+}
+
+:root[data-theme="dark"] {
+    --design-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+    --design-lift: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.content-wrapper > .container-fluid,
+.content-wrapper > .container {
+    padding-top: 1.5rem;
+}
+
+/* ---- Banner ---- */
+.rs-page-header {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    margin-bottom: 1.5rem;
+    padding: 1.6rem 1.75rem;
+    border-radius: 1.25rem;
+    background: linear-gradient(120deg, #123f17 0%, #2e7d32 55%, #4a9a52 100%);
+    color: #fff;
+}
+
+/* Two soft circles, only for depth. */
+.rs-page-header::before,
+.rs-page-header::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.rs-page-header::before {
+    width: 18rem;
+    height: 18rem;
+    top: -10rem;
+    inset-inline-end: -4rem;
+}
+
+.rs-page-header::after {
+    width: 11rem;
+    height: 11rem;
+    bottom: -7rem;
+    inset-inline-end: 12rem;
+}
+
+.rs-page-header-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.rs-page-header .rs-page-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 1.35rem;
+}
+
+.rs-page-header .rs-headline-lg {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.rs-page-header .rs-body-lg {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.9rem;
+}
+
+.rs-page-header .rs-page-header-actions .btn {
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: transparent;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+.rs-page-header .rs-page-header-actions .btn:hover,
+.rs-page-header .rs-page-header-actions .btn:focus-visible {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+.rs-page-header .rs-page-header-actions :is(.btn-primary, .btn-success) {
+    border-color: #fff;
+    background: #fff;
+    color: #1b5e20;
+}
+
+.rs-page-header .rs-page-header-actions :is(.btn-primary, .btn-success):is(:hover, :focus-visible) {
+    background: #e3f1e4;
+    color: #1b5e20;
+}
+
+.rs-page-header-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin: 1.4rem 0 0;
+}
+
+.rs-page-header-stats > div {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    align-items: center;
+    column-gap: 0.85rem;
+    min-width: 11rem;
+    padding: 0.8rem 1.1rem;
+    border-radius: 0.9rem;
+    background: rgba(255, 255, 255, 0.13);
+}
+
+.rs-page-header-stats i {
+    grid-row: span 2;
+    font-size: 1.35rem;
+    opacity: 0.85;
+}
+
+.rs-page-header-stats dt {
+    font-size: 0.78rem;
+    font-weight: 500;
+    opacity: 0.85;
+}
+
+.rs-page-header-stats dd {
+    margin: 0;
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* ---- Panels that float over the banner: a search form, or a row of stat cards ---- */
+.rs-page-header:has(+ .card form[method="get" i]),
+.rs-page-header:has(+ form[method="get" i]),
+.rs-page-header:has(+ .row > * > .rs-stat-card) {
+    margin-bottom: 0;
+    padding-bottom: 3.5rem;
+}
+
+.rs-page-header + .card:has(form[method="get" i]),
+.rs-page-header + form[method="get" i],
+.rs-page-header + .row:has(> * > .rs-stat-card) {
+    position: relative;
+    z-index: 2;
+    margin-top: -2.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.rs-page-header + .row:has(> * > .rs-stat-card) {
+    margin-inline: 0.6rem;
+}
+
+.rs-page-header + .card:has(form[method="get" i]),
+.rs-page-header + form[method="get" i] {
+    margin-inline: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: var(--color-surface-container-lowest);
+    box-shadow: var(--design-lift);
+}
+
+.rs-page-header + form[method="get" i] {
+    padding: 0.75rem;
+}
+
+/* ---- Cards ---- */
+.content-wrapper .card:not(.member-card) {
+    border-radius: var(--design-radius);
+    box-shadow: var(--design-shadow);
+}
+
+.content-wrapper .card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(90deg, var(--color-primary-soft), transparent 70%);
+    font-weight: 700;
+}
+
+.content-wrapper .card > .card-header:first-child {
+    border-radius: calc(var(--design-radius) - 1px) calc(var(--design-radius) - 1px) 0 0;
+}
+
+/* ---- Stat cards ---- */
+.content-wrapper .rs-stat-card {
+    grid-template-columns: 48px 1fr;
+    column-gap: 14px;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--design-radius);
+    box-shadow: var(--design-lift);
+}
+
+.content-wrapper .rs-stat-card .rs-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.9rem;
+    font-size: 1.2rem;
+}
+
+.content-wrapper .rs-stat-card .rs-stat-value {
+    font-size: 1.75rem;
+}
+
+/* ---- Tables ---- */
+.content-wrapper .table-responsive:not(.card .table-responsive) {
+    border-radius: var(--design-radius);
+    box-shadow: var(--design-shadow);
+}
+
+.content-wrapper .table thead th {
+    padding-block: 0.9rem;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-weight: 700;
+    border-bottom: 0;
+}
+
+.content-wrapper .card .table-responsive {
+    border-radius: inherit;
+}
+
+.content-wrapper .table tbody td {
+    padding-block: 0.8rem;
+}
+
+.content-wrapper table.table-hover tbody tr:hover {
+    background-color: var(--color-surface-container);
+}
+
+/* ---- Controls ---- */
+.content-wrapper .btn:not(.btn-close, .btn-link, .rounded-circle, .rounded-pill) {
+    border-radius: 0.7rem;
+}
+
+.content-wrapper :is(.form-control, .form-select):not(.input-group > *) {
+    border-radius: 0.65rem;
+}
+
+.content-wrapper .pagination .page-link {
+    margin: 0 2px;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: 0.6rem;
+}
+
+.content-wrapper .pagination .active .page-link {
+    border-color: var(--color-primary);
+}
+
+.content-wrapper .alert {
+    border-radius: var(--design-radius);
+}
+
+@media (max-width: 575.98px) {
+    .content-wrapper .rs-stat-card {
+        grid-template-columns: 34px minmax(0, 1fr);
+        column-gap: 8px;
+        padding: 0.75rem 0.65rem;
+    }
+
+    .content-wrapper .rs-stat-card .rs-stat-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 0.95rem;
+    }
+
+    .content-wrapper .rs-stat-card .rs-label-md {
+        font-size: 0.72rem;
+        overflow-wrap: anywhere;
+    }
+
+    .content-wrapper .rs-stat-card .rs-stat-value {
+        font-size: 1.4rem;
+    }
+
+    .rs-page-header {
+        padding: 1.25rem 1.1rem;
+    }
+
+    .rs-page-header .rs-page-icon {
+        display: none;
+    }
+
+    .rs-page-header .rs-headline-lg {
+        font-size: 1.45rem;
+    }
+
+    .rs-page-header-stats > div {
+        flex: 1 1 8rem;
+        min-width: 0;
+    }
+
+    .rs-page-header + .card:has(form[method="get" i]),
+    .rs-page-header + form[method="get" i] {
+        margin-inline: 0.5rem;
+    }
+}

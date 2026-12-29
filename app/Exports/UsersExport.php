@@ -30,7 +30,7 @@ class UsersExport implements FromQuery, WithHeadings, WithMapping, WithStyles
 
         // Apply filters
         if ($this->filters->name) {
-            $query->where('name', 'like', $this->filters->name.'%');
+            $query->search($this->filters->name);
         }
 
         if ($this->filters->group_id) {
@@ -48,8 +48,8 @@ class UsersExport implements FromQuery, WithHeadings, WithMapping, WithStyles
         }
 
         // Apply sorting
-        if ($this->filters->sort_by) {
-            $direction = $this->filters->direction ?: 'asc';
+        if (in_array($this->filters->sort_by, User::SORTABLE, true)) {
+            $direction = $this->filters->direction === 'desc' ? 'desc' : 'asc';
             $query->orderBy($this->filters->sort_by, $direction);
         } else {
             $query->orderBy('id', 'desc');

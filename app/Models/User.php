@@ -120,6 +120,20 @@ class User extends Authenticatable implements HasMedia
             ->orWhere('membership_code', 'like', "{$term}%"));
     }
 
+    /** The dashboard's search box: any part of the name, membership code, phone or email. */
+    public function scopeSearch(Builder $query, string $term): Builder
+    {
+        $like = '%'.addcslashes($term, '%_\\').'%';
+
+        return $query->where(fn ($q) => $q->where('name', 'like', $like)
+            ->orWhere('membership_code', 'like', $like)
+            ->orWhere('phone', 'like', $like)
+            ->orWhere('email', 'like', $like));
+    }
+
+    /** Columns the users list and its export can be sorted by. */
+    public const SORTABLE = ['name', 'score', 'points'];
+
     /**
      * The family code (e.g. E1C1F12) a membership code starts with, or null.
      *

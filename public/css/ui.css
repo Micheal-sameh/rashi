@@ -260,14 +260,6 @@ label,
     color: var(--color-warning) !important;
 }
 
-/* The drawer opens below the fixed header instead of underneath it */
-@media (max-width: 991px) {
-    .sidebar {
-        top: var(--mobile-header-height);
-        height: calc(100dvh - var(--mobile-header-height));
-    }
-}
-
 /* Header dropdowns span the screen instead of hanging off its edge */
 @media (max-width: 575px) {
     .topbar .dropdown-menu {

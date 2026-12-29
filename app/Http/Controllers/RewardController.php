@@ -19,12 +19,8 @@ class RewardController extends Controller
     public function index()
     {
         $data = $this->rewardService->index();
-        $rewards = $data['rewards'];
-        $activeRewardsCount = $data['activeRewardsCount'];
-        $totalPointsValue = $data['totalPointsValue'];
-        $totalQuantity = $data['totalQuantity'];
 
-        return view('rewards.index', compact('rewards', 'activeRewardsCount', 'totalPointsValue', 'totalQuantity'));
+        return view('rewards.index', $data);
     }
 
     public function create()

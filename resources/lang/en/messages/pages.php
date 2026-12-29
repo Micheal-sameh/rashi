@@ -297,4 +297,27 @@ return [
     'text' => 'Message',
     'point_transfer_sent' => 'Points sent',
     'point_transfer_received' => 'Points received',
+
+    // Users list
+    'ascending' => 'ascending',
+    'descending' => 'descending',
+    'search_members' => 'Name, code, phone or email',
+    'users_found' => ':count users',
+
+    // Rewards list
+    'out_of_stock' => 'Out of stock',
+    'units_left' => 'in stock',
+    'no_matching_rewards' => 'No rewards match your search',
+    'clear_filters' => 'Clear filters',
+    'stock_will_be_zero' => 'Its stock will be set to 0.',
+    'rewards_empty_help' => 'A reward is something members redeem with their points. Add a name, a picture, its price in points and how many you have.',
+
+    // Create reward page
+    'reward_details' => 'Reward details',
+    'who_can_get_it' => 'Who can get it',
+    'reward_audience_help' => 'Leave empty to offer it to everyone. If you choose both, belonging to either one is enough.',
+    'reward_image_rules' => 'PNG or JPG, up to 5MB',
+    'everyone' => 'Everyone',
+    'please_fill_this_field' => 'Please fill in this field.',
+    'enter_whole_number_above_zero' => 'Enter a whole number above zero.',
 ];

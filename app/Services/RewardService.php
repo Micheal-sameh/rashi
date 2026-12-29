@@ -18,7 +18,9 @@ class RewardService
         $totalPointsValue = $this->rewardRepository->calculateTotalPointsValue();
         $totalQuantity = $this->rewardRepository->calculateTotalQuantity();
 
-        return compact('rewards', 'activeRewardsCount', 'totalPointsValue', 'totalQuantity');
+        $statusCounts = $this->rewardRepository->countByStatus();
+
+        return compact('rewards', 'statusCounts', 'activeRewardsCount', 'totalPointsValue', 'totalQuantity');
     }
 
     public function store($input, $image)

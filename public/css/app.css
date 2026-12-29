@@ -46,7 +46,6 @@
     --color-border: #e1e3f1;
 
     --sidebar-bg: var(--color-surface-container-lowest);
-    --sidebar-hover: rgba(90, 61, 240, 0.08);
     --sidebar-text: var(--color-on-surface-variant);
     --sidebar-width: 260px;
     --mobile-header-height: 60px;
