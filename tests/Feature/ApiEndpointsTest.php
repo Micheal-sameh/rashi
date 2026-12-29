@@ -11,6 +11,7 @@ use App\Models\Quiz;
 use App\Models\Reward;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Spatie\Permission\Models\Role;
 use Tests\Concerns\CreatesRoleUsers;
 use Tests\TestCase;
 
@@ -281,6 +282,24 @@ class ApiEndpointsTest extends TestCase
         ])->assertOk();
 
         $this->assertDatabaseHas('bonuses_penalties', ['user_id' => $target->id, 'points' => 5]);
+    }
+
+    public function test_only_admins_can_file_a_bonus_or_penalty(): void
+    {
+        $data = ['user_id' => $this->makeUser()->id, 'type' => 1, 'points' => 5, 'reason' => 'Helpful'];
+
+        // A member, including for themselves, and a reward agent.
+        $member = $this->makeUser();
+        $agent = $this->makeUser();
+        $agent->assignRole(Role::findOrCreate('reward_agent', 'web'));
+
+        foreach ([$member, $agent] as $user) {
+            Sanctum::actingAs($user);
+            $this->postJson('/api/bonus-penalties', $data)->assertStatus(403);
+            $this->postJson('/api/bonus-penalties', ['user_id' => $user->id] + $data)->assertStatus(403);
+        }
+
+        $this->assertDatabaseCount('bonuses_penalties', 0);
     }
 
     public function test_bonus_penalty_show_is_owner_or_admin_only(): void

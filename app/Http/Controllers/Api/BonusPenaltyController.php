@@ -31,6 +31,8 @@ class BonusPenaltyController extends BaseController
 
     public function store(Request $request)
     {
+        $this->authorize('create', BonusPenalty::class);
+
         $validated = $request->validate([
             'user_id' => 'required|exists:users,id',
             'type' => 'required|in:1,2',
