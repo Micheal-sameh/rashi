@@ -35,7 +35,7 @@ class WalletCardTest extends TestCase
             ->assertJsonPath('data.apple_url', null);
     }
 
-    public function test_google_card_holds_the_name_and_total_points_and_the_link_stays_short(): void
+    public function test_google_card_holds_the_name_and_tayo_balance_and_the_link_stays_short(): void
     {
         [$private, $public] = $this->keyPair();
         config([
@@ -63,7 +63,7 @@ class WalletCardTest extends TestCase
         Http::assertSent(fn ($request) => $request->method() === 'POST'
             && str_ends_with($request->url(), '/genericObject')
             && $request['subheader']['defaultValue']['value'] === 'مينا عبدالمسيح اسكندر ميخائيل'
-            && $request['header']['defaultValue']['value'] === '⭐ 340 نقطة'
+            && $request['header']['defaultValue']['value'] === '⭐ 12 طايو'
             && $request['heroImage']['sourceUri']['uri'] === 'https://rashiwrafi.avarewase.com/wallet/banner.png');
         // A card made while it still had text under the QR code gets it cleared.
         Http::assertSent(fn ($request) => $request->method() === 'PATCH'
@@ -91,7 +91,7 @@ class WalletCardTest extends TestCase
     {
         $this->configureApple();
         $user = User::factory()->create();
-        $user->forceFill(['score' => 75])->save();
+        $user->forceFill(['score' => 75, 'points' => 20])->save();
         Sanctum::actingAs($user);
 
         $url = $this->getJson('/api/wallet/card')->assertOk()->json('data.apple_url');
@@ -103,7 +103,7 @@ class WalletCardTest extends TestCase
         $this->assertTrue($zip->open($this->tempFile($response->getContent())));
         $pass = json_decode($zip->getFromName('pass.json'), true);
         $manifest = json_decode($zip->getFromName('manifest.json'), true);
-        $this->assertSame('⭐ 75 نقطة', $pass['storeCard']['headerFields'][0]['value']);
+        $this->assertSame('⭐ 20 طايو', $pass['storeCard']['headerFields'][0]['value']);
         $this->assertSame($user->name, $pass['storeCard']['secondaryFields'][0]['value']);
         foreach (['pass.json', 'icon.png', 'strip@2x.png'] as $file) {
             $this->assertSame(sha1($zip->getFromName($file)), $manifest[$file]);
