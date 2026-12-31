@@ -77,10 +77,14 @@ class MemberCardWebTest extends TestCase
         });
         $this->actingAs(User::factory()->create(), 'member');
 
-        $this->get('/me/card')->assertOk()->assertSee('id="wallet-prompt"', false)->assertSee('data-added="0"', false);
+        $html = $this->get('/me/card')->assertOk()->assertSee('id="wallet-prompt"', false)->getContent();
+        $this->assertSame(2, preg_match_all('/data-added="0"/', $html));
+        $this->assertSame(0, preg_match_all('/data-added="0"\s+hidden/', $html));
 
+        // Once added, the button on the card and the one in the prompt are both hidden.
         $added = true;
-        $this->get('/me/card')->assertOk()->assertSee('data-added="1"', false);
+        $html = $this->get('/me/card')->assertOk()->assertDontSee('المحفظة غير متاحة حالياً')->getContent();
+        $this->assertSame(2, preg_match_all('/data-added="1"\s+hidden/', $html));
 
         unlink($path);
     }

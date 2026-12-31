@@ -4,7 +4,7 @@
     const boot = JSON.parse(document.getElementById('boot').textContent);
     const root = document.getElementById('app');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
-    const APP_VERSION = '1.0.20';
+    const APP_VERSION = '1.0.21';
     const PRIVACY_URL = 'https://www.freeprivacypolicy.com/live/e746b1e5-2f1f-40e0-a59b-6b28e20fca6f';
     const VIDEO_URL = 'https://firebasestorage.googleapis.com/v0/b/ar-rashi.appspot.com/o/onboarding.mp4?alt=media&token=e02d33bf-3141-4360-a9d9-26a8dcc16c64';
     const asset = (path) => `${boot.assets}/img/${path}`;
@@ -97,8 +97,17 @@
         }
     }
 
+    const NO_ANSWER = 'تعذر الاتصال. تأكد من الإنترنت وحاول مرة أخرى';
+
     async function send(url, options) {
-        const response = await fetch(url, options);
+        let response;
+        try {
+            response = await fetch(url, options);
+        } catch (error) {
+            // Nothing came back: the browser's own text is technical and in English.
+            console.error(error);
+            throw new Error(NO_ANSWER);
+        }
         const body = await response.json().catch(() => null);
         if (!response.ok) throw new HttpError(response.status, body);
         return body;
@@ -292,7 +301,13 @@
                 type: 'button',
                 onclick: async () => {
                     if (item.id === state.userId) return drawer.close();
-                    await session(boot.urls.switch, { user_id: item.id });
+                    try {
+                        await session(boot.urls.switch, { user_id: item.id });
+                    } catch (error) {
+                        // The drawer would cover the message.
+                        drawer.close();
+                        return toast(error.message, true);
+                    }
                     location.reload();
                 },
             },
@@ -301,7 +316,11 @@
             iconButton('logout', 'تسجيل خروج', async () => {
                 drawer.close();
                 if (!await confirmDialog('هل تريد حذف الحساب؟')) return;
-                await session(boot.urls.logout, { user_id: item.id });
+                try {
+                    await session(boot.urls.logout, { user_id: item.id });
+                } catch (error) {
+                    return toast(error.message, true);
+                }
                 location.reload();
             }));
 
@@ -327,7 +346,7 @@
                 await api('users/profile-pic', { method: 'POST', body: form });
             } catch (error) {
                 console.error(error);
-                return toast('تعذر تغيير الصورة. من فضلك حاول مرة أخرى.', true);
+                return toast(error.message === NO_ANSWER ? NO_ANSWER : 'تعذر تغيير الصورة. من فضلك حاول مرة أخرى.', true);
             }
             toast('تم تغير الصورة بنجاح');
             // The account switcher shows the picture too. The upload stands even if this fails.
@@ -364,17 +383,45 @@
         return url ? { kind, url, added: card[`${kind}_added`] } : null;
     }
 
+    // Whether this device's card is in its wallet, as the server last said; null until it has.
+    let walletAdded = null;
+    let walletRequest = null;
+
+    /** Calls made together share one request: the server limits how often this is asked. */
+    function readWallet() {
+        walletRequest ||= api('wallet/card').then(({ data }) => {
+            walletAdded = Boolean(data[`${platform || 'google'}_added`]);
+            return data;
+        }).finally(() => { walletRequest = null; });
+        return walletRequest;
+    }
+
+    /** If it cannot be read, what was last known stands, and unknown counts as not added. */
+    const showWalletButtons = (buttons) => readWallet().catch(console.error)
+        .then(() => buttons.forEach((button) => { button.hidden = walletAdded === true; }));
+
+    // The card is added outside this page, so ask again on the way back.
+    document.addEventListener('visibilitychange', () => {
+        const buttons = document.querySelectorAll('.add-wallet');
+        if (document.hidden || !buttons.length) return;
+        // A request made before leaving may hold the old answer.
+        walletRequest = null;
+        showWalletButtons(buttons);
+    });
+
+    /** Shows nothing once the card is in the wallet: the server keeps its points up to date. */
     function walletButton(onopen) {
         const kind = platform || 'google';
         const label = `أضف إلى ${kind === 'apple' ? 'Apple' : 'Google'} Wallet`;
-        const button = h('button', { type: 'button', class: 'btn block' }, label);
+        const button = h('button', { type: 'button', class: 'btn block add-wallet', hidden: walletAdded !== false }, label);
+        showWalletButtons([button]);
         button.addEventListener('click', async () => {
             button.disabled = true;
             // Opened during the click, or the browser blocks it as a popup.
             const target = kind === 'google' ? window.open('', '_blank') : null;
             try {
                 // Fetched now: the Apple link expires after a few minutes.
-                const choice = walletChoice((await api('wallet/card')).data);
+                const choice = walletChoice(await readWallet());
                 if (!choice) throw new Error('المحفظة غير متاحة حالياً');
                 if (target) {
                     target.opener = null;
@@ -399,7 +446,7 @@
         if (!platform || sessionStorage.getItem(key)) return;
         sessionStorage.setItem(key, '1');
 
-        const choice = walletChoice((await api('wallet/card')).data);
+        const choice = walletChoice(await readWallet());
         if (!choice || choice.added) return;
 
         const dialog = modal({},
@@ -745,7 +792,8 @@
                 } catch (error) {
                     console.error(error);
                     // A 422 explains why the order was refused.
-                    toast(error.status === 422 ? error.message : 'تعذر إتمام عملية الشراء. من فضلك حاول مرة أخرى.', true);
+                    const explained = error.status === 422 || error.message === NO_ANSWER;
+                    toast(explained ? error.message : 'تعذر إتمام عملية الشراء. من فضلك حاول مرة أخرى.', true);
                 } finally {
                     ordering = false;
                 }
