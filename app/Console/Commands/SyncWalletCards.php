@@ -23,6 +23,16 @@ class SyncWalletCards extends Command
 
         $updated = $failed = 0;
 
+        if (User::whereNotNull('card_code')->exists()) {
+            try {
+                $wallet->lockClass();
+            } catch (Throwable $e) {
+                $failed++;
+                report($e);
+                $this->warn("Card class: {$e->getMessage()}");
+            }
+        }
+
         // Only members who were given a card code can have a card.
         foreach (User::whereNotNull('card_code')->lazyById() as $user) {
             try {
