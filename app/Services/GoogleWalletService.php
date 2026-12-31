@@ -15,6 +15,9 @@ class GoogleWalletService
 
     private const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
+    /** A card belongs to the first Google account that saves it, on all its devices. */
+    private const CLASS_RULES = ['multipleDevicesAndHoldersAllowedStatus' => 'ONE_USER_ALL_DEVICES'];
+
     private const API_URL = 'https://walletobjects.googleapis.com/walletobjects/v1';
 
     public function isConfigured(): bool
@@ -59,6 +62,22 @@ class GoogleWalletService
         }
 
         return $this->patch($this->api($this->serviceAccount()), $this->object($user)) !== null;
+    }
+
+    /**
+     * Puts CLASS_RULES on a class made before them: creating one that exists
+     * changes nothing.
+     */
+    public function lockClass(): void
+    {
+        $id = config('wallet.google.issuer_id').'.rashi_points';
+        $response = $this->api($this->serviceAccount())
+            ->patch(self::API_URL."/genericClass/{$id}", self::CLASS_RULES);
+
+        // 404: no card was made yet, and the class will be created with them.
+        if ($response->status() !== 404) {
+            $response->throw();
+        }
     }
 
     /** Marks the card saved under this code as no longer in use. */
@@ -109,7 +128,7 @@ class GoogleWalletService
         }
 
         // First card for this user. The shared class may already exist (409).
-        $class = $api->post(self::API_URL.'/genericClass', ['id' => $object['classId']]);
+        $class = $api->post(self::API_URL.'/genericClass', ['id' => $object['classId'], ...self::CLASS_RULES]);
         if ($class->status() !== 409) {
             $class->throw();
         }

@@ -68,11 +68,33 @@ class WalletCardTest extends TestCase
             && $request['subheader']['defaultValue']['value'] === 'مينا عبدالمسيح اسكندر ميخائيل'
             && $request['header']['defaultValue']['value'] === '⭐ 12 طايو'
             && $request['heroImage']['sourceUri']['uri'] === 'https://rashiwrafi.avarewase.com/wallet/banner.png');
+        Http::assertSent(fn ($request) => $request->method() === 'POST'
+            && str_ends_with($request->url(), '/genericClass')
+            && $request['multipleDevicesAndHoldersAllowedStatus'] === 'ONE_USER_ALL_DEVICES');
         // A card made while it still had text under the QR code gets it cleared.
         Http::assertSent(fn ($request) => $request->method() === 'PATCH'
             && array_key_exists('alternateText', $request['barcode'])
             && $request['barcode']['alternateText'] === null
             && $request['barcode']['value'] === $user->cardCode());
+    }
+
+    public function test_sync_locks_an_existing_card_class_to_one_account(): void
+    {
+        [$private] = $this->keyPair();
+        config([
+            'wallet.google.issuer_id' => '123',
+            'wallet.google.service_account_path' => $this->tempFile(json_encode([
+                'client_email' => 'w@example.test', 'private_key' => $private,
+            ])),
+        ]);
+        Http::fake(fn ($request) => Http::response(['access_token' => 'token']));
+        User::factory()->create()->cardCode();
+
+        $this->artisan('wallet:sync')->assertSuccessful();
+
+        Http::assertSent(fn ($request) => $request->method() === 'PATCH'
+            && str_ends_with($request->url(), '/genericClass/123.rashi_points')
+            && $request['multipleDevicesAndHoldersAllowedStatus'] === 'ONE_USER_ALL_DEVICES');
     }
 
     public function test_a_google_outage_only_hides_the_google_link(): void
@@ -107,6 +129,7 @@ class WalletCardTest extends TestCase
         $pass = json_decode($zip->getFromName('pass.json'), true);
         $manifest = json_decode($zip->getFromName('manifest.json'), true);
         $this->assertSame('⭐ 20 طايو', $pass['storeCard']['headerFields'][0]['value']);
+        $this->assertTrue($pass['sharingProhibited']);
         $this->assertSame($user->name, $pass['storeCard']['secondaryFields'][0]['value']);
         foreach (['pass.json', 'icon.png', 'strip@2x.png'] as $file) {
             $this->assertSame(sha1($zip->getFromName($file)), $manifest[$file]);

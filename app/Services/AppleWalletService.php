@@ -42,6 +42,8 @@ class AppleWalletService
             // Stable per user: adding the card again replaces the old one.
             'serialNumber' => $this->serialNumber($user),
             'organizationName' => config('wallet.organization_name'),
+            // The card is the member's own: no Share button on it.
+            'sharingProhibited' => true,
             'description' => config('wallet.organization_name'),
             'logoText' => config('wallet.organization_name'),
             'backgroundColor' => 'rgb(200, 85, 61)',

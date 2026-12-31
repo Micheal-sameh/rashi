@@ -33,7 +33,7 @@ class PointTransferServiceTest extends TestCase
             'subject_id' => 1,
             'subject_type' => Quiz::class,
         ]);
-        $history->forceFill(['created_at' => now()->subMonth()->startOfMonth()->addDay()])->save();
+        $history->forceFill(['created_at' => now()->subMonthNoOverflow()->startOfMonth()->addDay()])->save();
     }
 
     public function test_successful_transfer_moves_points_and_charges_ten_percent_fee(): void
