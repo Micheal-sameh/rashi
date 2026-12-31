@@ -18,6 +18,13 @@ class GoogleWalletService
     /** A card belongs to the first Google account that saves it, on all its devices. */
     private const CLASS_RULES = ['multipleDevicesAndHoldersAllowedStatus' => 'ONE_USER_ALL_DEVICES'];
 
+    /**
+     * Google refuses to add CLASS_RULES to a class once cards were saved from
+     * it, so they come with a class of their own. Cards made before stay in the
+     * old one.
+     */
+    private const CLASS_NAME = 'rashi_points_locked';
+
     private const API_URL = 'https://walletobjects.googleapis.com/walletobjects/v1';
 
     public function isConfigured(): bool
@@ -38,7 +45,7 @@ class GoogleWalletService
         $key = $this->serviceAccount();
         $object = $this->object($user);
 
-        $added = $this->upsert($key, $object);
+        $saved = $this->upsert($key, $object);
 
         $jwt = JWT::encode([
             'iss' => $key['client_email'],
@@ -46,11 +53,12 @@ class GoogleWalletService
             'typ' => 'savetowallet',
             'iat' => now()->timestamp,
             'payload' => [
-                'genericObjects' => [['id' => $object['id'], 'classId' => $object['classId']]],
+                // A card made before CLASS_NAME is linked with the class it is in.
+                'genericObjects' => [['id' => $object['id'], 'classId' => $saved['classId'] ?? $object['classId']]],
             ],
         ], $key['private_key'], 'RS256');
 
-        return ['url' => 'https://pay.google.com/gp/v/save/'.$jwt, 'added' => $added];
+        return ['url' => 'https://pay.google.com/gp/v/save/'.$jwt, 'added' => (bool) ($saved['hasUsers'] ?? false)];
     }
 
     /** Brings an existing card up to date. Returns false if the member has no card. */
@@ -64,20 +72,19 @@ class GoogleWalletService
         return $this->patch($this->api($this->serviceAccount()), $this->object($user)) !== null;
     }
 
-    /**
-     * Puts CLASS_RULES on a class made before them: creating one that exists
-     * changes nothing.
-     */
+    /** Makes the card class with CLASS_RULES, or puts them on the one there is. */
     public function lockClass(): void
     {
-        $id = config('wallet.google.issuer_id').'.rashi_points';
-        $response = $this->api($this->serviceAccount())
-            ->patch(self::API_URL."/genericClass/{$id}", self::CLASS_RULES);
+        $api = $this->api($this->serviceAccount());
+        $response = $api->patch(self::API_URL.'/genericClass/'.$this->classId(), self::CLASS_RULES);
 
-        // 404: no card was made yet, and the class will be created with them.
-        if ($response->status() !== 404) {
-            $response->throw();
+        if ($response->status() === 404) {
+            $this->createClass($api);
+
+            return;
         }
+
+        $response->throw();
     }
 
     /** Marks the card saved under this code as no longer in use. */
@@ -103,7 +110,7 @@ class GoogleWalletService
 
         return [
             'id' => "{$issuer}.rashi_card_{$user->cardCode()}",
-            'classId' => "{$issuer}.rashi_points",
+            'classId' => $this->classId(),
             'state' => 'ACTIVE',
             'cardTitle' => $text(config('wallet.organization_name')),
             // subheader and header are what a generic card shows on its front.
@@ -118,24 +125,39 @@ class GoogleWalletService
         ];
     }
 
-    /** Returns Google's hasUsers flag: true once the card has been saved to a wallet. */
-    private function upsert(array $key, array $object): bool
+    private function classId(): string
+    {
+        return config('wallet.google.issuer_id').'.'.self::CLASS_NAME;
+    }
+
+    private function createClass(PendingRequest $api): void
+    {
+        $response = $api->post(self::API_URL.'/genericClass', ['id' => $this->classId(), ...self::CLASS_RULES]);
+
+        // 409: it is there already.
+        if ($response->status() !== 409) {
+            $response->throw();
+        }
+    }
+
+    /**
+     * Writes the card. Returns Google's copy of one that already existed, whose
+     * hasUsers is true once it has been saved to a wallet, or null for a new one.
+     */
+    private function upsert(array $key, array $object): ?array
     {
         $api = $this->api($key);
 
         if ($response = $this->patch($api, $object)) {
-            return (bool) $response->json('hasUsers');
+            return $response->json() ?? [];
         }
 
-        // First card for this user. The shared class may already exist (409).
-        $class = $api->post(self::API_URL.'/genericClass', ['id' => $object['classId'], ...self::CLASS_RULES]);
-        if ($class->status() !== 409) {
-            $class->throw();
-        }
+        // First card for this user.
+        $this->createClass($api);
 
         $api->post(self::API_URL.'/genericObject', array_filter($object))->throw();
 
-        return false;
+        return null;
     }
 
     /** Null when Google has no card with this id. */
@@ -146,7 +168,10 @@ class GoogleWalletService
         if ($object['barcode']) {
             $object['barcode']['alternateText'] = null;
         }
-        $response = $api->patch(self::API_URL."/genericObject/{$object['id']}", $object);
+        $id = $object['id'];
+        // A card stays in the class it was made in.
+        unset($object['classId']);
+        $response = $api->patch(self::API_URL."/genericObject/{$id}", $object);
 
         return $response->status() === 404 ? null : $response->throw();
     }

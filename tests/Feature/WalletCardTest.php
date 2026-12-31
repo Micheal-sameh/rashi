@@ -93,8 +93,52 @@ class WalletCardTest extends TestCase
         $this->artisan('wallet:sync')->assertSuccessful();
 
         Http::assertSent(fn ($request) => $request->method() === 'PATCH'
-            && str_ends_with($request->url(), '/genericClass/123.rashi_points')
+            && str_ends_with($request->url(), '/genericClass/123.rashi_points_locked')
             && $request['multipleDevicesAndHoldersAllowedStatus'] === 'ONE_USER_ALL_DEVICES');
+    }
+
+    public function test_sync_creates_the_locked_class_when_google_has_none(): void
+    {
+        [$private] = $this->keyPair();
+        config([
+            'wallet.google.issuer_id' => '123',
+            'wallet.google.service_account_path' => $this->tempFile(json_encode([
+                'client_email' => 'w@example.test', 'private_key' => $private,
+            ])),
+        ]);
+        Http::fake(fn ($request) => match (true) {
+            str_contains($request->url(), 'oauth2') => Http::response(['access_token' => 'token']),
+            $request->method() === 'PATCH' => Http::response([], 404),
+            default => Http::response([]),
+        });
+        User::factory()->create()->cardCode();
+
+        $this->artisan('wallet:sync')->assertSuccessful();
+
+        Http::assertSent(fn ($request) => $request->method() === 'POST'
+            && ($request->data()['id'] ?? null) === '123.rashi_points_locked'
+            && $request['multipleDevicesAndHoldersAllowedStatus'] === 'ONE_USER_ALL_DEVICES');
+    }
+
+    public function test_a_card_made_before_the_locked_class_stays_in_its_own(): void
+    {
+        [$private, $public] = $this->keyPair();
+        config([
+            'wallet.google.issuer_id' => '123',
+            'wallet.google.service_account_path' => $this->tempFile(json_encode([
+                'client_email' => 'w@example.test', 'private_key' => $private,
+            ])),
+        ]);
+        Http::fake(fn ($request) => str_contains($request->url(), 'oauth2')
+            ? Http::response(['access_token' => 'token'])
+            : Http::response(['classId' => '123.rashi_points', 'hasUsers' => true]));
+        Sanctum::actingAs(User::factory()->create());
+
+        $response = $this->getJson('/api/wallet/card')->assertOk()->assertJsonPath('data.google_added', true);
+
+        $claims = JWT::decode(basename($response->json('data.google_url')), new Key($public, 'RS256'));
+        $this->assertSame('123.rashi_points', $claims->payload->genericObjects[0]->classId);
+        Http::assertNotSent(fn ($request) => $request->method() === 'PATCH' && isset($request['classId']));
     }
 
     public function test_a_google_outage_only_hides_the_google_link(): void
